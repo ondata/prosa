@@ -108,5 +108,10 @@
     "url": "https://www.theitalianreview.com/annibale-e-la-politica-rigenerativa/",
     "expect": "reader",
     "why": "Two whole articles in the page, the next one of the magazine added under the one asked for, and the whole page in a block with \"menu\" in its class (padding_menu_sm), which Readability drops: the reading view showed one sentence of the other article and the cookie banner text (issue #347)."
+  },
+  {
+    "url": "https://arstechnica.com/health/2026/12/report-healthcare-ceos-made-17m-on-average-last-year-a-19-increase/",
+    "expect": "reader",
+    "why": "The article in two div.post-content blocks, each in its own grid box, an ad between them: Readability took the second and left out the first five paragraphs (issue #330)."
   }
 ]
