@@ -222,6 +222,28 @@ test('a standfirst set apart from the body, under the title, comes first (artrib
   assert.doesNotMatch(extractArticle(doc('<p>di Donatella Giordano</p>')).textContent, /^\s*di Donatella/, 'a short line under the title is not a standfirst');
 });
 
+test('of several articles on a page, the one titled as the page is read, not the longest (theitalianreview.com, issue #347)', () => {
+  const asked = '<p>Guglielmo Minervini aveva un’espressione che tornava nei suoi discorsi: politica generativa, il nome di un rovesciamento.</p>'.repeat(3);
+  const next = '<p>Una conversazione con Andrés Montero, narratore orale e scrittore, intorno al suo saggio appena uscito per Edicola.</p>'.repeat(8);
+  const comment = '<article class="comment"><p>Un ricordo bellissimo, grazie per averlo scritto.</p></article>';
+  const doc = new JSDOM(`<html><head><title>Annibale e la politica generativa | The Review</title></head><body>
+    <article><h2>Annibale e la politica generativa</h2>${asked}${comment}</article>
+    <article><h2>Un falò nella stanza dell’immaginazione</h2>${next}</article></body></html>`, { url: 'https://example.test/annibale/' }).window.document;
+  const text = extractArticle(doc).textContent;
+  assert.match(text, /Guglielmo Minervini/);
+  assert.doesNotMatch(text, /Andrés Montero/);
+});
+
+test('what holds the article titled as the page is kept, even with "menu" in its class (theitalianreview.com, issue #347)', () => {
+  const asked = '<p>Guglielmo Minervini aveva un’espressione che tornava nei suoi discorsi: politica generativa, il nome di un rovesciamento.</p>'.repeat(3);
+  const cookies = '<div><p>Utilizziamo cookies tecnici necessari per garantire il corretto funzionamento del sito e cookies di terze parti per le statistiche.</p>'.repeat(5) + '</div>';
+  const doc = new JSDOM(`<html><head><title>Annibale e la politica generativa | The Review</title></head><body>
+    <section class="padding_menu_sm"><div class="padding_menu_sm"><article><h2>Annibale e la politica generativa</h2>${asked}</article></div></section>
+    ${cookies}</body></html>`, { url: 'https://example.test/annibale/' }).window.document;
+  const text = extractArticle(doc).textContent;
+  assert.match(text, /^\s*Guglielmo Minervini/);
+});
+
 test('a consent box in a frame with choices that can be read is a banner, not a wall (databricks.com, OneTrust, issue #67)', () => {
   assert.equal(isConsentWall(page('<div id="onetrust-consent-sdk"><iframe src="https://consent.example.test/"></iframe><button>Reject all cookies</button><button>Accept all cookies</button></div>')), false);
 });
