@@ -122,7 +122,14 @@ export function isSubscriberPreview(page: Document, text: string) {
   const missing = gated.length > 0 && !showsGatedPart(page, gated.flatMap(gatedParts));
   // The text declared with the subscribers' part itself: another article on the page may declare a shorter one.
   if (words(text) >= PREVIEW_WORDS) return missing && !gated.every(covers);
-  return missing || !declared(page, 'articleBody').some((article) => covers(article) && showsGatedPart(page, article.hasPart));
+  // A short text covers it too when the page declares only that part and has nothing of it, not even hidden or empty
+  // (gazzetta.it, issue #350), and the declared text does not say it is cut (repubblica.it ends it with "…").
+  const cut = (article: Record<string, unknown>) => /(…|\.\.\.)\W*$/.test(String(article.articleBody).trim());
+  const none = (selector: string) => { try { return !page.querySelector(selector); } catch { return false; } };
+  const absent = (article: Record<string, unknown>) => [article.hasPart].flat().every((part) => gatedParts({ hasPart: part }).length
+    && none(String((part as { cssSelector: unknown }).cssSelector)));
+  if (missing) return !gated.every((article) => absent(article) && covers(article) && !cut(article));
+  return !declared(page, 'articleBody').some((article) => covers(article) && showsGatedPart(page, article.hasPart));
 }
 
 /**

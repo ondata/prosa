@@ -284,7 +284,9 @@ test('a long text that covers the declared text is whole, even without the part 
   const declared = (articleBody) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: false, articleBody, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: 'False', cssSelector: '.bck-freemium__wall' } })}</script></head><body></body></html>`).window.document;
   assert.equal(isSubscriberPreview(declared(words(1017)), words(1081)), false, 'the whole declared text');
   assert.equal(isSubscriberPreview(declared(words(1017)), words(500)), true, 'half of the declared text');
-  assert.equal(isSubscriberPreview(declared(words(64)), words(64)), true, 'short: the declared text may be the preview itself');
+  assert.equal(isSubscriberPreview(declared(words(294)), words(343)), false, 'short, the whole declared text (gazzetta.it, issue #350)');
+  assert.equal(isSubscriberPreview(declared(`${words(64)}…`), words(64)), true, 'short, a declared text that says it is cut');
+  assert.equal(isSubscriberPreview(declared(words(294)), words(150)), true, 'short, half of the declared text');
 });
 
 test('the declared text of another article on the page does not make a preview whole (issue #315)', () => {
