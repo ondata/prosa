@@ -34,7 +34,7 @@ Important is a change that breaks what a person sees or keeps: a page that no lo
 ### Privacy and blocking
 
 - Trackers are never loaded, on any page or view, with no exception per site; the main frame is never blocked.
-- A change that contacts a new host, stores something new or asks a new permission updates `PRIVACY.md` in the same pull request.
+- A change that contacts a new host, stores something new or asks a new permission updates the privacy page (`site/privacy.html` and `site/it/privacy.html`) in the same pull request.
 - The filter lists in `src-tauri/gen/android/app/src/main/assets/adblock/` are committed unmodified, only through `npm run filter-lists`.
 - No code that gets around paywalls or logins.
 

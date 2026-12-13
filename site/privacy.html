@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy | Prosa</title>
+  <meta name="description" content="Prosa has no account, no advertising, no usage statistics and no server of its own: what stays on your phone, what leaves it, and how to delete it.">
+  <link rel="canonical" href="https://ondata.github.io/prosa/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Prosa">
+  <meta property="og:url" content="https://ondata.github.io/prosa/privacy.html">
+  <meta property="og:title" content="Privacy | Prosa">
+  <meta property="og:description" content="Prosa has no account, no advertising, no usage statistics and no server of its own: what stays on your phone, what leaves it, and how to delete it.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="it_IT">
+  <meta property="og:image" content="https://ondata.github.io/prosa/social-preview-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Prosa: the web, for reading. An Android browser that opens every page in reading mode.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://ondata.github.io/prosa/privacy.html">
+  <link rel="alternate" hreflang="it" href="https://ondata.github.io/prosa/it/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://ondata.github.io/prosa/privacy.html">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="skip" href="#content">Skip to content</a>
+    <a class="home" href="./">Prosa</a>
+    <nav class="site" aria-label="Site"><ul><li><a href="guide.html">Guide</a></li><li><a href="readability.html">Readability</a></li><li><a href="install.html">Install</a></li><li><a href="why.html">Why</a></li></ul></nav>
+    <nav aria-label="Language"><a href="it/privacy.html" hreflang="it" lang="it"><span class="short" aria-hidden="true">IT</span><span class="long">Italiano</span></a></nav>
+  </header>
+
+  <main id="content">
+    <h1>Privacy</h1>
+    <p>Prosa is an Android browser that shows web pages in reading mode. It has no account, no advertising, no usage statistics and no server of its own: whoever develops it receives no data from the people who use it.</p>
+
+    <section id="developer">
+      <h2><a href="#developer">Who develops Prosa</a></h2>
+      <p>Prosa is developed by <a href="https://www.ondata.it/">onData</a>, an Italian non-profit association (legal name ONDATA APS, based in Palermo). It is the developer named on Google Play.</p>
+    </section>
+
+    <section id="on-your-phone">
+      <h2><a href="#on-your-phone">What stays on your phone</a></h2>
+      <ul>
+        <li><strong>History</strong>: title, address and time of the pages you open.</li>
+        <li><strong>Preferences</strong>: text size and typeface, theme, whether images are shown in reading mode, the view you choose for each site (reading view or original page), the sites where you allowed ads, your answer to each site that asked for your location, the format and theme of the last quote card, and the folder where <em>Save as Markdown</em> writes.</li>
+        <li><strong>Quote cards</strong>: the ones you save go to Pictures › Prosa; the ones you share go through a temporary copy, deleted after 24 hours.</li>
+        <li><strong>Saved articles</strong>: <em>Save as Markdown</em> writes the article as a Markdown file in the folder you choose with Android's folder picker. Prosa can write only in that folder, and you can change it after any save.</li>
+        <li><strong>Site data</strong>: like any browser, Android's WebView keeps cookies, cache and data of the sites you visit.</li>
+      </ul>
+      <p>History, preferences and site data do not go into Google's backup of your phone, nor to a new phone when you move your apps there: a new phone, or Prosa installed again, starts empty. Quote cards and articles you save are ordinary files in Pictures › Prosa and in the folder you chose: they follow the backup or sync settings of those places.</p>
+      <p>Articles are extracted on the phone, with Mozilla's <a href="https://github.com/mozilla/readability">Readability</a>: the text of the pages is not sent to any outside service.</p>
+    </section>
+
+    <section id="deleting">
+      <h2><a href="#deleting">How long it is kept, and how to delete it</a></h2>
+      <p>onData keeps nothing about you, because it receives nothing. What is on your phone stays there until it deletes itself or you delete it:</p>
+      <ul>
+        <li><strong>History</strong>: entries older than 90 days delete themselves. In History you can remove them one by one, with a long press, or all at once with <strong>Clear history</strong>.</li>
+        <li><strong>Cookies and site data</strong>: at the bottom of History, <strong>Clear cookies and site data</strong>.</li>
+        <li><strong>Answers about location</strong>: at the bottom of History, <strong>Forget site permissions</strong>.</li>
+        <li><strong>Choices per site</strong> (reading view or original page, ads allowed, links opened in an app or in Prosa): at the bottom of History, <strong>Choices per site</strong>, where each one is removed with a tap.</li>
+        <li><strong>Quote cards and saved articles</strong>: they are your files, and you delete them like any other file.</li>
+        <li><strong>Everything else</strong>: clear Prosa's storage in Android's settings (Apps › Prosa › Storage), or uninstall Prosa.</li>
+      </ul>
+    </section>
+
+    <section id="trackers">
+      <h2><a href="#trackers">Trackers and ads</a></h2>
+      <p>On every page it loads, in reading mode and on the original page, Prosa blocks the requests a page makes to trackers and, unless you allowed them for that site, to ads. Each request is checked on the phone against filter lists that ship inside the app (EasyList, EasyPrivacy, EasyList Italy and uBlock Origin's lists); they change only with new versions of the app, and Prosa contacts no one to get them or to check a request. Requests wait for the lists to load; should they fail to load, or take more than five seconds, Prosa lets requests through unchecked rather than leave pages blank.</p>
+    </section>
+
+    <section id="images">
+      <h2><a href="#images">Images in reading mode</a></h2>
+      <p>By default the reading view downloads nothing from the network. If you turn on images (off by default), it downloads the article's images from the addresses the page gives, and the image the page declares for sharing (Open Graph). Before that, Prosa checks each address against the same filter lists and leaves out tiny images that only count visits. These requests are checked by address, not one by one as on the original page: an image that redirects elsewhere is not checked again. The images are sent without the article's address (no <code>Referer</code>).</p>
+    </section>
+
+    <section id="leaving">
+      <h2><a href="#leaving">What leaves your phone</a></h2>
+      <ul>
+        <li><strong>The sites you open</strong> receive the browser's requests, as with any other browser, and can use their own tracking tools on the original page, beyond what the filter lists block.</li>
+        <li><strong>Searches</strong> typed in the address bar, and text you select and search with <em>Web search</em>, go to <a href="https://duckduckgo.com/privacy">DuckDuckGo</a>.</li>
+        <li><strong>Check for updates</strong>: only when you tap it, in <em>About Prosa</em>, Prosa asks GitHub for its latest version, and GitHub sees your phone's address. If you then download the new version, the file comes from GitHub too. Prosa never checks by itself.</li>
+        <li><strong>Google Safe Browsing</strong>: Android's WebView keeps it on and Prosa does not turn it off. It checks addresses against a list of dangerous sites.</li>
+        <li><strong>Sharing</strong>: when you share a page or a quote card, the app and the people you choose receive it.</li>
+      </ul>
+    </section>
+
+    <section id="permissions">
+      <h2><a href="#permissions">Permissions</a></h2>
+      <p>Prosa asks for Internet access, to load pages, and to know whether the phone is connected, to load again a page that did not load when the connection comes back. Saving articles needs no permission: Android's folder picker gives Prosa access to the one folder you choose. It asks Android for the location only when a site asks for it and you allow that site: the location then goes to that site, as in any browser.</p>
+    </section>
+
+    <section id="contact">
+      <h2><a href="#contact">Contact</a></h2>
+      <p>For questions about privacy, write to <a href="mailto:apps@ondata.it">apps@ondata.it</a>, or <a href="https://github.com/ondata/prosa/issues">open an issue</a> on GitHub.</p>
+    </section>
+
+    <p><a href="./">Prosa home</a></p>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/ondata/prosa">Source code</a> on GitHub, under the MIT licence.</p>
+  </footer>
+</body>
+</html>

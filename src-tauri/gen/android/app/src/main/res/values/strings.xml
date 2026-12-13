@@ -57,6 +57,8 @@
     <string name="about_private">Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Prosa contacts only two services: DuckDuckGo, for your searches from the address bar or on selected text, and GitHub, when you check for updates.</string>
     <string name="about_guide">Guide</string>
     <string name="guide_url">https://ondata.github.io/prosa/guide.html</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="privacy_url">https://ondata.github.io/prosa/privacy.html</string>
     <string name="about_fonts">Typefaces: Literata, Atkinson Hyperlegible</string>
     <string name="about_licenses">Open source licences</string>
     <string name="about_updates">Check for updates</string>

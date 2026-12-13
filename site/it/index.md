@@ -48,7 +48,7 @@ Il suo [codice sorgente](https://github.com/ondata/prosa) è libero e aperto, co
 
 ## Privacy
 
-Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server proprio: chi sviluppa Prosa non riceve dati da chi la usa. Su ogni pagina che apri i tracker sono bloccati, e la pubblicità anche, a meno che tu non la consenta per un sito che vuoi sostenere. Cronologia e impostazioni restano sul tuo telefono. I dettagli sono nelle [note sulla privacy](https://github.com/ondata/prosa/blob/main/PRIVACY.md) (in inglese).
+Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server proprio: chi sviluppa Prosa non riceve dati da chi la usa. Su ogni pagina che apri i tracker sono bloccati, e la pubblicità anche, a meno che tu non la consenta per un sito che vuoi sostenere. Cronologia e impostazioni restano sul tuo telefono. I dettagli sono nelle [note sulla privacy](privacy.html).
 
 ## Cosa non fa
 

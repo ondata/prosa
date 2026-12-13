@@ -35,7 +35,7 @@ So some pages stay as they are. When an article is for subscribers only, the sit
 
 ## Privacy
 
-Prosa has no account, no advertising and no tracking, and it has no server of its own. Articles are prepared on your phone. Searches, typed in the address bar or from selected text, go to DuckDuckGo. The details are in [PRIVACY.md](PRIVACY.md).
+Prosa has no account, no advertising and no tracking, and it has no server of its own. Articles are prepared on your phone. Searches, typed in the address bar or from selected text, go to DuckDuckGo. The details are in the [privacy notes](https://ondata.github.io/prosa/privacy.html).
 
 ## Getting it
 
