@@ -6,9 +6,11 @@ Most of what we read on the phone reaches us as a link: from a newsletter, a cha
 
 <ul>
 <li><b>Reading first.</b> Pages open as text. One tap on the book icon next to the address shows the original page, another brings the text back. The menu can share the link or the whole text, or open the page in another browser.</li>
-<li><b>Type that is easy on the eyes.</b> Choose the size, the light or dark theme, and the typeface: Literata, made for long reading on screens, or Atkinson Hyperlegible, designed for people with low vision.</li>
+<li><b>Type that is easy on the eyes.</b> Choose the size, the theme (as the phone, light or dark) and the typeface: Literata, made for long reading on screens, or Atkinson Hyperlegible, designed for people with low vision. The article's images too, if you want them: a button next to the book shows or hides them.</li>
 <li><b>Your sites, your way.</b> Touch and hold the book icon to always open a site as text or as the original page.</li>
+<li><b>Fewer trackers and ads.</b> On every page, as text and as the original page, Prosa blocks trackers, and ads too, unless you allow them for a site you want to support. The menu shows how many it blocked.</li>
 <li><b>Quote cards.</b> Select a sentence and turn it into an image, with the article's title and site underneath, ready for a chat or a social post.</li>
+<li><b>Save as Markdown.</b> Keep an article as a Markdown file, in a folder you choose, for your notes.</li>
 <li><b>A history that stays with you.</b> The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.</li>
 </ul>
 
@@ -18,4 +20,6 @@ Prosa reads only what a site already shows to everyone. It does not get around p
 
 <b>Privacy</b>
 
-No account, no advertising, no tracking, and no server of its own: articles are prepared on your phone. Searches typed in the address bar go to DuckDuckGo.
+No account, no advertising, no usage statistics, and no server of its own: articles are prepared on your phone, and whoever develops Prosa receives no data from the people who use it. Searches, typed in the address bar or on text you select, go to DuckDuckGo.
+
+Prosa is free and open source, under the MIT licence, and is developed by onData, an Italian non-profit association.

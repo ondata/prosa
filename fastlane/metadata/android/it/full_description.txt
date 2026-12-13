@@ -6,9 +6,11 @@ Quasi tutto quello che leggiamo sul telefono ci arriva come un link: da una news
 
 <ul>
 <li><b>Prima la lettura.</b> Le pagine si aprono come testo. Un tocco sull'icona del libro accanto all'indirizzo mostra la pagina originale, un altro riporta il testo. Dal menu puoi condividere il link o tutto il testo, oppure aprire la pagina in un altro browser.</li>
-<li><b>Caratteri che non affaticano.</b> Scegli la dimensione, il tema chiaro o scuro e il carattere: Literata, fatto per leggere a lungo sullo schermo, oppure Atkinson Hyperlegible, pensato per chi vede poco.</li>
+<li><b>Caratteri che non affaticano.</b> Scegli la dimensione, il tema (come il telefono, chiaro o scuro) e il carattere: Literata, fatto per leggere a lungo sullo schermo, oppure Atkinson Hyperlegible, pensato per chi vede poco. Se le vuoi, anche le immagini dell'articolo: un pulsante accanto al libro le mostra o le nasconde.</li>
 <li><b>I tuoi siti, a modo tuo.</b> Tieni premuta l'icona del libro per aprire un sito sempre come testo o sempre come pagina originale.</li>
+<li><b>Meno tracker e pubblicità.</b> Su ogni pagina, come testo e come pagina originale, Prosa blocca i tracker, e anche la pubblicità, a meno che tu non la consenta per un sito che vuoi sostenere. Il menu mostra quanti ne ha bloccati.</li>
 <li><b>Cartoline.</b> Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto, pronta per una chat o per i social.</li>
+<li><b>Salva in Markdown.</b> Conserva un articolo come file Markdown, nella cartella che scegli, per i tuoi appunti.</li>
 <li><b>Una cronologia che resta tua.</b> Le pagine che leggi restano sul telefono, si possono cercare, e le voci più vecchie di 90 giorni si cancellano da sole.</li>
 </ul>
 
@@ -18,4 +20,6 @@ Prosa legge solo quello che un sito mostra già a tutti. Non aggira paywall, acc
 
 <b>Privacy</b>
 
-Nessun account, nessuna pubblicità, nessun tracciamento e nessun server proprio: gli articoli vengono preparati sul telefono. Le ricerche scritte nella barra degli indirizzi vanno a DuckDuckGo.
+Nessun account, nessuna pubblicità, nessuna statistica d'uso e nessun server proprio: gli articoli vengono preparati sul telefono, e chi sviluppa Prosa non riceve dati da chi la usa. Le ricerche, scritte nella barra degli indirizzi o sul testo che selezioni, vanno a DuckDuckGo.
+
+Prosa è software libero e open source, con licenza MIT, ed è sviluppata da onData, un'associazione italiana senza scopo di lucro.
