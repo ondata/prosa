@@ -270,7 +270,8 @@ function pageTitle(copy: Document) {
   };
 }
 
-const { unlikelyCandidates: UNLIKELY } = (Readability.prototype as unknown as { REGEXPS: { unlikelyCandidates: RegExp } }).REGEXPS;
+const { unlikelyCandidates: UNLIKELY, okMaybeItsACandidate: MAYBE } =
+  (Readability.prototype as unknown as { REGEXPS: { unlikelyCandidates: RegExp; okMaybeItsACandidate: RegExp } }).REGEXPS;
 
 /**
  * A page can hold more than one article: the next one of a magazine, or of an endless scroll, added under the one
@@ -500,14 +501,23 @@ export function extractArticle(page: Document) {
  * (arstechnica.com). Readability takes one block and leaves the others: it joins only blocks with the same parent.
  * Blocks with the same classes, each holding at least two long paragraphs of its own, are one text: the later ones
  * are moved, in order, into the first. Not across a heading: Wikipedia's sections are such blocks, each after its
- * heading, and would leave their headings behind. Comments can be such blocks too: they usually sit in a box
- * Readability drops.
+ * heading, and would leave their headings behind; nor across a quote, a figure, a list, a table or code, which would
+ * end up after text that came after them. A block in a box Readability drops as unlikely (comments, a sidebar) stays
+ * out: moved, it would leave that box, and a comment would read as the article.
  */
+function inDroppedBox(block: Element) {
+  for (let up: Element | null = block; up && up.tagName !== 'BODY'; up = up.parentElement) {
+    const names = `${up.getAttribute('class') ?? ''} ${up.id}`;
+    if (UNLIKELY.test(names) && !MAYBE.test(names)) return true;
+  }
+  return false;
+}
+
 function joinSplitText(copy: Document) {
   const groups = new Map<string, Element[]>();
   for (const block of copy.body.querySelectorAll('[class]')) {
     const long = [...block.querySelectorAll(':scope > p')].filter((p) => (p.textContent ?? '').trim().length >= PARAGRAPH_CHARS);
-    if (long.length < 2) continue;
+    if (long.length < 2 || inDroppedBox(block)) continue;
     const key = block.getAttribute('class')!.trim().replace(/\s+/g, ' ');
     groups.set(key, [...(groups.get(key) ?? []), block]);
   }
@@ -518,7 +528,7 @@ function joinSplitText(copy: Document) {
       const between = copy.createRange();
       between.setStartAfter(into);
       between.setEndBefore(block);
-      if (between.cloneContents().querySelector('h1, h2, h3, h4, h5, h6')) {
+      if (between.cloneContents().querySelector('h1, h2, h3, h4, h5, h6, blockquote, figure, ul, ol, table, pre')) {
         into = block;
         continue;
       }

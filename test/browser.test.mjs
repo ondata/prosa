@@ -270,6 +270,18 @@ test('an article split into two blocks of the same kind, an ad between them, is 
     ${section('History', first)}${section('Technology', second)}${section('Maintenance', first.replaceAll('<p>', '<p>Again: '))}</main></body></html>`, { url: 'https://example.test/wiki/Lighthouse' }).window.document;
   const sectioned = extractArticle(sections).textContent.replace(/\s+/g, ' ');
   assert.match(sectioned, /Technology ?With those high prices/);
+  // A comment written in a block of the same kind stays in the comments' box, which Readability drops.
+  const comment = para('I disagree with this analysis of the figures, and I will say why in a few words.') + para('Hospital bills are high everywhere, and the chief executives are paid well in every country I know.');
+  const commented = new JSDOM(`<html><head><title>Healthcare CEOs</title></head><body><main><h1>Healthcare CEOs</h1>
+    <div class="post-content">${first}${second}</div></main>
+    <section id="comments"><div class="post-content">${comment}</div></section></body></html>`, { url: 'https://example.test/health/ceos/' }).window.document;
+  assert.doesNotMatch(extractArticle(commented).textContent, /I disagree/);
+  // A quote between two blocks is not left behind after text that came after it: the blocks stay apart.
+  const quoted = new JSDOM(`<html><head><title>Healthcare CEOs</title></head><body><main><h1>Healthcare CEOs</h1>
+    <div class="my-2 grid"><div class="post-content">${first}</div></div><blockquote><p>Pull quote between the parts.</p></blockquote>
+    <div class="mt-2 grid"><div class="post-content">${second}</div></div></main></body></html>`, { url: 'https://example.test/health/ceos/' }).window.document;
+  const quotedText = extractArticle(quoted).textContent;
+  assert.equal(/From hefty/.test(quotedText) && /Regulators/.test(quotedText), false, 'not joined across the quote');
 });
 
 test('a consent box in a frame with choices that can be read is a banner, not a wall (databricks.com, OneTrust, issue #67)', () => {
