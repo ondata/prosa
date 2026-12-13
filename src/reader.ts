@@ -257,11 +257,38 @@ const PARAGRAPH_CHARS = 140;
  * only the first heading that resembles the title, which can be the site's logo.
  */
 function dropTitleHeadings(copy: Document) {
+  const isTitle = pageTitle(copy);
+  for (const heading of copy.querySelectorAll('h1')) if (isTitle(heading)) heading.remove();
+}
+
+function pageTitle(copy: Document) {
   const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
   const titles = [copy.querySelector('meta[property="og:title"]')?.getAttribute('content') ?? '', copy.title].map(plain);
-  for (const heading of copy.querySelectorAll('h1')) {
+  return (heading: Element) => {
     const text = plain(heading.textContent ?? '');
-    if (text && titles.some((title) => title.startsWith(text) && /^(\s*[-|–—:·»]|$)/.test(title.slice(text.length)))) heading.remove();
+    return !!text && titles.some((title) => title.startsWith(text) && /^(\s*[-|–—:·»]|$)/.test(title.slice(text.length)));
+  };
+}
+
+const { unlikelyCandidates: UNLIKELY } = (Readability.prototype as unknown as { REGEXPS: { unlikelyCandidates: RegExp } }).REGEXPS;
+
+/**
+ * A page can hold more than one article: the next one of a magazine, or of an endless scroll, added under the one
+ * asked for. Readability takes the longest. When only one of them has a heading that is the page's title, that one is
+ * the article and the others go (issue #347). Articles inside an article, as comments can be, stay with it.
+ * What holds that article is not a menu or a footer, whatever its names say: Readability drops a block whose class or
+ * id has such a word in it, and with it the article (class="padding_menu_sm" around the whole page). Those names go.
+ */
+function keepTitledArticle(copy: Document) {
+  const articles = [...copy.querySelectorAll('article')].filter((article) => !article.parentElement?.closest('article'));
+  const isTitle = pageTitle(copy);
+  const titled = articles.filter((article) => [...article.querySelectorAll('h1, h2, h3')].some(isTitle));
+  if (titled.length !== 1) return;
+  articles.forEach((article) => article !== titled[0] && article.remove());
+  for (let up = titled[0].parentElement; up && up !== copy.body; up = up.parentElement) {
+    if (UNLIKELY.test(up.id)) up.removeAttribute('id');
+    const names = up.getAttribute('class');
+    if (names) up.setAttribute('class', names.split(/\s+/).filter((name) => !UNLIKELY.test(name)).join(' '));
   }
 }
 
@@ -451,6 +478,7 @@ export function extractArticle(page: Document) {
     const names = elements[index].getAttribute('class');
     if (names) elements[index].setAttribute('class', names.split(/\s+/).filter((name) => !/hidden/i.test(name)).join(' '));
   });
+  keepTitledArticle(copy);
   dropLinkBlocks(copy);
   unwrapNumberedCode(copy);
   dropTitleTaglines(copy);

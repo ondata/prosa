@@ -103,5 +103,10 @@
     "url": "https://finainews.com/risk-security/warsh-ai-becoming-systemic-risk-for-financial-system/",
     "expect": "paywall",
     "why": "A preview of 61 words that does not declare itself for subscribers: the whole article, 606 words, is only in the structured data (articleBody). The reading view showed the text of the cookie banner (HubSpot) in place of the article."
+  },
+  {
+    "url": "https://www.theitalianreview.com/annibale-e-la-politica-rigenerativa/",
+    "expect": "reader",
+    "why": "Two whole articles in the page, the next one of the magazine added under the one asked for, and the whole page in a block with \"menu\" in its class (padding_menu_sm), which Readability drops: the reading view showed one sentence of the other article and the cookie banner text (issue #347)."
   }
 ]
