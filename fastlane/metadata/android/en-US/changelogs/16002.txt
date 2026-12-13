@@ -1,0 +1,1 @@
+New: a Privacy row in About Prosa opens the privacy notes. Fixed in reading mode: a page holding the next article too shows the one you opened, whole; an article split by an ad is read whole; a short free article marked with a part for subscribers is no longer taken for one; AMP pages that send you back open in reading mode. A link from another app closes the open menu.

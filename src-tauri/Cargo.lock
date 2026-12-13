@@ -1755,7 +1755,7 @@ dependencies = [
 
 [[package]]
 name = "lettura-browser"
-version = "0.16.1"
+version = "0.16.2"
 dependencies = [
  "adblock",
  "jni",
