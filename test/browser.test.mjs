@@ -286,6 +286,9 @@ test('a long text that covers the declared text is whole, even without the part 
   assert.equal(isSubscriberPreview(declared(words(1017)), words(500)), true, 'half of the declared text');
   assert.equal(isSubscriberPreview(declared(words(294)), words(343)), false, 'short, the whole declared text (gazzetta.it, issue #350)');
   assert.equal(isSubscriberPreview(declared(`${words(64)}…`), words(64)), true, 'short, a declared text that says it is cut');
+  for (const end of ['&hellip;', '&#8230;', '…</p>']) {
+    assert.equal(isSubscriberPreview(declared(`<p>${words(64)}${end}`), words(64)), true, `short, cut with ${end}`);
+  }
   assert.equal(isSubscriberPreview(declared(words(294)), words(150)), true, 'short, half of the declared text');
 });
 
