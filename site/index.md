@@ -48,7 +48,7 @@ Its [source code](https://github.com/ondata/prosa) is free and open, under the M
 
 ## Privacy
 
-No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Trackers are blocked on every page you open, and ads too, unless you allow them for a site you want to support. Your history and settings stay on your phone. The details are in the [privacy notes](https://github.com/ondata/prosa/blob/main/PRIVACY.md).
+No account, no advertising, no usage statistics, no server of its own: whoever develops Prosa receives no data from the people who use it. Trackers are blocked on every page you open, and ads too, unless you allow them for a site you want to support. Your history and settings stay on your phone. The details are in the [privacy notes](privacy.html).
 
 ## What it can't do
 

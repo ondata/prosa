@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-13
+* **Update**: design/SPEC.md 6.3, About screen: a **Privacy** row after Guide opens the privacy notes, now a page of the site (`site/privacy.html`, `site/it/privacy.html`) that adds the developer, a contact address and how long data is kept; `PRIVACY.md` points to it (#299).
+
 ## 2026-12-12
 * **Update**: design/SPEC.md, AMP pages, and [Hard sites](hard-sites.md): an AMP page is left only once; coming back to it, by Back or because the regular page sends back to it (marktechpost.com), the AMP page is read itself.
 * **Update**: design/SPEC.md 2.8 and new 2.9: a link to a place in the article scrolls the reading view there, and the hidden notes are linked from their number and back (#336).

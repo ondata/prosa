@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-12
+timestamp: 2026-12-13
 ---
 
 # Prosa — interface design specification
@@ -505,6 +505,7 @@ It opens from "About Prosa" in the base menu. Same theme as the bar (dark/light)
    > Articles are extracted here, on your phone: no account, no tracking, and your history stays here. Prosa contacts only two services: DuckDuckGo, for your searches from the address bar or on selected text, and GitHub, when you check for updates.
 4. 52dp rows separated by 1dp lines:
    - **Guide**: opens the user guide in Prosa, in Italian or English as the app (`guide_url`, #179);
+   - **Privacy**: opens the privacy notes on the site in Prosa, in Italian or English as the app (`privacy_url`, #299);
    - **Typefaces: Literata, Atkinson Hyperlegible**: opens a page with the font names and the OFL licence;
    - **Open source licences**: list of the components used, with the licence of each read from their respective `LICENSE` files. Do not write them from memory.
 5. At the bottom, the signature: **An idea by Andrea Borruso**. Atkinson 15sp: "An idea by" in `textMuted`, "Andrea Borruso" in `text` weight 600. Padding 28dp at the sides and bottom.

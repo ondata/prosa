@@ -201,6 +201,9 @@ class InfoActivity : AppCompatActivity() {
         row(getString(R.string.about_guide), null) {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.guide_url)), this, MainActivity::class.java))
         }
+        row(getString(R.string.about_privacy), null) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url)), this, MainActivity::class.java))
+        }
         row(getString(R.string.about_fonts), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "fonts")) }
         row(getString(R.string.about_licenses), null) { startActivity(Intent(this, InfoActivity::class.java).putExtra(EXTRA_LIST, "all")) }
         signature(version)
