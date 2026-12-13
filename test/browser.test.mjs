@@ -232,6 +232,11 @@ test('of several articles on a page, the one titled as the page is read, not the
   const text = extractArticle(doc).textContent;
   assert.match(text, /Guglielmo Minervini/);
   assert.doesNotMatch(text, /Andrés Montero/);
+  // With no article titled as the page, or more than one, none is taken out: Readability chooses, as before.
+  const read = (first, second) => extractArticle(new JSDOM(`<html><head><title>Annibale e la politica generativa | The Review</title></head><body>
+    <article><h2>${first}</h2>${asked}</article><article><h2>${second}</h2>${next}</article></body></html>`, { url: 'https://example.test/annibale/' }).window.document).textContent;
+  assert.match(read('Un altro titolo', 'Un falò nella stanza dell’immaginazione'), /Andrés Montero/, 'no article titled as the page');
+  assert.match(read('Annibale e la politica generativa', 'Annibale e la politica generativa'), /Andrés Montero/, 'two articles titled as the page');
 });
 
 test('what holds the article titled as the page is kept, even with "menu" in its class (theitalianreview.com, issue #347)', () => {
