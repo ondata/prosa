@@ -8,7 +8,7 @@ timestamp: 2026-12-13
 
 # What this is
 
-Prosa is published on Google Play from a developer account of the association onData, not of a person, so that other onData apps can use it too. This note records how the account was opened and verified, so that it can be done again for another organization and so that a problem with the account can be traced later. It holds no passwords, codes or personal documents. The decisions behind it are in the Wayfinder map [Map: publish Prosa on the Google Play Store](https://github.com/ondata/prosa/issues/292) and its tickets.
+Prosa will be published on Google Play from a developer account of the association onData, not of a person, so that other onData apps can use it too. This note records how the account was opened and verified, so that it can be done again for another organization and so that a problem with the account can be traced later. It holds no passwords, codes or personal documents. The decisions behind it are in the Wayfinder map [Map: publish Prosa on the Google Play Store](https://github.com/ondata/prosa/issues/292) and its tickets.
 
 # The accounts involved
 
