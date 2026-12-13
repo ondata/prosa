@@ -479,6 +479,7 @@ export function extractArticle(page: Document) {
     if (names) elements[index].setAttribute('class', names.split(/\s+/).filter((name) => !/hidden/i.test(name)).join(' '));
   });
   keepTitledArticle(copy);
+  joinSplitText(copy);
   dropLinkBlocks(copy);
   unwrapNumberedCode(copy);
   dropTitleTaglines(copy);
@@ -492,6 +493,39 @@ export function extractArticle(page: Document) {
     article.textContent = `${standfirst}\n${article.textContent}`;
   }
   return article;
+}
+
+/**
+ * Some pages split the article into blocks of the same kind, each in its own box, with an ad between them
+ * (arstechnica.com). Readability takes one block and leaves the others: it joins only blocks with the same parent.
+ * Blocks with the same classes, each holding at least two long paragraphs of its own, are one text: the later ones
+ * are moved, in order, into the first. Not across a heading: Wikipedia's sections are such blocks, each after its
+ * heading, and would leave their headings behind. Comments can be such blocks too: they usually sit in a box
+ * Readability drops.
+ */
+function joinSplitText(copy: Document) {
+  const groups = new Map<string, Element[]>();
+  for (const block of copy.body.querySelectorAll('[class]')) {
+    const long = [...block.querySelectorAll(':scope > p')].filter((p) => (p.textContent ?? '').trim().length >= PARAGRAPH_CHARS);
+    if (long.length < 2) continue;
+    const key = block.getAttribute('class')!.trim().replace(/\s+/g, ' ');
+    groups.set(key, [...(groups.get(key) ?? []), block]);
+  }
+  for (const [first, ...rest] of groups.values()) {
+    let into = first;
+    for (const block of rest) {
+      if (into.contains(block) || block.contains(into)) continue;
+      const between = copy.createRange();
+      between.setStartAfter(into);
+      between.setEndBefore(block);
+      if (between.cloneContents().querySelector('h1, h2, h3, h4, h5, h6')) {
+        into = block;
+        continue;
+      }
+      into.append(...block.childNodes);
+      block.remove();
+    }
+  }
 }
 
 /**
