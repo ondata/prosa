@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-13
+* **Add**: [Google Play developer account](play-console-account.md): the accounts involved, metadata for debugging, the steps that opened and verified onData's Play Console account, and what to check when something breaks (#300).
 * **Update**: design/SPEC.md 6.3, About screen: a **Privacy** row after Guide opens the privacy notes, now a page of the site (`site/privacy.html`, `site/it/privacy.html`) that adds the developer, a contact address and how long data is kept; `PRIVACY.md` points to it (#299).
 
 ## 2026-12-12

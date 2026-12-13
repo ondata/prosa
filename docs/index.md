@@ -8,6 +8,7 @@
 * [Related tools](related-tools.md) - Tools close to what Prosa does, used or only studied, and what to take from them.
 * [Before and after](before-after.md) - Check that a change to the extraction helps one page and does not hurt the others.
 * [F-Droid](fdroid.md) - The reproducible build, the trial that proves it, and the submission checklist.
+* [Google Play developer account](play-console-account.md) - How onData's Play Console account was opened and verified, step by step, with what to check when something breaks.
 * [Writing the guide](writing-the-guide.md) - The choices behind the user guide and the site: audience, two languages, facts, screenshots, accessibility.
 
 # Agent skills
