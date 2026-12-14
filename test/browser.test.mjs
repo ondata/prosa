@@ -260,6 +260,12 @@ test('what holds the article titled as the page is kept, even with "menu" in its
     ${cookies}</body></html>`, { url: 'https://example.test/annibale/' }).window.document;
   const text = extractArticle(doc).textContent;
   assert.match(text, /^\s*Guglielmo Minervini/);
+  // With the title also in a heading above the article, as many pages have it, outside every article (issue #356).
+  const titledAbove = new JSDOM(`<html><head><title>Annibale e la politica generativa | The Review</title></head><body>
+    <h1>Annibale e la politica generativa</h1>
+    <section class="padding_menu_sm"><div class="padding_menu_sm"><article><h2>Annibale e la politica generativa</h2>${asked}</article></div></section>
+    ${cookies}</body></html>`, { url: 'https://example.test/annibale/' }).window.document;
+  assert.match(extractArticle(titledAbove).textContent, /Guglielmo Minervini/);
 });
 
 test('an article split into two blocks of the same kind, an ad between them, is read whole (arstechnica.com, issue #330)', () => {
