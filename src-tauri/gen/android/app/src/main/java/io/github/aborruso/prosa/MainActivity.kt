@@ -1133,11 +1133,42 @@ class MainActivity : TauriActivity() {
     private fun imageHeaders(image: String, agent: String): Map<String, String> =
         listOfNotNull("User-Agent" to agent, CookieManager.getInstance().getCookie(image)?.let { "Cookie" to it }).toMap()
 
-    /** Into Downloads, as any other download, with Open when complete; the person chose it, so no notice first. */
+    /**
+     * Into Downloads, as any other download, with Open when complete; the person chose it, so no notice first.
+     * An address with no image extension (/_next/image?url=…, …=w800) asks the site for the type first, so that the
+     * file gets a name that opens, image.webp rather than image.bin; with no answer, the name stays as guessed.
+     */
     private fun downloadImage(image: String, agent: String) {
-        val name = URLUtil.guessFileName(image, null, null)
+        val headers = imageHeaders(image, agent)
+        val guessed = URLUtil.guessFileName(image, null, null)
+        val extension = guessed.substringAfterLast('.', "").lowercase()
+        if (MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)?.startsWith("image/") == true) {
+            enqueueImage(image, headers, guessed)
+            return
+        }
+        thread {
+            val name = runCatching {
+                val connection = URL(image).openConnection() as HttpURLConnection
+                try {
+                    connection.requestMethod = "HEAD"
+                    connection.connectTimeout = 10_000
+                    connection.readTimeout = 10_000
+                    headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
+                    val type = connection.contentType?.substringBefore(';')?.trim()?.lowercase()?.takeIf { it.startsWith("image/") }
+                    if (connection.responseCode == HttpURLConnection.HTTP_OK && type != null)
+                        URLUtil.guessFileName(image, connection.getHeaderField("Content-Disposition"), type)
+                    else null
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull() ?: guessed
+            handler.post { enqueueImage(image, headers, name) }
+        }
+    }
+
+    private fun enqueueImage(image: String, headers: Map<String, String>, name: String) {
         val request = DownloadManager.Request(Uri.parse(image))
-            .apply { imageHeaders(image, agent).forEach { (key, value) -> addRequestHeader(key, value) } }
+            .apply { headers.forEach { (key, value) -> addRequestHeader(key, value) } }
             .setTitle(name)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
