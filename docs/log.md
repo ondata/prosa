@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-14
+* **Update**: design/SPEC.md, long-press on a link or an image: an image opened on its own in the original page fits the window (#354).
 * **Update**: design/SPEC.md, long-press on a link or an image: an image has Download image, Share image, Copy image link and Open image, in both views; a linked image has the link's items first (#352).
 
 ## 2026-12-13
