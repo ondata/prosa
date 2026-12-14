@@ -100,7 +100,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.concurrent.Executors
+import kotlin.concurrent.thread
 
 private val GUIDE_PAGES = setOf("https://ondata.github.io/prosa/guide.html", "https://ondata.github.io/prosa/it/guida.html")
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
@@ -1075,33 +1079,151 @@ class MainActivity : TauriActivity() {
         locationPermission.launch(permissions)
     }
 
-    /** A long press on a link opens a menu, as in Chrome (issue #161); on anything else the WebView does as before. */
+    /**
+     * A long press on a link or an image opens a menu, as in Chrome (issues #161, #352); on anything else the WebView
+     * does as before. A linked image has both the link's items and the image's.
+     */
     private fun linkMenu(view: WebView): Boolean {
         val hit = view.hitTestResult
         when (hit.type) {
             // A linked image: the hit gives the image's address, the link comes from the focused node.
-            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> view.requestFocusNodeHref(
-                Handler(Looper.getMainLooper()) { message -> message.data.getString("url")?.let { showLinkMenu(it) }; true }.obtainMessage()
-            )
-            WebView.HitTestResult.SRC_ANCHOR_TYPE -> showLinkMenu(hit.extra ?: return false)
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                val image = imageAddress(hit.extra)
+                view.requestFocusNodeHref(
+                    Handler(Looper.getMainLooper()) { message -> showLinkMenu(view, message.data.getString("url"), image); true }.obtainMessage()
+                )
+            }
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> showLinkMenu(view, hit.extra ?: return false, null)
+            WebView.HitTestResult.IMAGE_TYPE -> showLinkMenu(view, null, imageAddress(hit.extra) ?: return false)
             else -> return false
         }
         return true
     }
 
-    private fun showLinkMenu(link: String) {
-        if (Uri.parse(link).scheme?.lowercase().let { it == null || it in UNSAFE_SCHEMES }) return
-        val web = webUrl(link)
+    private fun showLinkMenu(view: WebView, pressed: String?, image: String?) {
+        val link = pressed?.takeUnless { Uri.parse(it).scheme?.lowercase().let { scheme -> scheme == null || scheme in UNSAFE_SCHEMES } }
+        val web = link?.let { webUrl(it) }
         val actions = listOfNotNull(
-            R.string.open_link to { web?.let { open(it, Origin.INTERNAL) } ?: openApp(link) },
-            R.string.copy_link to { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", link)) },
-            R.string.share_link to { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null)) },
+            link?.let { R.string.open_link to { web?.let { open(it, Origin.INTERNAL) } ?: openApp(link) } },
+            link?.let { R.string.copy_link to { copyText(link) } },
+            link?.let { R.string.share_link to { shareLink(link) } },
             web?.let { R.string.open_elsewhere to { openElsewhere(it) } },
+            image?.let { R.string.download_image to { downloadImage(image, view.settings.userAgentString) } },
+            image?.let { R.string.share_image to { shareImage(image, view.settings.userAgentString) } },
+            image?.let { R.string.copy_image_link to { copyText(image) } },
+            // Not open(): a site's choice to open in its app must not take an image out of Prosa.
+            image?.let { R.string.open_image to { load(secure(image), Origin.INTERNAL) } },
         )
+        if (actions.isEmpty()) return
         MaterialAlertDialogBuilder(this)
-            .setTitle(link)
+            .setTitle(link ?: image)
             .setItems(actions.map { getString(it.first) }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
+    }
+
+    private fun copyText(text: String) =
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", text))
+
+    private fun shareLink(link: String) =
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null))
+
+    /**
+     * Asks a site for an image the person downloads or shares, with Prosa's user agent and no Referer, as the reading
+     * view loads images. Redirects are followed here, up to five, each to http(s) only and with only the cookies of the
+     * address it reaches, so a site's cookies never go to another (#352). The connection that answered 200, or null.
+     */
+    private fun requestImage(image: String, agent: String, method: String): HttpURLConnection? {
+        var address = image
+        repeat(5) {
+            val connection = URL(address).openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
+            connection.requestMethod = method
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 15_000
+            connection.setRequestProperty("User-Agent", agent)
+            CookieManager.getInstance().getCookie(address)?.let { connection.setRequestProperty("Cookie", it) }
+            val code = connection.responseCode
+            if (code == HttpURLConnection.HTTP_OK) return connection
+            val next = if (code in 300..399) redirectTarget(address, connection.getHeaderField("Location")) else null
+            connection.disconnect()
+            address = next ?: return null
+        }
+        return null
+    }
+
+    /**
+     * Into Downloads, as any other download, with Open when complete; the person chose it, so no notice first.
+     * The site is asked first where the image is and what it is: the download manager gets that address, which needs
+     * no redirect, with only its cookies, and the file a name that opens (image.webp, not image.bin for
+     * /_next/image?url=…). With no answer, even to GET, the image's own address and name, without cookies.
+     */
+    private fun downloadImage(image: String, agent: String) {
+        thread {
+            val found = runCatching {
+                // A server that refuses HEAD is asked with GET, of which only the headers are read.
+                (requestImage(image, agent, "HEAD") ?: requestImage(image, agent, "GET"))?.let { connection ->
+                    try {
+                        val type = connection.contentType?.substringBefore(';')?.trim()?.lowercase()?.takeIf { it.startsWith("image/") }
+                        Triple(connection.url.toString(), type, connection.getHeaderField("Content-Disposition"))
+                    } finally {
+                        connection.disconnect()
+                    }
+                }
+            }.getOrNull()
+            val address = found?.first ?: image
+            val cookie = found?.let { CookieManager.getInstance().getCookie(address) }
+            val name = URLUtil.guessFileName(image, found?.third, found?.second)
+            handler.post {
+                val request = DownloadManager.Request(Uri.parse(address))
+                    .addRequestHeader("User-Agent", agent)
+                    .apply { cookie?.let { addRequestHeader("Cookie", it) } }
+                    .setTitle(name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                downloads += (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            }
+        }
+    }
+
+    /**
+     * The image itself to another app: fetched into Prosa's cache, only if the site answers with an image of at most
+     * 20 MB, then given through the FileProvider. Each share has its own file; files older than a day are removed, so
+     * an earlier share still running, or an app still reading one, keeps its file.
+     */
+    private fun shareImage(image: String, agent: String) {
+        val revision = nav.revision
+        thread { // its own thread: a slow site must not hold up the history, which uses io
+            val shared = runCatching {
+                val folder = File(cacheDir, "immagini").apply { mkdirs() }
+                val old = System.currentTimeMillis() - SHARED_IMAGE_KEEP_MS
+                folder.listFiles()?.filter { it.lastModified() < old }?.forEach { it.delete() }
+                val connection = requestImage(image, agent, "GET") ?: return@runCatching null
+                try {
+                    val type = connection.contentType
+                    if (!shareableImage(type, connection.contentLengthLong)) return@runCatching null
+                    val mime = type.substringBefore(';').trim().lowercase()
+                    val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.let { ".$it" } ?: ""
+                    val file = File.createTempFile("image-", extension, folder)
+                    val complete = connection.inputStream.use { input -> file.outputStream().use { copyAtMost(input, it) } }
+                    if (complete) file to mime else null.also { file.delete() }
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull()
+            handler.post {
+                // Only for the page still on screen: no share sheet for a page left meanwhile, nor after Prosa closed.
+                if (isDestroyed || nav.revision != revision) return@post
+                if (shared == null) {
+                    Snackbar.make(bar, R.string.share_image_failed, Snackbar.LENGTH_LONG).setAnchorView(bar).show()
+                    return@post
+                }
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", shared.first)
+                val send = Intent(Intent.ACTION_SEND).setType(shared.second).putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                send.clipData = ClipData.newRawUri(null, uri)
+                startActivity(Intent.createChooser(send, null))
+            }
+        }
     }
 
     private fun load(url: String, origin: Origin) {

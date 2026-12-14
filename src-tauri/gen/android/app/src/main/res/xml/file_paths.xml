@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-  <!-- Only what Prosa shares: the photo taken for a form, and the quote cards. -->
+  <!-- Only what Prosa shares: the photo taken for a form, the quote cards, and an image from a page (#352). -->
   <cache-path name="camera" path="camera/" />
   <cache-path name="cartoline" path="cartoline/" />
+  <cache-path name="immagini" path="immagini/" />
 </paths>
