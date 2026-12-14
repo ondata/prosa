@@ -100,7 +100,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.concurrent.Executors
+import kotlin.concurrent.thread
 
 private val GUIDE_PAGES = setOf("https://ondata.github.io/prosa/guide.html", "https://ondata.github.io/prosa/it/guida.html")
 private const val EXTRACTION_TIMEOUT_MS = 10_000L
@@ -1075,33 +1079,111 @@ class MainActivity : TauriActivity() {
         locationPermission.launch(permissions)
     }
 
-    /** A long press on a link opens a menu, as in Chrome (issue #161); on anything else the WebView does as before. */
+    /**
+     * A long press on a link or an image opens a menu, as in Chrome (issues #161, #352); on anything else the WebView
+     * does as before. A linked image has both the link's items and the image's.
+     */
     private fun linkMenu(view: WebView): Boolean {
         val hit = view.hitTestResult
         when (hit.type) {
             // A linked image: the hit gives the image's address, the link comes from the focused node.
-            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> view.requestFocusNodeHref(
-                Handler(Looper.getMainLooper()) { message -> message.data.getString("url")?.let { showLinkMenu(it) }; true }.obtainMessage()
-            )
-            WebView.HitTestResult.SRC_ANCHOR_TYPE -> showLinkMenu(hit.extra ?: return false)
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                val image = imageAddress(hit.extra)
+                view.requestFocusNodeHref(
+                    Handler(Looper.getMainLooper()) { message -> showLinkMenu(view, message.data.getString("url"), image); true }.obtainMessage()
+                )
+            }
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> showLinkMenu(view, hit.extra ?: return false, null)
+            WebView.HitTestResult.IMAGE_TYPE -> showLinkMenu(view, null, imageAddress(hit.extra) ?: return false)
             else -> return false
         }
         return true
     }
 
-    private fun showLinkMenu(link: String) {
-        if (Uri.parse(link).scheme?.lowercase().let { it == null || it in UNSAFE_SCHEMES }) return
-        val web = webUrl(link)
+    private fun showLinkMenu(view: WebView, pressed: String?, image: String?) {
+        val link = pressed?.takeUnless { Uri.parse(it).scheme?.lowercase().let { scheme -> scheme == null || scheme in UNSAFE_SCHEMES } }
+        val web = link?.let { webUrl(it) }
         val actions = listOfNotNull(
-            R.string.open_link to { web?.let { open(it, Origin.INTERNAL) } ?: openApp(link) },
-            R.string.copy_link to { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", link)) },
-            R.string.share_link to { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null)) },
+            link?.let { R.string.open_link to { web?.let { open(it, Origin.INTERNAL) } ?: openApp(link) } },
+            link?.let { R.string.copy_link to { copyText(link) } },
+            link?.let { R.string.share_link to { shareLink(link) } },
             web?.let { R.string.open_elsewhere to { openElsewhere(it) } },
+            image?.let { R.string.download_image to { downloadImage(image, view.settings.userAgentString) } },
+            image?.let { R.string.share_image to { shareImage(image, view.settings.userAgentString) } },
+            image?.let { R.string.copy_image_link to { copyText(image) } },
+            image?.let { R.string.open_image to { open(image, Origin.INTERNAL) } },
         )
+        if (actions.isEmpty()) return
         MaterialAlertDialogBuilder(this)
-            .setTitle(link)
+            .setTitle(link ?: image)
             .setItems(actions.map { getString(it.first) }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
+    }
+
+    private fun copyText(text: String) =
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", text))
+
+    private fun shareLink(link: String) =
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null))
+
+    /**
+     * The request for an image the person downloads or shares: Prosa's user agent and the cookies of the image's own
+     * site, and no Referer, as the reading view loads images (#352).
+     */
+    private fun imageHeaders(image: String, agent: String): Map<String, String> =
+        listOfNotNull("User-Agent" to agent, CookieManager.getInstance().getCookie(image)?.let { "Cookie" to it }).toMap()
+
+    /** Into Downloads, as any other download, with Open when complete; the person chose it, so no notice first. */
+    private fun downloadImage(image: String, agent: String) {
+        val name = URLUtil.guessFileName(image, null, null)
+        val request = DownloadManager.Request(Uri.parse(image))
+            .apply { imageHeaders(image, agent).forEach { (key, value) -> addRequestHeader(key, value) } }
+            .setTitle(name)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+        downloads += (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+    }
+
+    /**
+     * The image itself to another app: fetched into Prosa's cache, only if the site answers with an image of at most
+     * 20 MB, then given through the FileProvider. The image shared before is removed first.
+     */
+    private fun shareImage(image: String, agent: String) {
+        val headers = imageHeaders(image, agent)
+        thread { // its own thread: a slow site must not hold up the history, which uses io
+            val shared = runCatching {
+                val folder = File(cacheDir, "immagini").apply { mkdirs() }
+                folder.listFiles()?.forEach { it.delete() }
+                val connection = URL(image).openConnection() as HttpURLConnection
+                try {
+                    connection.connectTimeout = 15_000
+                    connection.readTimeout = 15_000
+                    headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
+                    val type = connection.contentType
+                    // A redirect may not leave http(s); then the answer must be an image, not too large.
+                    if (connection.responseCode != HttpURLConnection.HTTP_OK || imageAddress(connection.url.toString()) == null ||
+                        !shareableImage(type, connection.contentLengthLong)) return@runCatching null
+                    val mime = type.substringBefore(';').trim().lowercase()
+                    val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.let { ".$it" } ?: ""
+                    val file = File(folder, "image-${System.currentTimeMillis()}$extension")
+                    val complete = connection.inputStream.use { input -> file.outputStream().use { copyAtMost(input, it) } }
+                    if (complete) file to mime else null.also { file.delete() }
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull()
+            handler.post {
+                if (shared == null) {
+                    Snackbar.make(bar, R.string.share_image_failed, Snackbar.LENGTH_LONG).setAnchorView(bar).show()
+                    return@post
+                }
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", shared.first)
+                val send = Intent(Intent.ACTION_SEND).setType(shared.second).putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                send.clipData = ClipData.newRawUri(null, uri)
+                startActivity(Intent.createChooser(send, null))
+            }
+        }
     }
 
     private fun load(url: String, origin: Origin) {

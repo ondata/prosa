@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-13
+timestamp: 2026-12-14
 ---
 
 # Prosa — interface design specification
@@ -879,9 +879,11 @@ From the menu: Android's print dialog, which can also save the page as PDF (#169
 
 A link to a file, not a web page, shows a notice with **Download**: the file goes to Downloads through Android's download manager, with the page's cookies and user agent. When it is complete, while Prosa is visible, a snackbar offers **Open**; if no app opens it, the message says it is in Downloads (#12, #180). An APK is different (#329): opened from its notification or from Prosa it would not install, since Android's installer checks `REQUEST_INSTALL_PACKAGES`, which Prosa does not ask for, on the app that downloaded or opened it. So an APK has a notification only while it downloads, and when it is complete the snackbar says to open it from Downloads and offers **Downloads** (the Files app, from which it installs); if it ended while Prosa was away, the snackbar comes when Prosa is visible again; a failed one says *The download did not complete*. Opened from another app straight to an APK, Prosa does not go back to that app after **Download**, as it does for other files: it stays, to show the snackbar. The notice before downloading says to open the file from Downloads.
 
-### Long-press on a link
+### Long-press on a link or an image
 
 A menu with **Open**, **Copy link**, **Share link** and **Open in another browser**, in both views (#173).
+
+On an image, in the original page and in the reading view when images are shown, the menu has **Download image**, **Share image**, **Copy image link** and **Open image** (*Scarica immagine*, *Condividi immagine*, *Copia link immagine*, *Apri immagine*); on a linked image, the link's items come first, then the image's (#352). Only an `http(s)` image has them: a `data:` or `blob:` image has none. **Download image** saves it in Downloads with Android's download manager, with no notice first, and offers **Open** when complete, as any download. **Share image** fetches it into Prosa's cache and opens the share sheet with the file; an answer that is not an image, or larger than 20 MB, or any failure, shows *Could not share the image*. Both requests carry Prosa's user agent and the cookies of the image's site, and no Referer. **Open image** loads it in the original page.
 
 ### Links to other apps
 

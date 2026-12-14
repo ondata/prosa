@@ -24,6 +24,11 @@
     <string name="share_link">Condividi link</string>
     <string name="print">Stampa</string>
     <string name="open_elsewhere">Apri in altro browser</string>
+    <string name="download_image">Scarica immagine</string>
+    <string name="share_image">Condividi immagine</string>
+    <string name="copy_image_link">Copia link immagine</string>
+    <string name="open_image">Apri immagine</string>
+    <string name="share_image_failed">Impossibile condividere l\'immagine</string>
     <string name="file_not_page">Questo link porta a un file (%1$s), non a una pagina web. Prosa mostra solo pagine web: puoi scaricare il file e aprirlo da Download.</string>
     <string name="download">Scarica</string>
     <string name="apk_downloaded">%1$s scaricato: aprilo da Download per installarlo.</string>

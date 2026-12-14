@@ -26,6 +26,11 @@
     <string name="share_link">Share link</string>
     <string name="print">Print</string>
     <string name="open_elsewhere">Open in another browser</string>
+    <string name="download_image">Download image</string>
+    <string name="share_image">Share image</string>
+    <string name="copy_image_link">Copy image link</string>
+    <string name="open_image">Open image</string>
+    <string name="share_image_failed">Could not share the image</string>
     <string name="file_not_page">This link leads to a file (%1$s), not a web page. Prosa shows only web pages: you can download the file and open it from Downloads.</string>
     <string name="download">Download</string>
     <string name="apk_downloaded">%1$s downloaded: open it from Downloads to install it.</string>
