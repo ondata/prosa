@@ -1,0 +1,1 @@
+Fixes: reading mode shows the article, not the site's footer, on pages that list other stories with the same title; an image opened on its own fits the screen.

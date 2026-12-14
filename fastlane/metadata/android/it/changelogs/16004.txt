@@ -1,0 +1,1 @@
+Correzioni: la modalità lettura mostra l'articolo, non il fondo del sito, nelle pagine che elencano altre notizie con lo stesso titolo; un'immagine aperta da sola sta nello schermo.
