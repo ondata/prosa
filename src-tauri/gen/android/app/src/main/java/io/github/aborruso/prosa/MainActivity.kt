@@ -119,6 +119,13 @@ private const val EMPTY_PAGE_SCRIPT =
 private const val READER_ORIGIN = "http://tauri.localhost"
 private const val PAGE_TEXT_SCRIPT =
     "({title: document.title, text: document.body ? document.body.innerText : '', lang: document.documentElement.lang})"
+// An image opened on its own fits the window, as in Chrome; pinch to zoom stays (#354). Not for SVG, which has no head.
+private const val FIT_IMAGE_SCRIPT =
+    "(function(){if((document.contentType||'').indexOf('image/')!==0||!document.head||document.getElementById('prosa-fit'))return;" +
+    "var s=document.createElement('style');s.id='prosa-fit';" +
+    "s.textContent='html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center}" +
+    "img{max-width:100%!important;max-height:100%!important;width:auto!important;height:auto!important;object-fit:contain}';" +
+    "document.head.appendChild(s);})()"
 
 /** Only http(s) URLs without credentials may reach the site view. */
 private fun webUrl(value: String?): String? {
@@ -2193,6 +2200,7 @@ class MainActivity : TauriActivity() {
             if (!finishCounts(awaitingStart, url, nav.url)) return // the previous page finished after a new load was requested
             awaitingStart = false
             pageLoaded = true
+            view.evaluateJavascript(FIT_IMAGE_SCRIPT, null) // the script checks itself that the page is an image
             // The page the user asked for (or a search), not the frames or redirects around it; before the extraction,
             // whose title replaces this one.
             val current = nav.url
