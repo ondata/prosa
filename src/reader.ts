@@ -289,10 +289,13 @@ const { unlikelyCandidates: UNLIKELY, okMaybeItsACandidate: MAYBE } =
  * the article and the others go (issue #347). Articles inside an article, as comments can be, stay with it.
  * What holds that article is not a menu or a footer, whatever its names say: Readability drops a block whose class or
  * id has such a word in it, and with it the article (class="padding_menu_sm" around the whole page). Those names go.
+ * A heading titled as the page outside every article means the title does not tell them apart: a card in a list of
+ * stories can repeat it, while the article sits under the heading without it (tomshw.it, issue #356).
  */
 function keepTitledArticle(copy: Document) {
   const articles = [...copy.querySelectorAll('article')].filter((article) => !article.parentElement?.closest('article'));
   const isTitle = pageTitle(copy);
+  if ([...copy.querySelectorAll('h1, h2, h3')].some((heading) => isTitle(heading) && !heading.closest('article'))) return;
   const titled = articles.filter((article) => [...article.querySelectorAll('h1, h2, h3')].some(isTitle));
   if (titled.length !== 1) return;
   articles.forEach((article) => article !== titled[0] && article.remove());

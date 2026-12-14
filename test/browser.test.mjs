@@ -239,6 +239,19 @@ test('of several articles on a page, the one titled as the page is read, not the
   assert.match(read('Annibale e la politica generativa', 'Annibale e la politica generativa'), /Andrés Montero/, 'two articles titled as the page');
 });
 
+test('a card in a list of stories that repeats the page title does not replace the article, titled outside it (tomshw.it, issue #356)', () => {
+  const asked = '<p>Circa 1,01 TB di scritture in dieci minuti, attribuite da macOS ai processi di Google Antigravity, secondo alcuni utenti.</p>'.repeat(3);
+  const card = (title) => `<article><img alt="${title}"><h2>${title}</h2><span>2 ore fa</span></article>`;
+  const footer = '<footer><p>Testata giornalistica associata all’USPI Unione Stampa Periodica Italiana, registrata presso il Tribunale di Milano.</p></footer>';
+  const doc = new JSDOM(`<html><head><title>Antigravity di Google scrive 1,01 TB in dieci minuti - Tom’s Hardware</title></head><body>
+    <h1>Antigravity di Google scrive 1,01 TB in dieci minuti</h1><article id="article-show">${asked}</article>
+    <section>${card('Chip AI, gli USA limitano il calcolo remoto')}${card('Antigravity di Google scrive 1,01 TB in dieci minuti')}</section>
+    ${footer}</body></html>`, { url: 'https://example.test/hardware/antigravity' }).window.document;
+  const text = extractArticle(doc).textContent;
+  assert.match(text, /attribuite da macOS/);
+  assert.doesNotMatch(text, /Tribunale di Milano/);
+});
+
 test('what holds the article titled as the page is kept, even with "menu" in its class (theitalianreview.com, issue #347)', () => {
   const asked = '<p>Guglielmo Minervini aveva un’espressione che tornava nei suoi discorsi: politica generativa, il nome di un rovesciamento.</p>'.repeat(3);
   const cookies = '<div><p>Utilizziamo cookies tecnici necessari per garantire il corretto funzionamento del sito e cookies di terze parti per le statistiche.</p>'.repeat(5) + '</div>';
