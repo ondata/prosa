@@ -113,5 +113,10 @@
     "url": "https://arstechnica.com/health/2026/12/report-healthcare-ceos-made-17m-on-average-last-year-a-19-increase/",
     "expect": "reader",
     "why": "The article in two div.post-content blocks, each in its own grid box, an ad between them: Readability took the second and left out the first five paragraphs (issue #330)."
+  },
+  {
+    "url": "https://www.tomshw.it/hardware/google-antigravity-segnerebbe-1-01-tb-di-scritture-in-10-minuti",
+    "expect": "reader",
+    "why": "The article in an <article> without its h1, which is above it, and a card in the list of latest news, also an <article>, with an h2 equal to the page title: Prosa kept the card, the only article titled as the page, and the reading view showed the footer (issue #356)."
   }
 ]

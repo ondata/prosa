@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-12
+timestamp: 2026-12-14
 ---
 
 # What it is
@@ -64,6 +64,8 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
 | An AMP page (`amp` or `⚡` on `<html>`) whose `rel="canonical"` names another page: often only the start of the article (larena.it, 329 characters) | In reading mode, the regular page is loaded and read; coming back to the AMP page, with Back or because the regular page sends back to it (marktechpost.com on a phone), the AMP page is read itself | #283 |
 | A data table with cells of 25 characters or more: Readability scores them like paragraphs and takes a row, or the table's body, for the article, without the `<table>` around it, so only loose text was left (browser.geekbench.com, about 400 rows) | Readability, patched in `patches/`, puts the whole table in place of a row or a table body chosen as the article; proposed upstream in mozilla/readability#1048 | #288 |
+| Several articles on a page, only one with a heading equal to the page's title: the next one of a magazine added under the one asked for (theitalianreview.com) | That one is read, the others are left out | #347 |
+| …but a heading equal to the page's title is outside every article: the article sits under it, and a card in a list of stories repeats the title (tomshw.it) | None is left out: Readability chooses | #356 |
 
 # Schema
 
