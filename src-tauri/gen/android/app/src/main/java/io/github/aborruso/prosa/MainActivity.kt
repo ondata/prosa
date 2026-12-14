@@ -1155,12 +1155,13 @@ class MainActivity : TauriActivity() {
      * Into Downloads, as any other download, with Open when complete; the person chose it, so no notice first.
      * The site is asked first where the image is and what it is: the download manager gets that address, which needs
      * no redirect, with only its cookies, and the file a name that opens (image.webp, not image.bin for
-     * /_next/image?url=…). With no answer, the image's own address and name, without cookies.
+     * /_next/image?url=…). With no answer, even to GET, the image's own address and name, without cookies.
      */
     private fun downloadImage(image: String, agent: String) {
         thread {
             val found = runCatching {
-                requestImage(image, agent, "HEAD")?.let { connection ->
+                // A server that refuses HEAD is asked with GET, of which only the headers are read.
+                (requestImage(image, agent, "HEAD") ?: requestImage(image, agent, "GET"))?.let { connection ->
                     try {
                         val type = connection.contentType?.substringBefore(';')?.trim()?.lowercase()?.takeIf { it.startsWith("image/") }
                         Triple(connection.url.toString(), type, connection.getHeaderField("Content-Disposition"))
