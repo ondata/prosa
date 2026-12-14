@@ -23,6 +23,16 @@ class ImagesTest {
     }
 
     @Test
+    fun aRedirectLeadsOnlyToHttpOrHttps() {
+        assertEquals("https://example.org/b.jpg", redirectTarget("https://example.org/a/x.jpg", "/b.jpg"))
+        assertEquals("https://example.org/a/c.png", redirectTarget("https://example.org/a/x.jpg", "c.png"))
+        assertEquals("https://cdn.example.net/x.webp", redirectTarget("https://example.org/x.jpg", " https://cdn.example.net/x.webp "))
+        assertNull(redirectTarget("https://example.org/x.jpg", "javascript:alert(1)"))
+        assertNull(redirectTarget("https://example.org/x.jpg", "file:///sdcard/x.jpg"))
+        assertNull(redirectTarget("https://example.org/x.jpg", null))
+    }
+
+    @Test
     fun onlyAnImageNotTooLargeIsShared() {
         assertTrue(shareableImage("image/jpeg", 1_000))
         assertTrue(shareableImage("IMAGE/PNG; charset=binary", -1)) // length unknown: counted while reading

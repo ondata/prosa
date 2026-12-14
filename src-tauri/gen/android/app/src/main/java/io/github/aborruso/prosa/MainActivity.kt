@@ -1111,7 +1111,8 @@ class MainActivity : TauriActivity() {
             image?.let { R.string.download_image to { downloadImage(image, view.settings.userAgentString) } },
             image?.let { R.string.share_image to { shareImage(image, view.settings.userAgentString) } },
             image?.let { R.string.copy_image_link to { copyText(image) } },
-            image?.let { R.string.open_image to { open(image, Origin.INTERNAL) } },
+            // Not open(): a site's choice to open in its app must not take an image out of Prosa.
+            image?.let { R.string.open_image to { load(secure(image), Origin.INTERNAL) } },
         )
         if (actions.isEmpty()) return
         MaterialAlertDialogBuilder(this)
@@ -1127,76 +1128,81 @@ class MainActivity : TauriActivity() {
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null))
 
     /**
-     * The request for an image the person downloads or shares: Prosa's user agent and the cookies of the image's own
-     * site, and no Referer, as the reading view loads images (#352).
+     * Asks a site for an image the person downloads or shares, with Prosa's user agent and no Referer, as the reading
+     * view loads images. Redirects are followed here, up to five, each to http(s) only and with only the cookies of the
+     * address it reaches, so a site's cookies never go to another (#352). The connection that answered 200, or null.
      */
-    private fun imageHeaders(image: String, agent: String): Map<String, String> =
-        listOfNotNull("User-Agent" to agent, CookieManager.getInstance().getCookie(image)?.let { "Cookie" to it }).toMap()
+    private fun requestImage(image: String, agent: String, method: String): HttpURLConnection? {
+        var address = image
+        repeat(5) {
+            val connection = URL(address).openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
+            connection.requestMethod = method
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 15_000
+            connection.setRequestProperty("User-Agent", agent)
+            CookieManager.getInstance().getCookie(address)?.let { connection.setRequestProperty("Cookie", it) }
+            val code = connection.responseCode
+            if (code == HttpURLConnection.HTTP_OK) return connection
+            val next = if (code in 300..399) redirectTarget(address, connection.getHeaderField("Location")) else null
+            connection.disconnect()
+            address = next ?: return null
+        }
+        return null
+    }
 
     /**
      * Into Downloads, as any other download, with Open when complete; the person chose it, so no notice first.
-     * An address with no image extension (/_next/image?url=…, …=w800) asks the site for the type first, so that the
-     * file gets a name that opens, image.webp rather than image.bin; with no answer, the name stays as guessed.
+     * The site is asked first where the image is and what it is: the download manager gets that address, which needs
+     * no redirect, with only its cookies, and the file a name that opens (image.webp, not image.bin for
+     * /_next/image?url=…). With no answer, the image's own address and name, without cookies.
      */
     private fun downloadImage(image: String, agent: String) {
-        val headers = imageHeaders(image, agent)
-        val guessed = URLUtil.guessFileName(image, null, null)
-        val extension = guessed.substringAfterLast('.', "").lowercase()
-        if (MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)?.startsWith("image/") == true) {
-            enqueueImage(image, headers, guessed)
-            return
-        }
         thread {
-            val name = runCatching {
-                val connection = URL(image).openConnection() as HttpURLConnection
-                try {
-                    connection.requestMethod = "HEAD"
-                    connection.connectTimeout = 10_000
-                    connection.readTimeout = 10_000
-                    headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
-                    val type = connection.contentType?.substringBefore(';')?.trim()?.lowercase()?.takeIf { it.startsWith("image/") }
-                    if (connection.responseCode == HttpURLConnection.HTTP_OK && type != null)
-                        URLUtil.guessFileName(image, connection.getHeaderField("Content-Disposition"), type)
-                    else null
-                } finally {
-                    connection.disconnect()
+            val found = runCatching {
+                requestImage(image, agent, "HEAD")?.let { connection ->
+                    try {
+                        val type = connection.contentType?.substringBefore(';')?.trim()?.lowercase()?.takeIf { it.startsWith("image/") }
+                        Triple(connection.url.toString(), type, connection.getHeaderField("Content-Disposition"))
+                    } finally {
+                        connection.disconnect()
+                    }
                 }
-            }.getOrNull() ?: guessed
-            handler.post { enqueueImage(image, headers, name) }
+            }.getOrNull()
+            val address = found?.first ?: image
+            val cookie = found?.let { CookieManager.getInstance().getCookie(address) }
+            val name = URLUtil.guessFileName(image, found?.third, found?.second)
+            handler.post {
+                val request = DownloadManager.Request(Uri.parse(address))
+                    .addRequestHeader("User-Agent", agent)
+                    .apply { cookie?.let { addRequestHeader("Cookie", it) } }
+                    .setTitle(name)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                downloads += (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            }
         }
-    }
-
-    private fun enqueueImage(image: String, headers: Map<String, String>, name: String) {
-        val request = DownloadManager.Request(Uri.parse(image))
-            .apply { headers.forEach { (key, value) -> addRequestHeader(key, value) } }
-            .setTitle(name)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
-        downloads += (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
     }
 
     /**
      * The image itself to another app: fetched into Prosa's cache, only if the site answers with an image of at most
-     * 20 MB, then given through the FileProvider. The image shared before is removed first.
+     * 20 MB, then given through the FileProvider. Each share has its own file; files older than a day are removed, so
+     * an earlier share still running, or an app still reading one, keeps its file.
      */
     private fun shareImage(image: String, agent: String) {
-        val headers = imageHeaders(image, agent)
+        val revision = nav.revision
         thread { // its own thread: a slow site must not hold up the history, which uses io
             val shared = runCatching {
                 val folder = File(cacheDir, "immagini").apply { mkdirs() }
-                folder.listFiles()?.forEach { it.delete() }
-                val connection = URL(image).openConnection() as HttpURLConnection
+                val old = System.currentTimeMillis() - SHARED_IMAGE_KEEP_MS
+                folder.listFiles()?.filter { it.lastModified() < old }?.forEach { it.delete() }
+                val connection = requestImage(image, agent, "GET") ?: return@runCatching null
                 try {
-                    connection.connectTimeout = 15_000
-                    connection.readTimeout = 15_000
-                    headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
                     val type = connection.contentType
-                    // A redirect may not leave http(s); then the answer must be an image, not too large.
-                    if (connection.responseCode != HttpURLConnection.HTTP_OK || imageAddress(connection.url.toString()) == null ||
-                        !shareableImage(type, connection.contentLengthLong)) return@runCatching null
+                    if (!shareableImage(type, connection.contentLengthLong)) return@runCatching null
                     val mime = type.substringBefore(';').trim().lowercase()
                     val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)?.let { ".$it" } ?: ""
-                    val file = File(folder, "image-${System.currentTimeMillis()}$extension")
+                    val file = File.createTempFile("image-", extension, folder)
                     val complete = connection.inputStream.use { input -> file.outputStream().use { copyAtMost(input, it) } }
                     if (complete) file to mime else null.also { file.delete() }
                 } finally {
@@ -1204,6 +1210,8 @@ class MainActivity : TauriActivity() {
                 }
             }.getOrNull()
             handler.post {
+                // Only for the page still on screen: no share sheet for a page left meanwhile, nor after Prosa closed.
+                if (isDestroyed || nav.revision != revision) return@post
                 if (shared == null) {
                     Snackbar.make(bar, R.string.share_image_failed, Snackbar.LENGTH_LONG).setAnchorView(bar).show()
                     return@post
