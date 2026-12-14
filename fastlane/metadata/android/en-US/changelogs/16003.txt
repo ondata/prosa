@@ -1,0 +1,1 @@
+New: long-press an image, on the page or in reading mode with images shown, to download it, share it, copy its link or open it.
