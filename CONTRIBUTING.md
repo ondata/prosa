@@ -6,6 +6,8 @@ Thank you for helping. Reports and ideas are as welcome as code.
 
 Anyone can propose a change; the maintainer decides what goes into `main`.
 
+An idea still to talk over, or a question, goes to [Discussions](https://github.com/ondata/prosa/discussions); an issue is for a bug, or for a change that is ready to be made.
+
 1. **Open an issue**, in English: what happens, why it matters, and what you propose. If a page shows the problem, link it, as long as it is public.
 2. **Fork** the repository and **branch** from `main`, named after the change (`fix/...`, `feature/...`, `docs/...`). You need no permission for this.
 3. **Check it on a phone** with a release build, if the change touches the app. See [docs/build-and-install.md](docs/build-and-install.md) and [docs/phone-testing.md](docs/phone-testing.md). Sign it with a key of your own: it then does not install over the official Prosa, so uninstall that first (its history and settings go with it).

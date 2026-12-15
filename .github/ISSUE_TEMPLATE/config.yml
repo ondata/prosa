@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: An idea or a question
+    url: https://github.com/ondata/prosa/discussions
+    about: Ideas that are still open, and questions about Prosa, go to Discussions. Issues are for bugs and agreed changes.
