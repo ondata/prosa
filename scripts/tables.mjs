@@ -28,7 +28,7 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const site = `http://127.0.0.1:${server.address().port}`;
 
 // Each rule, checked on the article as the reading view shows it: [name, failure or ''].
-const rules = `(() => {
+const rules = `(async () => {
   const html = document.documentElement;
   const after = (heading) => {
     const h = [...document.querySelectorAll('main h2')].find((h) => h.textContent.startsWith(heading));
@@ -67,6 +67,15 @@ const rules = `(() => {
   const pres = code ? [...(code.matches('pre') ? [code] : code.querySelectorAll('pre'))] : [];
   rule('the code is kept', !pres.some((p) => p.textContent.includes('pip install dataprof')) && 'no code');
   rule('the line numbers are left out', pres.some((p) => /^[\\d\\s]+$/.test(p.textContent)) && 'a block of numbers');
+
+  const edge = after('A table just wider than the screen');
+  const widths = new Set();
+  for (let i = 0; edge && i < 10; i++) {
+    await new Promise((r) => requestAnimationFrame(r));
+    widths.add(Math.round(edge.querySelector('td').getBoundingClientRect().width));
+  }
+  rule('the table just wider than the screen is there', !edge && 'not found');
+  rule('a table settles, its first column one width from frame to frame', widths.size > 1 && 'widths ' + [...widths].join(', ') + 'px in turn');
 
   const plain = after('A table that needs nothing');
   rule('a plain table stays a table, numbers on the right', !(plain?.matches('table') && plain.querySelectorAll('td.num').length === 3) && 'changed');

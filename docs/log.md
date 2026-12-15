@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-15
+* **Update**: [Tables](tables.md) and design/SPEC.md 2.6: a table just wider than the screen no longer flickers; the frozen first column keeps its width limit whether the table scrolls or not (#362).
+
 ## 2026-12-14
 * **Update**: [Hard sites](hard-sites.md): of several articles, the one titled as the page is read (#347), unless a heading titled as the page is outside every article, where a card can repeat the title (tomshw.it, #356).
 * **Update**: design/SPEC.md, long-press on a link or an image: an image opened on its own in the original page fits the window (#354).

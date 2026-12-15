@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-14
+timestamp: 2026-12-15
 ---
 
 # Prosa — interface design specification
@@ -341,7 +341,7 @@ A table must stay readable on a phone. Sources: NN/g's *Mobile tables*; Adobe Re
 **Inside the table.** The table is positioned (`position: relative`): what is positioned inside it, as the hidden "(other site)" of a link, stays inside the table that scrolls, instead of widening the page.
 
 **Wider than the column.** The table scrolls sideways, with the native scrollbar hidden. While it can scroll:
-- the first column stays in place (`position: sticky`), at most 10em and 35% of the screen wide, hyphenated, on the row's background; once the table has scrolled, a 1px Sand rule marks its edge. Not in a table with a cell spanning rows, where the first cell of a row may belong to another column;
+- the first column stays in place (`position: sticky`), at most 10em and 35% of the screen wide, hyphenated (a width it keeps when the table does not scroll, so that freezing it never makes the table fit and flicker, #362), on the row's background; once the table has scrolled, a 1px Sand rule marks its edge. Not in a table with a cell spanning rows, where the first cell of a row may belong to another column;
 - no fade at the edge: the cut last column and the bar say there is more, and a fade would make the last column hard to read;
 - under the table, `main.ts` shows a bar: a 40px touch area, a 6px Sand track, a Stone thumb as wide as the visible share of the table and at least 48px. Dragging the thumb scrolls the table; a tap on the track brings the thumb there, centred. Vertical swipes on the bar still scroll the page (`touch-action: pan-y`). The bar is hidden for screen readers, which scroll the table itself, and when printing. Right-to-left tables work the same way, mirrored.
 
