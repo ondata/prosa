@@ -75,6 +75,8 @@ const rules = `(async () => {
     widths.add(Math.round(edge.querySelector('td').getBoundingClientRect().width));
   }
   rule('the table just wider than the screen is there', !edge && 'not found');
+  // Without scroll-state queries no column is ever frozen or narrowed, and the next rule would hold whatever the CSS.
+  rule('this Chrome knows scroll-state container queries', !CSS.supports('container-type', 'scroll-state') && 'it does not: the flicker is not tested');
   rule('a table settles, its first column one width from frame to frame', widths.size > 1 && 'widths ' + [...widths].join(', ') + 'px in turn');
 
   const plain = after('A table that needs nothing');
