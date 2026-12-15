@@ -1,0 +1,1 @@
+Correzioni: in modalità lettura, una tabella appena più larga dello schermo non sfarfalla più.

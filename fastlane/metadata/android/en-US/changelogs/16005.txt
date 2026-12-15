@@ -1,0 +1,1 @@
+Fixes: in reading mode, a table just wider than the screen no longer flickers.
