@@ -4,7 +4,7 @@ title: Tables in the reading view
 description: The tables found on real pages, reduced to a sample page, and the rules checked on it in headless Chrome.
 resource: ../test/tables.html
 tags: [testing, tables, reading-view]
-timestamp: 2026-12-09
+timestamp: 2026-12-15
 ---
 
 # What it is
@@ -33,6 +33,7 @@ Each rule prints `ok` or `FAIL` with what went wrong; the exit code is 1 when on
 | Each cell's text in a paragraph, whose margin left every row half empty | docs.python.org (Sphinx), Built-in Types | The last element of a cell keeps no margin under it | #290 |
 | A link to another site past the right edge of a table that scrolls: its hidden "(other site)" widened the whole page | developer.mozilla.org, `<input>` | The table is positioned, so what is positioned inside stays in it | #290 |
 | Code laid out as a table of one row, line numbers in the first cell: two boxes, two scrollbars | Hugo blogs (andreabozzo.github.io); Pygments | The extraction keeps the code block alone | #290 |
+| A table a few pixels wider than the screen flickered: frozen and narrowed, its first column made it fit, so it stopped scrolling and widened again, on every frame | paolovolterra.com | The first column's width limit holds whether the table scrolls or not | #362 |
 | A plain table with a header and a column of numbers | Backblaze Drive Stats | Stays as it is: the control case | |
 
 Pages checked and fine as they were (December 2026): NASA's Planetary Fact Sheet, GSMArena's phone specifications, the Federal Reserve's H.15. Left as they are, too much a matter of the source: Wikipedia's "v t e" links in a header, a column of live form fields that the cleaning empties (MDN), a page's button left as a link (the Federal Reserve).

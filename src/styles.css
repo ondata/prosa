@@ -121,10 +121,13 @@ main :is(td, th) > :last-child { margin-bottom: 0; }
 main :is(td, th) table { display: table; margin: 0; font-size: 1em; }
 main :is(td, th) table :is(th, td) { padding: 0; border: 0; }
 /* The frozen first column: never where a cell spans rows, which would freeze a cell of another column; never more
-   than 35% of the screen, so the columns that scroll keep room; there a long word breaks with a hyphen. */
+   than 35% of the screen, so the columns that scroll keep room; there a long word breaks with a hyphen. The width holds
+   whether the table scrolls or not: narrowing it only while scrolling could make the table fit, stop scrolling, widen
+   again, and switch on every frame. */
+main table:not(:has([rowspan]:not([rowspan="1"]))) tr > :first-child { min-width: 0; max-width: min(10em, 35vw); hyphens: auto; }
 @container scroll-state(scrollable: inline) {
   main table:not(:has([rowspan]:not([rowspan="1"]))) tr > :first-child {
-    position: sticky; inset-inline-start: 0; z-index: 1; min-width: 0; max-width: min(10em, 35vw); hyphens: auto; background: var(--bg);
+    position: sticky; inset-inline-start: 0; z-index: 1; background: var(--bg);
   }
   main table:not(:has([rowspan]:not([rowspan="1"]))) tbody tr:nth-child(even) > :first-child { background: var(--code-bg); }
 }
