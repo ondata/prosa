@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Add**: [Future ideas](future-ideas.md), with its first idea: open a saved HTML file from another app, not now (#378).
 * **Update**: [Related tools](related-tools.md): htmlsift, a learned extractor, studied; its benchmarks could score Prosa's extraction (#224).
 
 ## 2026-12-15

@@ -5,6 +5,7 @@
 * [Testing on a phone](phone-testing.md) - adb, scrcpy to see the phone on the desktop, and the checks before touching the screen.
 * [Hard sites](hard-sites.md) - Pages that once fooled the reading view, checked live in headless Chrome.
 * [Tables in the reading view](tables.md) - The tables found on real pages, reduced to a sample page, and the rules checked on it in headless Chrome.
+* [Future ideas](future-ideas.md) - Ideas that fit Prosa and could be done, kept for later: why not now, and what would bring them back.
 * [Related tools](related-tools.md) - Tools close to what Prosa does, used or only studied, and what to take from them.
 * [Before and after](before-after.md) - Check that a change to the extraction helps one page and does not hurt the others.
 * [F-Droid](fdroid.md) - The reproducible build, the trial that proves it, and the submission checklist.
