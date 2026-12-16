@@ -36,7 +36,7 @@ One difference is on purpose. When the structured data of a page holds more text
 **htmlsift** is not rules but a learned model: a 43 MB ONNX classifier, in Python, that reads the page as lines and keeps or drops each one, looking at all of them together so that what repeats stands out as boilerplate. It is made to clean pages by the million for training language models, not for reading, and its model is too heavy for the WebView. What it brings:
 
 - Its own scores ([blog post](https://koivualeksi.github.io/blog/htmlsift-pipelines/), December 2026, not checked by Prosa): on DAnIEL, 1,689 news pages in 5 languages, Readability scores best (0.8904 ROUGE-L, htmlsift 0.8576). On news, which is what Prosa reads, Readability is still the right base. On mixed pages (products, forums, docs: WebMainBench, WCXB) the learned extractors do much better.
-- Those benchmarks, with saved HTML and the expected text, could score Prosa's extraction on the same pages every time (#367).
+- Those benchmarks, with saved HTML and the expected text, could score Prosa's extraction on the same pages every time (#224).
 - Repetition as a sign of boilerplate: a block whose text appears more than once in the page is likely not the article. A behaviour, not a site; to try only when a real page needs it.
 - `drop_title`, the page's title left out of the text: Prosa already does it (`dropTitleHeadings` in `src/reader.ts`).
 
