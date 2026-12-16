@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Add**: [WCXB benchmark](wcxb.md): `scripts/wcxb.mjs` scores the extraction on WCXB against plain Readability; first results (#224).
 * **Add**: [Opening a local HTML file: research](local-file-research.md), moved from a throwaway branch so that [Future ideas](future-ideas.md) keeps its source (#372).
 * **Add**: [Future ideas](future-ideas.md), with its first idea: open a saved HTML file from another app, not now (#378).
 * **Update**: [Related tools](related-tools.md): htmlsift, a learned extractor, studied; its benchmarks could score Prosa's extraction (#224).
