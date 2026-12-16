@@ -18,7 +18,7 @@ To propose a new idea, [start a discussion](https://github.com/ondata/prosa/disc
 
 **What.** Open an HTML file kept on the phone, such as an article saved for reading offline, from the file manager's "Open with", and read it in Prosa's reading view. Markdown and plain text would reach Prosa as HTML, converted with pandoc. Proposed in [discussion #366](https://github.com/ondata/prosa/discussions/366).
 
-**What we found.** The reading view already works on saved HTML: a page saved from a browser is read as the live page is, and a pandoc file is read once its head declares `<meta property="og:type" content="article">`. The way in would be safe: Prosa would read the file itself and serve it to the page at an address of its own, so the page reaches neither the phone's files nor anything a web page cannot reach. Details: [Open a saved HTML file from another app](https://github.com/ondata/prosa/issues/370) and the [research](https://github.com/ondata/prosa/blob/research/local-file-intents/research/local-file-intents.md).
+**What we found.** The reading view already works on saved HTML: a page saved from a browser is read as the live page is, and a pandoc file is read once its head declares `<meta property="og:type" content="article">`. The way in would be safe: Prosa would read the file itself and serve it to the page at an address of its own, so the page reaches neither the phone's files nor anything a web page cannot reach. Details: [Open a saved HTML file from another app](https://github.com/ondata/prosa/issues/370) and the [research](local-file-research.md).
 
 **Why not now** (December 2026).
 
