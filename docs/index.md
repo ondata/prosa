@@ -8,6 +8,7 @@
 * [Future ideas](future-ideas.md) - Ideas that fit Prosa and could be done, kept for later: why not now, and what would bring them back.
 * [Opening a local HTML file: research](local-file-research.md) - How file managers hand over an HTML file, how a WebView could show it safely, and the cost behind "not now".
 * [Related tools](related-tools.md) - Tools close to what Prosa does, used or only studied, and what to take from them.
+* [WCXB benchmark](wcxb.md) - Score the extraction on 2,008 saved pages with the expected text, against plain Readability.
 * [Before and after](before-after.md) - Check that a change to the extraction helps one page and does not hurt the others.
 * [F-Droid](fdroid.md) - The reproducible build, the trial that proves it, and the submission checklist.
 * [Google Play developer account](play-console-account.md) - How onData's Play Console account was opened and verified, step by step, with what to check when something breaks.
