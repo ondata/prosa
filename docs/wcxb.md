@@ -34,14 +34,14 @@ uv run --no-project python -I -X utf8 tmp/wcxb/evaluate.py --split dev --results
 
 # Results
 
-First run, 16 December 2026, on `main` at 3fb91c3 (#224 has the details and the causes).
+First run, 16 December 2026, on `main` at 3fb91c3, measured again after the review of #381 fixed how blocks are split into lines (#224 has the details and the causes).
 
 Text, F1 on `dev`:
 
 | Type | Pages | Reading view (empty if not opened) | `extractArticle` | Plain Readability |
 |---|---|---|---|---|
 | article | 793 | 0.923 | 0.931 | 0.929 |
-| documentation | 91 | 0.894 | 0.912 | 0.912 |
+| documentation | 91 | 0.895 | 0.912 | 0.912 |
 | service | 165 | 0.527 | 0.748 | 0.724 |
 | product | 119 | 0.453 | 0.491 | 0.479 |
 | forum | 113 | 0.437 | 0.476 | 0.474 |
