@@ -4,7 +4,7 @@ title: Workflow
 description: From a report to a release - issue, branch, pull request, tag.
 resource: https://github.com/ondata/prosa
 tags: [github, release]
-timestamp: 2026-12-12
+timestamp: 2026-12-16
 ---
 
 # Steps
@@ -35,6 +35,7 @@ timestamp: 2026-12-12
    - `gh attestation verify Prosa-<version>.apk -R ondata/prosa` (APKs built before the move to onData, up to 0.12.1: `--owner aborruso`, as `-R aborruso/prosa` now finds nothing);
    - `apksigner verify --print-certs`: the fingerprint above;
    - install it over the previous version on a phone, and check that history and settings stay.
+6. **Google Play**: from the same tag, the app bundle goes to Play by hand: see [Publishing a release on Google Play, by hand](play-release.md).
 
 # Refresh the filter lists
 
