@@ -66,7 +66,7 @@ gh attestation verify Prosa-<version>.apk --owner aborruso
 
 ## Who made it
 
-An idea by Andrea Borruso. For questions and ideas, [start a discussion](https://github.com/ondata/prosa/discussions); for problems, [open an issue](https://github.com/ondata/prosa/issues).
+An idea by Andrea Borruso. For questions and ideas, [start a discussion](https://github.com/ondata/prosa/discussions); for problems, [open an issue](https://github.com/ondata/prosa/issues). Ideas kept for later are in [Future ideas](docs/future-ideas.md).
 
 Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
 
