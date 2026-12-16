@@ -538,7 +538,10 @@ function joinSplitText(copy: Document) {
   for (const [first, ...rest] of groups.values()) {
     let into = first;
     for (const block of rest) {
-      if (into.contains(block) || block.contains(into)) continue;
+      // Siblings that each have a heading are items, as in a roundup: joined, the first would outweigh the rest of the page
+      // and Readability would leave out the introduction before them (health.com, issue #383).
+      const headed = (el: Element) => !!el.querySelector('h1, h2, h3, h4, h5, h6');
+      if (into.contains(block) || block.contains(into) || (block.parentElement === into.parentElement && headed(into) && headed(block))) continue;
       const between = copy.createRange();
       between.setStartAfter(into);
       between.setEndBefore(block);

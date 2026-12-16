@@ -303,6 +303,20 @@ test('an article split into two blocks of the same kind, an ad between them, is 
   assert.equal(/From hefty/.test(quotedText) && /Regulators/.test(quotedText), false, 'not joined across the quote');
 });
 
+test('items of the same kind side by side, as in a roundup, are not joined: the introduction before them stays (health.com, issue #383)', () => {
+  const para = (text) => `<p>${text} We used it twice a day for two weeks, at home and while travelling, and noted how clean our teeth felt, how loud it was, and how long the battery lasted.</p>`;
+  const item = (name, first, second) => `<div class="list-item"><h2>${name}</h2>${para(first)}${para(second)}</div>`;
+  const doc = new JSDOM(`<html><head><title>The best electric toothbrushes</title></head><body>
+    <h1>The best electric toothbrushes</h1>
+    <div><div><div><p>Electric toothbrushes remove plaque with rotating, oscillating or vibrating heads. A manual brush can do the job, but many electric ones add pressure sensors, timers and even apps, which give feedback while you brush and make the routine easier. Studies suggest that people who switch to one may, over time, have healthier gums, fewer cavities and less build-up between visits to the dentist.</p></div></div>
+    <div><span></span>${item('Best budget', 'The budget pick is light, and its handle is the right width.', 'Its timer marks each quarter of the mouth.')}${item('Best for travel', 'The travel pick looks good on a shelf, and its case is small.', 'Its app scores each brushing session.')}</div></div>
+    </body></html>`, { url: 'https://example.test/best-toothbrushes' }).window.document;
+  const text = extractArticle(doc).textContent;
+  assert.match(text, /remove plaque with rotating/, 'the introduction stays');
+  assert.match(text, /The budget pick/);
+  assert.match(text, /scores each brushing session/);
+});
+
 test('a consent box in a frame with choices that can be read is a banner, not a wall (databricks.com, OneTrust, issue #67)', () => {
   assert.equal(isConsentWall(page('<div id="onetrust-consent-sdk"><iframe src="https://consent.example.test/"></iframe><button>Reject all cookies</button><button>Accept all cookies</button></div>')), false);
 });
