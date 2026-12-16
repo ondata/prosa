@@ -29,6 +29,15 @@ It was done this way for 0.16.5 and 0.16.6 on 2026-12-16.
    npx.cmd tauri android build --aab --target aarch64
    ```
 
+   This works on a checkout that has already built Prosa once, as the maintainer's PC has. On a fresh checkout `npm.cmd run build` fails: its licence list (`scripts/licenses.mjs`) asks Gradle for `tauri.settings.gradle`, which Tauri writes only during its first build. Run first, once, the first pass of the [APK workflow](../.github/workflows/apk.yml):
+
+   ```powershell
+   '{"build":{"beforeBuildCommand":"tsc && vite build && vite build -c vite.extract.config.ts"}}' | Set-Content $env:TEMP\prosa-first-pass.json
+   npx.cmd tauri android build --aab --target aarch64 --config $env:TEMP\prosa-first-pass.json
+   ```
+
+   The settings go in a file because `npx.cmd` passes through `cmd.exe`, which drops the quotes of a JSON written on the command line and splits it at `&&`.
+
    The bundle is `src-tauri\gen\android\app\build\outputs\bundle\universalRelease\app-universal-release.aab`. Copy it out of the build folder, for example to `%USERPROFILE%\.android\play\prosa-<version>-unsigned.aab`.
 
 2. **Sign it with the upload key.** `jarsigner` asks for the password: copy it from `prosa-upload.password.txt`.
