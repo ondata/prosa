@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-16
+* **Update**: [Related tools](related-tools.md): htmlsift, a learned extractor, studied; its benchmarks could score Prosa's extraction (#367).
+
 ## 2026-12-15
 * **Update**: [Tables](tables.md) and design/SPEC.md 2.6: a table just wider than the screen no longer flickers; the frozen first column keeps its width limit whether the table scrolls or not (#362).
 
