@@ -12,8 +12,10 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { build } from 'vite';
+import { blockText } from './wcxb-text.mjs';
 
 const [split, limit] = process.argv.slice(2);
 if (!['dev', 'test'].includes(split)) {
@@ -31,8 +33,8 @@ mkdirSync(out, { recursive: true });
 // extractArticle is not in extract.js: build reader.ts on its own, as ProsaReader.
 await build({
   configFile: false, logLevel: 'warn',
-  build: { outDir: new URL('tmp/wcxb-build', root).pathname.replace(/^\/(\w:)/, '$1'), emptyOutDir: true, minify: false,
-    lib: { entry: new URL('src/reader.ts', root).pathname.replace(/^\/(\w:)/, '$1'), name: 'ProsaReader', formats: ['iife'], fileName: () => 'reader.js' } },
+  build: { outDir: fileURLToPath(new URL('tmp/wcxb-build', root)), emptyOutDir: true, minify: false,
+    lib: { entry: fileURLToPath(new URL('src/reader.ts', root)), name: 'ProsaReader', formats: ['iife'], fileName: () => 'reader.js' } },
 });
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const plain = read('tmp/readability-plain/package/Readability.js');
@@ -40,23 +42,21 @@ const probe = `(function(){
 ${read('src-tauri/gen/android/app/src/main/assets/extract.js')}
 ${read('tmp/wcxb-build/reader.js')}
 var PlainReadability = (function(){ var module = { exports: {} }; ${plain}; return module.exports; })();
-// The same plain text for every extraction: one line per block, so that words of two blocks never run together.
-function text(html) {
-  try {
-    var body = new DOMParser().parseFromString(html, 'text/html').body;
-    body.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,br,tr,td,th,blockquote,pre,figcaption,dt,dd,section,article').forEach(function (e) { e.append('\\n'); });
-    return body.textContent.split('\\n').map(function (l) { return l.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join('\\n');
-  } catch (e) { return ''; }
-}
-var r = LetturaExtract.extract(), verdict;
-if (r === 'loading') verdict = 'loading';
-else if (r && r.canonical) verdict = 'canonical';
-else if (r && !LetturaExtract.wall()) verdict = 'reader';
-else verdict = LetturaExtract.wall() ? 'consent-wall' : LetturaExtract.paywall() ? 'paywall' : 'not-article';
+var blockText = ${blockText.toString()};
+function text(html) { try { return blockText(html); } catch (e) { return ''; } }
+// Each extraction on its own: an error in one leaves the others, and says what it was.
+var errors = {}, r = null, verdict;
+try {
+  r = LetturaExtract.extract();
+  if (r === 'loading') verdict = 'loading';
+  else if (r && r.canonical) verdict = 'canonical';
+  else if (r && !LetturaExtract.wall()) verdict = 'reader';
+  else verdict = LetturaExtract.wall() ? 'consent-wall' : LetturaExtract.paywall() ? 'paywall' : 'not-article';
+} catch (e) { verdict = 'error'; errors.prosa = String(e); }
 var a = null, p = null;
-try { a = ProsaReader.extractArticle(document); } catch (e) {}
-try { p = new PlainReadability(document.cloneNode(true)).parse(); } catch (e) {}
-return { verdict: verdict, prosa: verdict === 'reader' ? text(r.content) : '', prosaText: a && a.content ? text(a.content) : '', readability: p && p.content ? text(p.content) : '' };
+try { a = ProsaReader.extractArticle(document); } catch (e) { errors.prosaText = String(e); }
+try { p = new PlainReadability(document.cloneNode(true)).parse(); } catch (e) { errors.readability = String(e); }
+return { verdict: verdict, errors: errors, prosa: verdict === 'reader' ? text(r.content) : '', prosaText: a && a.content ? text(a.content) : '', readability: p && p.content ? text(p.content) : '' };
 })()`;
 
 const ids = readdirSync(new URL('html/', data)).map((f) => f.replace('.html.gz', '')).sort().slice(0, limit ? Number(limit) : undefined);
@@ -138,7 +138,7 @@ await Promise.all(Array.from({ length: TABS }, async () => {
 for (const key of ['prosa', 'prosaText', 'readability']) {
   writeFileSync(new URL(`results-${key}.json`, out), JSON.stringify(Object.fromEntries(ids.map((id) => [id, results[id][key] ?? '']))));
 }
-writeFileSync(new URL('decisions.json', out), JSON.stringify(Object.fromEntries(ids.map((id) => [id, { type: results[id].type, verdict: results[id].verdict }])), null, 1));
+writeFileSync(new URL('decisions.json', out), JSON.stringify(Object.fromEntries(ids.map((id) => [id, { type: results[id].type, verdict: results[id].verdict, errors: results[id].errors }])), null, 1));
 
 // The decision: how often each page type opens in the reading view.
 const table = {};
