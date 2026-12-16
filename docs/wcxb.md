@@ -11,6 +11,14 @@ timestamp: 2026-12-16
 
 The [hard sites](hard-sites.md) say whether a page that once fooled Prosa is read. They do not say how Prosa does on pages nobody picked. WCXB [1], the Web Content Extraction Benchmark, has 2,008 pages from 1,613 sites, saved as HTML with the text a reader should get, in seven types: `article`, `forum`, `product`, `collection`, `listing`, `documentation`, `service`. Scored on it, a change to the extraction can be judged on many pages at once, and against plain Readability (#224).
 
+# When to use it
+
+As a check before and after a change to the extraction, next to `npm run sites`, not as a score to raise. Compare the pages whose F1 moves by more than 0.05 in each direction, and how articles do; on articles Prosa is already level with plain Readability, and most of the pages where it scores lower are shops and home pages, where the reading view should not open.
+
+It measures what does not depend on the page's styles: joining split text, link blocks, the decision on what is an article. It cannot measure what does (hidden text, "hidden" class names, text moved off screen), because the pages come without their CSS (see Limits). For those, use the live pages of `test/sites.json` with `scripts/compare.mjs`.
+
+Other benchmarks share the limit: DAnIEL, which another extractor scores on, has HTML only too (2,089 news pages from 2011) [2].
+
 # Method
 
 [`scripts/wcxb.mjs`](../scripts/wcxb.mjs) loads each saved page in headless Chrome at phone size, at the page's own address, with the page's scripts off and every other request refused: the benchmark is static HTML. For each page it records whether Prosa opens the reading view, and the text of three extractions, one line per block:
@@ -61,7 +69,7 @@ Decision on `dev`: 781 of 793 articles open in the reading view (98%); so do 478
 - **Static HTML.** On the phone Prosa reads the page after its scripts have run. Text added or shown by scripts is missing here, and sections the scripts would open stay hidden. Of the 12 pages that lose the most to hidden text, half do not hide that text on the live page.
 - **No external CSS.** 1,431 of the 1,497 `dev` pages (96%) load their styles from files the dataset does not have, and the script refuses those requests: Chrome computes the styles from the CSS inside the HTML alone. Every step that depends on styles (hidden text, "hidden" class names, text moved off screen) runs on pages without their CSS, so the benchmark does not measure those steps.
 - **Test overlaps dev.** 139 pages, 27% of `test`, are also in `dev`, with identical HTML; 17 of them have a different expected text in each split. `test` is not an independent check. Reported upstream: [WCXB issue #3](https://github.com/Murrough-Foley/web-content-extraction-benchmark/issues/3).
-- **Almost all English.** 1,434 pages declare English, 4 French, none Italian.
+- **Language, only for walls.** How a page is built does not depend on its language, and neither does the extraction. Recognising a consent wall and a subscriber preview does: Prosa looks for phrases in five languages ("continue without accepting", "subscri" and the like) and counts words by spaces. Almost all pages here are in English, so only the English phrases are checked.
 - **The metric.** Word F1 ignores order and structure: it measures what text is kept, not how it reads.
 - **Page types.** The decision is scored against the benchmark's type; a forum thread or a product description in the reading view is not always a mistake for a reader.
 - **Ground truth.** A few pages have an empty expected text, and a few addresses do not load (5 on `dev`).
@@ -71,3 +79,4 @@ All the defects found so far, with what was checked: [#386](https://github.com/o
 # Citations
 
 1. *WCXB: A Multi-Type Web Content Extraction Benchmark*, arXiv, 2026. https://doi.org/10.48550/arxiv.2605.21097. Dataset and `evaluate.py`: https://github.com/Murrough-Foley/web-content-extraction-benchmark
+2. DAnIEL corpus, version 2.1: pages, and the language of each (`doc_lg.json`). https://github.com/rundimeco/waddle/tree/master/corpora/Corpus_daniel_v2.1

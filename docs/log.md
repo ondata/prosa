@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: [WCXB benchmark](wcxb.md): when to use it, as a check before and after a change, not a score to raise; DAnIEL has HTML only too; the language of the pages is a limit only for recognising consent walls and subscriber previews, not for the extraction.
 * **Update**: [WCXB benchmark](wcxb.md): the script builds `extract.js` itself; limits added: no external CSS, `test` overlapping `dev` (#386).
 * **Add**: [WCXB benchmark](wcxb.md): `scripts/wcxb.mjs` scores the extraction on WCXB against plain Readability; first results (#224).
 * **Add**: [Opening a local HTML file: research](local-file-research.md), moved from a throwaway branch so that [Future ideas](future-ideas.md) keeps its source (#372).
