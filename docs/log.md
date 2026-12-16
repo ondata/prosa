@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Add**: [Publishing a release on Google Play, by hand](play-release.md): the steps used for 0.16.5 and 0.16.6, from the app bundle to the review; CI is still an open question (#390).
+* **Update**: [Workflow](workflow.md): after the GitHub release, the Google Play release.
 * **Update**: [WCXB benchmark](wcxb.md): when to use it, as a check before and after a change, not a score to raise; DAnIEL has HTML only too; the language of the pages is a limit only for recognising consent walls and subscriber previews, not for the extraction.
 * **Update**: [WCXB benchmark](wcxb.md): the script builds `extract.js` itself; limits added: no external CSS, `test` overlapping `dev` (#386).
 * **Add**: [WCXB benchmark](wcxb.md): `scripts/wcxb.mjs` scores the extraction on WCXB against plain Readability; first results (#224).
