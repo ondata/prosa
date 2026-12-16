@@ -1,0 +1,1 @@
+Fixes: in reading mode, a page that lists several items, each with its own heading, no longer loses the introduction before them.

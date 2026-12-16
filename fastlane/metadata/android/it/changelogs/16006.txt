@@ -1,0 +1,1 @@
+Correzioni: in modalità lettura, una pagina che elenca più voci, ognuna con il suo titolo, non perde più l'introduzione che le precede.
