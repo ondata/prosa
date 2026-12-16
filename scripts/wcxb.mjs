@@ -6,7 +6,7 @@
 //
 //   node scripts/wcxb.mjs <dev|test> [how many pages]
 //
-// Needs npm run build (extract.js), the dataset in tmp/wcxb and plain Readability in tmp/readability-plain.
+// Needs the dataset in tmp/wcxb and plain Readability in tmp/readability-plain. It builds what it measures from src/.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -36,10 +36,15 @@ await build({
   build: { outDir: fileURLToPath(new URL('tmp/wcxb-build', root)), emptyOutDir: true, minify: false,
     lib: { entry: fileURLToPath(new URL('src/reader.ts', root)), name: 'ProsaReader', formats: ['iife'], fileName: () => 'reader.js' } },
 });
+// extract.js from this checkout's src/, not the one last built for the app, which may be another branch's.
+await build({
+  configFile: fileURLToPath(new URL('vite.extract.config.ts', root)), logLevel: 'warn',
+  build: { outDir: fileURLToPath(new URL('tmp/wcxb-build/extract', root)), emptyOutDir: true },
+});
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const plain = read('tmp/readability-plain/package/Readability.js');
 const probe = `(function(){
-${read('src-tauri/gen/android/app/src/main/assets/extract.js')}
+${read('tmp/wcxb-build/extract/extract.js')}
 ${read('tmp/wcxb-build/reader.js')}
 var PlainReadability = (function(){ var module = { exports: {} }; ${plain}; return module.exports; })();
 var blockText = ${blockText.toString()};
