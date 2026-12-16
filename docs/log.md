@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-16
+* **Update**: GLOSSARY.md: **Local file**, an HTML file on the phone that another app hands to Prosa (#371).
 * **Update**: [Related tools](related-tools.md): htmlsift, a learned extractor, studied; its benchmarks could score Prosa's extraction (#224).
 
 ## 2026-12-15

@@ -3,7 +3,7 @@ type: Glossary
 title: Prosa glossary
 description: The words for what Prosa finds on a page and what it shows - views, what stands in the way, default browser, ads and trackers.
 tags: [glossary, domain]
-timestamp: 2026-12-06
+timestamp: 2026-12-16
 ---
 
 # Prosa
@@ -31,6 +31,10 @@ _Avoid_: per-site choice, app link setting
 **Link to an app**:
 A link whose address is not a web page, such as a phone number, an email address, a place on a map or a link that names an app. Prosa hands it to Android, which opens it in another app. It is not an **App choice**: that is about a web link whose site has its own app.
 _Avoid_: external link, deep link, non-web link
+
+**Local file**:
+An HTML file on the phone that another app hands to Prosa, such as an article saved for reading offline. Prosa shows it as it shows a web page, and it may do no more than a web page can. It is not a page of a site: it has no address on the web.
+_Avoid_: saved page, offline page, file view
 
 ## What stands in the way
 
