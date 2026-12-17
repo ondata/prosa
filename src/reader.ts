@@ -500,13 +500,15 @@ export function extractArticle(page: Document) {
   unwrapNumberedCode(copy);
   dropTitleTaglines(copy);
   const standfirst = titleStandfirst(copy);
+  const lines = shortLines(copy);
   dropTitleHeadings(copy);
   const article = new Readability(copy, { maxElemsToParse: 30_000 }).parse();
-  if (article?.content && standfirst && !article.textContent?.replace(/\s+/g, ' ').includes(standfirst)) {
+  for (const text of [standfirst, article?.title ? titleTagline(lines, article.title) : '']) {
+    if (!article?.content || !text || article.textContent?.replace(/\s+/g, ' ').includes(text)) continue;
     const lead = copy.createElement('p');
-    lead.textContent = standfirst;
+    lead.textContent = text;
     article.content = lead.outerHTML + article.content;
-    article.textContent = `${standfirst}\n${article.textContent}`;
+    article.textContent = `${text}\n${article.textContent}`;
   }
   return article;
 }
@@ -583,6 +585,50 @@ function titleStandfirst(copy: Document) {
 }
 
 const STANDFIRST_CHARS = 60;
+
+/**
+ * A short line that begins with the article's title and goes on (a label, the linked title, then what the subject is)
+ * sits next to the article, so Readability leaves it out for its links. The short blocks of the page, kept before
+ * Readability works on the copy; headings are left to the rules on titles above, and lists and their items are one of
+ * several (a series of posts, its current one followed by a date), not the article's header.
+ */
+function shortLines(copy: Document) {
+  const lines: string[] = [];
+  for (const element of copy.body.querySelectorAll('*')) {
+    const text = element.textContent ?? '';
+    if (text.length > 4 * TITLE_LINE_CHARS) continue;
+    const line = text.replace(/\s+/g, ' ').trim();
+    if (line.length > TITLE_LINE_CHARS || element.matches(HEADINGS) || element.querySelector(HEADINGS)
+      || element.closest('li') || element.querySelector('li')) continue;
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** What follows the title in the first of those lines that begins with it, without the dash or colon between. */
+function titleTagline(lines: string[], title: string) {
+  const key = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
+  const wanted = key(title);
+  if (!wanted) return '';
+  for (const line of lines) {
+    if (!key(line).startsWith(wanted)) continue;
+    let at = 0;
+    let matched = 0;
+    // Whole characters: one outside the basic plane is two UTF-16 units, and neither half alone is a letter.
+    for (const char of line) {
+      if (matched >= wanted.length) break;
+      matched += key(char).length;
+      at += char.length;
+    }
+    const rest = line.slice(at).replace(/^[\s—–\-:|·]+/, '');
+    if (rest.length >= TAGLINE_CHARS) return rest;
+  }
+  return '';
+}
+
+const HEADINGS = 'h1, h2, h3, h4, h5, h6';
+const TITLE_LINE_CHARS = 200;
+const TAGLINE_CHARS = 20;
 
 // The registrable domain (Public Suffix List, private entries too: foo.github.io is not bar.github.io);
 // IP addresses and localhost have none, so their exact host name stands in.

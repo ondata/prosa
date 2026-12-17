@@ -57,6 +57,8 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The structured data cuts the title, and an `h1` begins with it and goes on, as the tab title or `og:title` does | The whole title, from the `h1` (startupitalia.eu) | #140 |
 | The structured data escapes the title twice (`&quot;`) | Decoded | #68 |
 | A paragraph of 60+ characters right under the `h1`, set apart from the body | Put back in front of the text (artribune.com) | #143 |
+| A short line (200 characters or fewer, not a heading, not in a list) that begins with the title and goes on: a label, the linked title, what the subject is | What follows the title (20+ characters) put back in front of the text, when Readability leaves it out for its links (simonwillison.net's release posts) | #398 |
+| A block whose class or id says `comment`, though the post itself is a comment | Left out, by Readability, which takes it for readers' comments: a known limit (simonwillison.net's comment posts lose "My comment on … — Hacker News") | #398 |
 | The page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD) but its text is not in paragraphs | Tried as an article (eurosport.it) | #89 |
 | 30 or more `h2`/`h3` headings that link to other pages | A list of articles (a home page): not tried, the original page | #210 |
 | …but the page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD): the headings are related stories around it | Tried as an article (neowin.net, 43 such headings) | #235 |
