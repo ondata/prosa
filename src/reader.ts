@@ -589,7 +589,7 @@ const STANDFIRST_CHARS = 60;
 /**
  * A short line that begins with the article's title and goes on (a label, the linked title, then what the subject is)
  * sits next to the article, so Readability leaves it out for its links. The short blocks of the page, kept before
- * Readability works on the copy; headings are left to the rules on titles above, and items of a list are one of
+ * Readability works on the copy; headings are left to the rules on titles above, and lists and their items are one of
  * several (a series of posts, its current one followed by a date), not the article's header.
  */
 function shortLines(copy: Document) {
@@ -598,7 +598,8 @@ function shortLines(copy: Document) {
     const text = element.textContent ?? '';
     if (text.length > 4 * TITLE_LINE_CHARS) continue;
     const line = text.replace(/\s+/g, ' ').trim();
-    if (line.length > TITLE_LINE_CHARS || element.matches(HEADINGS) || element.querySelector(HEADINGS) || element.closest('li')) continue;
+    if (line.length > TITLE_LINE_CHARS || element.matches(HEADINGS) || element.querySelector(HEADINGS)
+      || element.closest('li') || element.querySelector('li')) continue;
     lines.push(line);
   }
   return lines;
@@ -612,7 +613,13 @@ function titleTagline(lines: string[], title: string) {
   for (const line of lines) {
     if (!key(line).startsWith(wanted)) continue;
     let at = 0;
-    for (let matched = 0; matched < wanted.length; at++) if (key(line[at])) matched += key(line[at]).length;
+    let matched = 0;
+    // Whole characters: one outside the basic plane is two UTF-16 units, and neither half alone is a letter.
+    for (const char of line) {
+      if (matched >= wanted.length) break;
+      matched += key(char).length;
+      at += char.length;
+    }
     const rest = line.slice(at).replace(/^[\s—–\-:|·]+/, '');
     if (rest.length >= TAGLINE_CHARS) return rest;
   }

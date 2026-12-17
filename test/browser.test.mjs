@@ -428,6 +428,14 @@ test('a short line that begins with the title and goes on keeps what follows the
   assert.doesNotMatch(article.textContent, /23:52/, 'an item of a list of posts is not the header');
 });
 
+test('a title with characters outside the basic plane, and a series that lists the post first, leave the article as it is (issue #398)', () => {
+  const note = `<div class="note">${'<p>Una novità di questa versione, descritta in una riga lunga abbastanza, con qualche virgola, da essere letta come testo vero.</p>'.repeat(4)}</div>`;
+  const open = (title, before) => extractArticle(new JSDOM(`<html><head><title>${title}</title></head><body>${before}<div class="entry">${note}</div></body></html>`, { url: 'https://example.test/2026/post' }).window.document);
+  assert.match(open('𠮷野家', '<p><a href="https://example.test/y">𠮷野家</a></p>').textContent, /Una novità di questa versione/);
+  const series = '<ul class="series"><li><strong>Uscita: widgetkit 2.0</strong> - mercoledì 17 dicembre 2026, 23:52</li><li><a href="/2026/widgetkit-3">widgetkit 3.0</a> - giovedì 18 dicembre 2026</li></ul>';
+  assert.doesNotMatch(open('Uscita: widgetkit 2.0', series).textContent, /^\s*-?\s*mercoledì/);
+});
+
 test('a list of links to the article’s own sections stays (simonwillison.net, issue #396)', () => {
   const sections = ['La scelta tra modelli diversi al posto di quello predefinito', 'Un ambiente per eseguire codice con accesso a Internet', 'Un browser senza interfaccia comandato dal modello', 'Un filesystem persistente condiviso tra le sessioni', 'Sotto-agenti che lavorano in parallelo su parti del compito', 'Automazioni pianificate che partono da sole'];
   const contents = `<p>Dopo molte prove credo di aver capito cosa offre in più:</p><ul>${sections.map((name, n) => `<li><a href="#parte-${n}">${name}</a></li>`).join('')}</ul>`;
