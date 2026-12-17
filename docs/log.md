@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [Chrome toolbar](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows ON for each tab in reading mode.
 * **Add**: [Desktop extension experiment](../design/SPEC.md#desktop-extension-local-chrome-experiment), local build and Chrome checks in the [README](../README.md#desktop-extension-experiment), and the [English](../site/guide.html#desktop) and [Italian](../site/it/guida.html#desktop) guides.
 * **Update**: [Hard sites](hard-sites.md): a short line that begins with the title and goes on gives back what follows the title; a block whose class says `comment` stays out, a known limit (#398).
 * **Update**: [Hard sites](hard-sites.md): links to the page's own sections no longer count toward a block of links, so an article's table of contents stays (#396).

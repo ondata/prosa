@@ -81,6 +81,22 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, tab);
   await visit('/article');
   const first = await reading();
+  const worker = await attach((await waitFor(async () => (await targets()).find((t) =>
+    t.url === 'chrome-extension://' + id + '/background.js'))).targetId);
+  const tabId = await evaluate(worker, 'chrome.tabs.query({active:true, lastFocusedWindow:true}).then(([tab]) => tab.id)');
+  async function toolbar(on) {
+    const expected = on ? 'ON' : '';
+    await waitFor(async () => await evaluate(worker, 'chrome.action.getBadgeText({tabId:' + tabId + '})') === expected);
+    const title = await evaluate(worker, 'chrome.action.getTitle({tabId:' + tabId + '})');
+    assert.equal(title, await evaluate(worker, 'chrome.i18n.getMessage("' + (on ? 'reading' : 'toggle') + '")'));
+  }
+  await toolbar(true);
+  const other = await evaluate(worker, 'chrome.tabs.create({url:"about:blank",active:true}).then(tab => tab.id)');
+  assert.equal(await evaluate(worker, 'chrome.action.getBadgeText({tabId:' + other + '})'), '');
+  await toolbar(true);
+  await evaluate(worker, 'chrome.tabs.remove(' + other + ')');
+  await evaluate(worker, 'chrome.tabs.update(' + tabId + ', {active:true})');
+  console.log('OK reading badge and title are scoped to this tab');
   await waitFor(() => evaluate(tab, 'getComputedStyle(document.documentElement).overflow === "hidden"'));
   await evaluate(first, 'document.fonts.ready.then(() => true)');
   await sleep(200);
@@ -89,38 +105,45 @@ try {
   await evaluate(first, 'document.querySelector("#options").click(); document.querySelector("#larger").click()');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, tab);
   await waitFor(async () => !(await reader()));
+  await toolbar(false);
   assert.equal(await evaluate(tab, 'document.querySelectorAll("article p").length'), 12);
   assert.notEqual(await evaluate(tab, 'getComputedStyle(document.documentElement).overflow'), 'hidden');
   console.log('OK automatic reading, Escape and intact original');
   await visit('/late');
   const second = await reading();
+  await toolbar(true);
   assert.equal(await evaluate(second, 'getComputedStyle(document.querySelector("main")).fontSize'), '20px');
   console.log('OK late article and saved text size');
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);
     assert.ok(!(await reader()), path);
+    await toolbar(false);
   }
   console.log('OK home, subscription preview and consent wall stay original');
   await visit('/delayed-consent');
   await reading();
   await evaluate(tab, 'document.body.insertAdjacentHTML("afterbegin", "<div id=didomi-host><button>Abbonati</button></div>")');
   await waitFor(async () => !(await reader()));
+  await toolbar(false);
   console.log('OK a late consent wall restores the original');
   await visit('/another');
   const third = await reading();
   await evaluate(third, 'document.querySelector("#auto").click()');
   await waitFor(async () => !(await reader()));
+  await toolbar(false);
   await visit('/excluded');
   await sleep(1200);
   assert.ok(!(await reader()));
-  const worker = await attach((await waitFor(async () => (await targets()).find((t) =>
-    t.url === 'chrome-extension://' + id + '/background.js'))).targetId);
   await evaluate(worker, 'chrome.tabs.query({active:true, lastFocusedWindow:true}).then(([tab]) => chrome.tabs.sendMessage(tab.id, "toggle", {frameId:0}))');
   const manual = await reading();
+  await toolbar(true);
   assert.equal(await evaluate(manual, 'document.querySelector("#auto").checked'), false);
   await evaluate(manual, 'document.querySelector("#auto").click()');
   await sleep(150);
+  await evaluate(manual, 'document.querySelector("#original").click()');
+  await waitFor(async () => !(await reader()));
+  await toolbar(false);
   await visit('/again');
   await reading();
   console.log('OK site exclusion, manual toggle and automatic reading restored');

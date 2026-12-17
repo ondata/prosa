@@ -13,6 +13,14 @@ let revision = 0;
 let retry;
 let checkWall;
 
+// Report the visible dialog, not the automatic-reading preference or a pending extraction.
+function updateToolbar() {
+  void chrome.runtime.sendMessage({ reading: active?.dialog.open === true }).catch(() => {});
+}
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) updateToolbar();
+});
+
 function close() {
   clearTimeout(retry);
   clearTimeout(checkWall);
@@ -26,6 +34,7 @@ function close() {
   port.close();
   dialog.close();
   host.remove();
+  updateToolbar();
 }
 
 function original() {
@@ -65,6 +74,7 @@ function show(article, settings) {
       dialog.showModal();
       document.adoptedStyleSheets.push(lock);
       frame.focus();
+      updateToolbar();
     } else if (data === 'close') original();
     else if (data === 'manual') {
       void chrome.storage.local.set({ [siteKey]: true });

@@ -27,7 +27,8 @@ for (const lang of ['en', 'it']) {
   const it = lang === 'it';
   writeFileSync(dir + '/messages.json', JSON.stringify({
     description: { message: it ? 'Apre gli articoli in modalità lettura, automaticamente.' : 'Opens articles in reading mode automatically.' },
-    toggle: { message: it ? 'Prosa · Lettura / originale' : 'Prosa · Reading / original' },
+    toggle: { message: it ? 'Prosa · Apri in lettura' : 'Prosa · Open in reading mode' },
+    reading: { message: it ? 'Prosa · Lettura attiva · Mostra originale' : 'Prosa · Reading mode on · Show original' },
     unavailable: { message: it ? 'Ricarica la pagina o verifica i permessi di Prosa' : 'Reload the page or check site access for Prosa' },
   }));
 }
