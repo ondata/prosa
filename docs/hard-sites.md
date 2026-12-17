@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-14
+timestamp: 2026-12-17
 ---
 
 # What it is
@@ -48,6 +48,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | …and a note, hidden in a paragraph right after its marker (a short number, or the label of a toggle): what-if.xkcd.com, Tufte CSS side notes | Read, at the end of the text, each after its marker; not added if the article already shows its text | #322 |
 | A table whose cells hold only formulas and their numbers (arxiv.org) | Shown without the look of a data table | #320 |
 | A block of 200+ characters, 90% of it inside links | Left out: other stories' cards, menus | #69 |
+| …but the links lead to the page's own sections (`#anchor`) | Read: the article's table of contents (simonwillison.net) | #396 |
 | `nav` and `[role="navigation"]`, however short | Left out | #80 |
 | An in-page link whose target holds the `h1` ("skip to content") | Left out | #80 |
 | A paragraph of 140+ characters | Its class is removed, whatever it is: ad scripts give the paragraph before an ad a class with `-ad-`, and Readability would drop it as an ad | #81 |
