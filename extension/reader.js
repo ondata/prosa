@@ -8,6 +8,8 @@ const label = (id, value) => {
   byId(id).title = value;
   byId(id).setAttribute('aria-label', value);
 };
+label('to-top', it ? 'Torna all’inizio' : 'Back to top');
+label('progress', it ? 'Avanzamento della lettura' : 'Reading progress');
 label('options', it ? 'Preferenze di lettura' : 'Reading preferences');
 label('smaller', it ? 'Riduci il testo' : 'Smaller text');
 label('larger', it ? 'Ingrandisci il testo' : 'Larger text');
@@ -19,6 +21,51 @@ byId('auto').nextElementSibling.textContent = it ? 'Lettura automatica su questo
 for (const [value, name] of Object.entries(it
   ? { system: 'Sistema', light: 'Chiaro', dark: 'Scuro' }
   : { system: 'System', light: 'Light', dark: 'Dark' })) byId('theme').add(new Option(name, value));
+
+function readingProgress() {
+  const button = byId('to-top');
+  const line = byId('progress');
+  const root = document.documentElement;
+  let previous = scrollY;
+  let run = 0;
+  let returning = false;
+
+  function progress() {
+    const range = root.scrollHeight - root.clientHeight;
+    const fraction = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
+    line.style.transform = 'scaleX(' + fraction + ')';
+    line.setAttribute('aria-valuenow', String(Math.round(fraction * 100)));
+  }
+
+  window.addEventListener('scroll', () => {
+    progress();
+    const delta = scrollY - previous;
+    previous = scrollY;
+    if (returning || !delta) return;
+    // Match Android: count travel in one direction, even with a fine-grained trackpad.
+    if (Math.sign(run) !== Math.sign(delta)) run = 0;
+    run += delta;
+    if (scrollY < innerHeight / 2 || run >= 24) button.inert = true;
+    else if (scrollY > innerHeight * 1.5 && run <= -24) button.inert = false;
+  }, { passive: true });
+
+  button.onclick = () => {
+    button.inert = true;
+    run = 0;
+    returning = scrollY > 0;
+    const title = document.querySelector('main h1');
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: instant ? 'instant' : 'smooth' });
+  };
+  document.addEventListener('scrollend', () => { returning = false; });
+
+  // Fonts, Aa and viewport changes can move the end without a scroll event.
+  new ResizeObserver(progress).observe(document.body);
+  window.addEventListener('resize', progress);
+  progress();
+}
 
 window.addEventListener('message', (event) => {
   if (event.source !== parent || parent === window || !event.ports[0]) return;
@@ -33,6 +80,7 @@ window.addEventListener('message', (event) => {
     images: false,
   };
   lettura.show(article, appearance);
+  readingProgress();
   for (const link of document.querySelectorAll('main a[href]')) {
     if (!webUrl(link.href)) link.removeAttribute('href');
     else {

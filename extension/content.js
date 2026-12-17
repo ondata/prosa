@@ -4,6 +4,9 @@ import { extract, wall } from '../src/extract.ts';
 // The closed shadow root protects the controls from the site's CSS. The article itself lives
 // in a separate extension document with its own CSP and the same sanitiser as Android.
 const readerUrl = chrome.runtime.getURL('reader.html');
+const popupUrl = chrome.runtime.getURL('popup.html');
+const events = new AbortController();
+const { signal } = events;
 const site = location.hostname.replace(/^www\./, '');
 // Keep existing preferences. true pins the original, false pins reading, no key follows the default.
 const siteKey = 'manual:' + site;
@@ -15,13 +18,35 @@ let revision = 0;
 let retry;
 let checkWall;
 
+// Updating an unpacked extension revokes the old script's APIs, but leaves its DOM
+// listeners and timers alive. Release the original page on the next event.
+function connected() {
+  if (chrome.runtime?.id) return true;
+  if (!signal.aborted) {
+    events.abort();
+    close();
+  }
+  return false;
+}
+
+// An API call can also fail during reload, either before or after it returns a promise.
+async function withExtension(call) {
+  if (!connected()) return;
+  try {
+    return await call();
+  } catch (error) {
+    if (connected()) console.error(error);
+  }
+}
+
 // Report the visible dialog, not the automatic-reading preference or a pending extraction.
 function updateToolbar() {
-  void chrome.runtime.sendMessage({ reading: active?.dialog.open === true }).catch(() => {});
+  if (!signal.aborted) void withExtension(() => chrome.runtime.sendMessage({ reading: active?.dialog.open === true }));
 }
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) updateToolbar();
-});
+}, { signal });
+document.addEventListener('visibilitychange', connected, { signal });
 
 function close() {
   clearTimeout(retry);
@@ -69,7 +94,7 @@ function show(article, settings) {
       new URL(readerUrl).origin, [port2]);
   }, { once: true });
   port.onmessage = ({ data }) => {
-    if (active?.port !== port) return;
+    if (active?.port !== port || !connected()) return;
     if (data === 'ready') {
       clearTimeout(timeout);
       if (page() !== current || wall() || !host.isConnected) return close();
@@ -79,10 +104,10 @@ function show(article, settings) {
       updateToolbar();
     } else if (data === 'close') original();
     else if (data === 'manual') {
-      void chrome.storage.local.set({ [siteKey]: true });
+      void withExtension(() => chrome.storage.local.set({ [siteKey]: true }));
       original();
-    } else if (data === 'auto') void chrome.storage.local.set({ [siteKey]: false });
-    else if (data?.appearance) void chrome.storage.local.set({ appearance: data.appearance });
+    } else if (data === 'auto') void withExtension(() => chrome.storage.local.set({ [siteKey]: false }));
+    else if (data?.appearance) void withExtension(() => chrome.storage.local.set({ appearance: data.appearance }));
   };
   dialog.append(frame);
   root.append(dialog);
@@ -91,6 +116,7 @@ function show(article, settings) {
   // Some sites ask for a decision only after displaying the text.
   let checks = 16;
   const check = () => {
+    if (!connected()) return;
     if (wall()) return close();
     if (--checks) checkWall = setTimeout(check, 500);
   };
@@ -99,7 +125,8 @@ function show(article, settings) {
 
 async function read(manual = false, attempt = 0) {
   const token = ++revision;
-  const settings = await chrome.storage.local.get([siteKey, 'appearance']);
+  const settings = await withExtension(() => chrome.storage.local.get([siteKey, 'appearance']));
+  if (!settings || !connected()) return;
   if (token !== revision || active || current !== page()) return;
   if (!manual && (dismissed || settings[siteKey] || document.querySelector('dialog:modal, :focus:is(input, textarea, select, [contenteditable])'))) return;
   // Read the current document, including on AMP. Never follow a canonical URL supplied by a site.
@@ -144,19 +171,19 @@ async function menu(message) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.url !== chrome.runtime.getURL('popup.html')) return;
+  if (sender.url !== popupUrl || !connected()) return;
   menu(message).then(respond, () => respond(null));
   return true;
 });
 
 // Same-document navigation can replace the article without reloading the tab. Ignore note fragments.
 function navigate() {
-  if (page() === current) return;
+  if (!connected() || page() === current) return;
   close();
   current = page();
   dismissed = false;
   retry = setTimeout(() => read(), 400);
 }
-window.navigation?.addEventListener('currententrychange', navigate);
-window.addEventListener('popstate', navigate);
+window.navigation?.addEventListener('currententrychange', navigate, { signal });
+window.addEventListener('popstate', navigate, { signal });
 if (document.contentType === 'text/html') void read();

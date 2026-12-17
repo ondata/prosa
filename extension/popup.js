@@ -14,6 +14,12 @@ const text = it ? {
   noArticle: 'Prosa could not find a readable article on this page.',
 };
 const byId = (id) => document.getElementById(id);
+const home = byId('home');
+if (it) {
+  home.href = 'https://ondata.github.io/prosa/it/';
+  home.querySelector('span').textContent = 'Sito di Prosa';
+}
+home.title = it ? 'Apri in una nuova scheda' : 'Open in a new tab';
 const section = document.querySelector('section');
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 let state;

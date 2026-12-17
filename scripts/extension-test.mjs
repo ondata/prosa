@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const story = '<h1>Leggere il paesaggio</h1>' +
-  '<p>La prima cosa che si nota, osservando una carta, è il nome dei luoghi. Seguendo il corso del fiume si possono riconoscere antichi sentieri e le tracce di una strada che attraversava la pianura.</p>'.repeat(12);
+const story = (count = 12) => '<h1>Leggere il paesaggio</h1>' +
+  '<p>La prima cosa che si nota, osservando una carta, è il nome dei luoghi. Seguendo il corso del fiume si possono riconoscere antichi sentieri e le tracce di una strada che attraversava la pianura.</p>'.repeat(count);
 const server = createServer(({ url }, res) => {
   const consent = url === '/consent' ? '<div id="didomi-host"><button>Abbonati</button></div>' : '';
   const meta = url === '/paywall' ? '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false}</script>' : '';
-  const body = url === '/paywall' ? story.split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story) + ', 400)</script>' : story;
+  const body = url === '/paywall' ? story().split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story()) + ', 400)</script>' : story(url === '/article' ? 60 : 12);
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end('<!doctype html><html lang="it"><title>Leggere il paesaggio</title><meta property="og:type" content="article">' +
     meta + '<body>' + consent + '<article>' + body + '</article></body></html>');
@@ -27,12 +27,17 @@ const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Appli
 const exited = new Promise((done) => chrome.once('exit', done));
 let next = 0;
 const pending = new Map();
+const exceptions = [];
 let buffer = '';
 chrome.stdio[4].setEncoding('utf8').on('data', (data) => {
   const parts = (buffer + data).split('\0');
   buffer = parts.pop();
   for (const part of parts) {
     const msg = JSON.parse(part);
+    if (msg.method === 'Runtime.exceptionThrown') {
+      const error = msg.params.exceptionDetails;
+      exceptions.push(error.exception?.description ?? error.text);
+    }
     pending.get(msg.id)?.(msg);
   }
 });
@@ -72,17 +77,18 @@ try {
     await send('Page.navigate', { url: origin + path }, tab);
     await waitFor(() => evaluate(tab, 'location.pathname === ' + JSON.stringify(path) + ' && document.readyState === "complete"'));
   }
-  async function reading() {
+  async function reading(count = 12) {
     const view = await attach((await waitFor(reader)).targetId);
     await waitFor(() => evaluate(view, 'document.querySelector("main h1")?.textContent === "Leggere il paesaggio"'));
-    assert.equal(await evaluate(view, 'document.querySelectorAll("main article p").length'), 12);
+    assert.equal(await evaluate(view, 'document.querySelectorAll("main article p").length'), count);
     return view;
   }
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, tab);
   await visit('/article');
-  const first = await reading();
-  const worker = await attach((await waitFor(async () => (await targets()).find((t) =>
-    t.url === 'chrome-extension://' + id + '/background.js'))).targetId);
+  const first = await reading(60);
+  const workerTarget = await waitFor(async () => (await targets()).find((t) =>
+    t.url === 'chrome-extension://' + id + '/background.js'));
+  const worker = await attach(workerTarget.targetId);
   const tabId = await evaluate(worker, 'chrome.tabs.query({active:true, lastFocusedWindow:true}).then(([tab]) => tab.id)');
   async function toolbar(on) {
     const expected = on ? 'ON' : '';
@@ -102,11 +108,44 @@ try {
   await sleep(200);
   if (process.env.PROSA_SCREENSHOT) writeFileSync(process.env.PROSA_SCREENSHOT,
     Buffer.from((await send('Page.captureScreenshot', {}, tab)).data, 'base64'));
+  const inReader = (expression) => evaluate(first, expression);
+  const scroll = (y) => inReader('new Promise(done => { scrollTo(0, ' + y + '); requestAnimationFrame(() => requestAnimationFrame(() => done(true))) })');
+  const arrow = () => inReader('!document.querySelector("#to-top").inert');
+  const fraction = () => inReader('document.querySelector("#progress").getBoundingClientRect().width / document.documentElement.clientWidth');
+  assert.equal(await fraction(), 0);
+  await scroll('document.documentElement.scrollHeight');
+  assert.equal(await fraction(), 1);
+  assert.equal(await arrow(), false);
+  await scroll('scrollY - 12');
+  assert.equal(await arrow(), false);
+  await scroll('scrollY - 12');
+  assert.equal(await arrow(), true);
+  await scroll('scrollY + 24');
+  assert.equal(await arrow(), false);
+  await scroll('(document.documentElement.scrollHeight - innerHeight) / 2');
+  assert.ok(Math.abs(await fraction() - 0.5) < 0.001);
+  assert.equal(await arrow(), true);
+  await sleep(180);
+  if (process.env.PROSA_SCREENSHOT) writeFileSync(process.env.PROSA_SCREENSHOT + '-progress.png',
+    Buffer.from((await send('Page.captureScreenshot', {}, tab)).data, 'base64'));
+  await inReader('document.querySelector("#to-top").click()');
+  await waitFor(async () => await fraction() === 0);
+  assert.equal(await arrow(), false);
+  assert.equal(await inReader('document.activeElement.tagName'), 'H1');
+  await scroll(2000);
+  await scroll(1900);
+  assert.equal(await arrow(), true);
+  await scroll(300);
+  assert.equal(await arrow(), false);
+  console.log('OK reading progress, direction thresholds, back to top and title focus');
   await evaluate(first, 'document.querySelector("#options").click(); document.querySelector("#larger").click()');
-  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, tab);
-  await waitFor(async () => !(await reader()));
+  await waitFor(async () => Math.abs(await fraction() - await inReader('scrollY / (document.documentElement.scrollHeight - innerHeight)')) < 0.001);
+  // Removing the focused frame can beat Chrome's acknowledgement of the Escape key.
+  const closed = waitFor(async () => !(await reader()));
+  await Promise.race([closed, send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, tab)]);
+  await closed;
   await toolbar(false);
-  assert.equal(await evaluate(tab, 'document.querySelectorAll("article p").length'), 12);
+  assert.equal(await evaluate(tab, 'document.querySelectorAll("article p").length'), 60);
   assert.notEqual(await evaluate(tab, 'getComputedStyle(document.documentElement).overflow'), 'hidden');
   console.log('OK automatic reading, Escape and intact original');
   await visit('/late');
@@ -142,6 +181,10 @@ try {
       t.url === 'chrome-extension://' + id + '/popup.html'));
     const session = await attach(target.targetId);
     await waitFor(() => evaluate(session, 'document.querySelector("#site")?.textContent === "127.0.0.1"'));
+    const home = await evaluate(session, 'document.querySelector("#home").href');
+    const lang = await evaluate(session, 'document.documentElement.lang');
+    assert.equal(home, 'https://ondata.github.io/prosa/' + (lang === 'it' ? 'it/' : ''));
+    assert.equal(await evaluate(session, 'document.querySelector("#home").target'), '_blank');
     if (process.env.PROSA_SCREENSHOT) writeFileSync(process.env.PROSA_SCREENSHOT + '-menu.png',
       Buffer.from((await send('Page.captureScreenshot', {}, session)).data, 'base64'));
     async function dismiss(expression) {
@@ -196,6 +239,29 @@ try {
   await visit('/restored');
   await reading();
   console.log('OK menu pins original and clearing restores automatic reading');
+
+  // Open tabs can retain their old content script after an extension reload.
+  await toolbar(true);
+  await send('Runtime.enable', {}, tab);
+  await evaluate(worker, 'setTimeout(() => chrome.runtime.reload(), 50); true');
+  await waitFor(async () => !(await targets()).some((t) => t.targetId === workerTarget.targetId));
+  await evaluate(tab, 'history.pushState(null, "", "/feed/next")');
+  await sleep(900);
+  assert.deepEqual(exceptions, []);
+  assert.notEqual(await evaluate(tab, 'getComputedStyle(document.documentElement).overflow'), 'hidden');
+  console.log('OK stale script released the original without exceptions');
+  // Headless Chrome can leave a CDP-loaded extension disabled after runtime.reload().
+  // Only in that case, reinstall the test copy in this disposable profile.
+  const installed = (await send('Extensions.getExtensions')).extensions.find((e) => e.id === id);
+  if (!installed?.enabled) {
+    if (installed) await send('Extensions.uninstall', { id });
+    const fresh = await send('Extensions.loadUnpacked', { path: resolve('extension/dist') });
+    assert.equal(fresh.id, id);
+  }
+  await visit('/fresh');
+  await reading();
+  console.log('OK extension reload, same-document navigation and fresh page');
+
 } finally {
   server.close();
   if (chrome.exitCode === null) await send('Browser.close').catch(() => chrome.kill());
