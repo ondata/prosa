@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prosa</title>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="brand"><span class="quote" aria-hidden="true">“</span>Prosa</span>
+      <button id="options" aria-expanded="false" aria-controls="settings">Aa</button>
+      <button id="original"></button>
+    </div>
+    <div id="settings" hidden>
+      <button id="smaller">A−</button>
+      <button id="larger">A+</button>
+      <select id="font"><option value="literata">Literata</option><option value="atkinson">Atkinson Hyperlegible</option></select>
+      <select id="theme"></select>
+      <label><input id="auto" type="checkbox"><span></span></label>
+    </div>
+  </header>
+  <main></main>
+  <script type="module" src="./reader.js"></script>
+</body>
+</html>

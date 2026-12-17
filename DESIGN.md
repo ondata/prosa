@@ -353,3 +353,7 @@ The website and guide (`site/`) use the same palette and typefaces, with a few v
 - Don't put controls at the top of the screen: the hand lives at the bottom.
 - Don't add colours outside the palette, or a second accent.
 - Don't crop or cut words in a quote card: it grows taller instead.
+
+## Chrome extension experiment
+
+On desktop the controls sit in a sticky header above the 38rem reading column. Use Paper, a Sand hairline, the 24px Literata wordmark with a teal opening quotation mark and 16px Atkinson Hyperlegible Next controls. Buttons and selects are Linen pills, at least 48px high, with a 24px radius and a teal focus outline. The browser toolbar and extension list use the same white quotation mark on teal as the app.

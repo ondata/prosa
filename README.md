@@ -70,6 +70,12 @@ An idea by Andrea Borruso. For questions and ideas, [start a discussion](https:/
 
 Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
 
+## Desktop extension experiment
+
+On the local `feature/desktop-extension` branch, run `npm ci` once if dependencies are missing, then `npm run extension`. The build is independent of the Android toolchain. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `extension/dist`. Keep that folder in place. After rebuilding, reload Prosa on the extensions page and refresh open tabs.
+
+With access to all sites, Prosa automatically reads articles in the current tab. The [guide](site/guide.html#desktop) covers returning to the original and excluding a site. This text-only experiment leaves network filtering to the browser. Run `npm run extension:test` after building to exercise the unpacked extension on local pages with a disposable Chrome profile. Set `CHROME` to the browser executable if outside the default Windows location.
+
 ## How it is built
 
 Prosa is an Android app made with [Tauri](https://tauri.app/) 2. It holds two web views:

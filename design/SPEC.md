@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-15
+timestamp: 2026-12-17
 ---
 
 # Prosa — interface design specification
@@ -927,3 +927,11 @@ With no autofill service set in Android, a snackbar points to the setting: "To g
 ### Addresses and history
 
 `http` addresses open as `https` (#10). Coming back with Back, the reading view returns to where the person was in the article.
+
+## Desktop extension (local Chrome experiment)
+
+The toolbar and extension list use the app icon. On HTTP and HTTPS pages with site access, the top frame tries the shared extractor at document idle. Two retries (after 800 ms and a further 2.5 seconds) allow for late text before interaction. Read the current page even on AMP. Keep the original on failed extraction, a consent wall or a subscriber preview. Check for late consent walls every half second for eight seconds. Leave a focused form field or open modal alone on automatic attempts.
+
+Reading covers the same tab with a separate local document. Keep the original running and lock its scroll only while the reader is open. The icon toggles reading. **Original** or **Esc** returns to the page without reopening reading until the next navigation or explicit toggle. Article links open in the tab and notes scroll in the reader.
+
+**Aa** shows text size (16–24 px, initially 19), typeface (initially Literata), theme (initially system) and **Automatic reading on this site** (initially on). Turning it off restores the original. The toolbar icon still opens reading so it can be turned back on. Store appearance and excluded hosts (without www.) locally. Text only, no request blocking, no separate history.
