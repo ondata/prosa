@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [Chrome menu](../design/SPEC.md#desktop-extension-local-chrome-experiment) saves the current view for a site or clears the preference.
 * **Update**: [Chrome toolbar](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows ON for each tab in reading mode.
 * **Add**: [Desktop extension experiment](../design/SPEC.md#desktop-extension-local-chrome-experiment), local build and Chrome checks in the [README](../README.md#desktop-extension-experiment), and the [English](../site/guide.html#desktop) and [Italian](../site/it/guida.html#desktop) guides.
 * **Update**: [Hard sites](hard-sites.md): a short line that begins with the title and goes on gives back what follows the title; a block whose class says `comment` stays out, a known limit (#398).

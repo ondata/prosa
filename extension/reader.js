@@ -58,6 +58,9 @@ window.addEventListener('message', (event) => {
   byId('smaller').onclick = () => update({ size: appearance.size - 1 });
   byId('larger').onclick = () => update({ size: appearance.size + 1 });
   byId('auto').checked = auto;
+  port.onmessage = ({ data }) => {
+    if (typeof data?.auto === 'boolean') byId('auto').checked = data.auto;
+  };
   byId('auto').onchange = (e) => port.postMessage(e.target.checked ? 'auto' : 'manual');
   byId('options').onclick = () => {
     const settings = byId('settings');

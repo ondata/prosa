@@ -4,7 +4,9 @@ import { extract, wall } from '../src/extract.ts';
 // The closed shadow root protects the controls from the site's CSS. The article itself lives
 // in a separate extension document with its own CSP and the same sanitiser as Android.
 const readerUrl = chrome.runtime.getURL('reader.html');
-const siteKey = 'manual:' + location.hostname.replace(/^www\./, '');
+const site = location.hostname.replace(/^www\./, '');
+// Keep existing preferences. true pins the original, false pins reading, no key follows the default.
+const siteKey = 'manual:' + site;
 const page = () => location.href.split('#')[0];
 let current = page();
 let dismissed = false;
@@ -79,7 +81,7 @@ function show(article, settings) {
     else if (data === 'manual') {
       void chrome.storage.local.set({ [siteKey]: true });
       original();
-    } else if (data === 'auto') void chrome.storage.local.remove(siteKey);
+    } else if (data === 'auto') void chrome.storage.local.set({ [siteKey]: false });
     else if (data?.appearance) void chrome.storage.local.set({ appearance: data.appearance });
   };
   dialog.append(frame);
@@ -104,7 +106,7 @@ async function read(manual = false, attempt = 0) {
   const article = extract(true);
   if (article && article !== 'loading' && article.content) {
     show(article, settings);
-    return;
+    return true;
   }
   // Give late articles a second chance, but never interrupt someone already using the page.
   if (!manual && attempt < 2 && !wall() && !navigator.userActivation.hasBeenActive) {
@@ -114,11 +116,37 @@ async function read(manual = false, attempt = 0) {
   }
 }
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (message !== 'toggle') return;
-  if (active) return original();
-  clearTimeout(retry);
-  void read(true);
+// A preference applies on the next visit. Keep Aa in sync across tabs without changing their view.
+chrome.storage.local.onChanged.addListener((changes) => {
+  if (changes[siteKey]) active?.port.postMessage({ auto: !changes[siteKey].newValue });
+});
+
+async function menu(message) {
+  const reading = active?.dialog.open === true;
+  // A late article or navigation may have changed what the person saw when opening the menu.
+  if (message.site === site && message.reading === reading) {
+    if (message.action === 'toggle') {
+      if (reading) original();
+      else if (!active) {
+        clearTimeout(retry);
+        if (!await read(true)) return { noArticle: true };
+      }
+      return { changed: true };
+    }
+    if (message.action === 'pin') {
+      if (!reading) original(); // cancel any pending automatic attempt on this page
+      await chrome.storage.local.set({ [siteKey]: !reading });
+    }
+    if (message.action === 'clear') await chrome.storage.local.remove(siteKey);
+  }
+  const value = (await chrome.storage.local.get(siteKey))[siteKey];
+  return { site, reading: active?.dialog.open === true, pinned: value == null ? null : !value };
+}
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (sender.url !== chrome.runtime.getURL('popup.html')) return;
+  menu(message).then(respond, () => respond(null));
+  return true;
 });
 
 // Same-document navigation can replace the article without reloading the tab. Ignore note fragments.

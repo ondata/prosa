@@ -135,18 +135,67 @@ try {
   await visit('/excluded');
   await sleep(1200);
   assert.ok(!(await reader()));
-  await evaluate(worker, 'chrome.tabs.query({active:true, lastFocusedWindow:true}).then(([tab]) => chrome.tabs.sendMessage(tab.id, "toggle", {frameId:0}))');
+  async function popup() {
+    // Chrome may still be closing the previous popup when the reader becomes visible.
+    await waitFor(() => evaluate(worker, 'chrome.action.openPopup().then(() => true, () => false)'));
+    const target = await waitFor(async () => (await targets()).find((t) =>
+      t.url === 'chrome-extension://' + id + '/popup.html'));
+    const session = await attach(target.targetId);
+    await waitFor(() => evaluate(session, 'document.querySelector("#site")?.textContent === "127.0.0.1"'));
+    if (process.env.PROSA_SCREENSHOT) writeFileSync(process.env.PROSA_SCREENSHOT + '-menu.png',
+      Buffer.from((await send('Page.captureScreenshot', {}, session)).data, 'base64'));
+    async function dismiss(expression) {
+      await evaluate(session, expression);
+      await send('Target.detachFromTarget', { sessionId: session }).catch(() => {});
+      await waitFor(async () => !(await targets()).some((t) => t.targetId === target.targetId));
+    }
+    return {
+      visible: (key) => evaluate(session, '!document.getElementById("' + key + '").hidden'),
+      click: (key) => key === 'toggle' ? dismiss('document.getElementById("toggle").click()')
+        : evaluate(session, 'document.getElementById("' + key + '").click()'),
+      close: () => dismiss('window.close()'),
+    };
+  }
+  const excluded = await popup();
+  assert.equal(await excluded.visible('pin'), false);
+  assert.equal(await excluded.visible('clear'), true);
+  await excluded.click('toggle');
   const manual = await reading();
   await toolbar(true);
   assert.equal(await evaluate(manual, 'document.querySelector("#auto").checked'), false);
-  await evaluate(manual, 'document.querySelector("#auto").click()');
-  await sleep(150);
+  const pinReading = await popup();
+  assert.equal(await pinReading.visible('pin'), true);
+  await pinReading.click('pin');
+  await waitFor(async () => !(await pinReading.visible('pin')));
+  await waitFor(() => evaluate(manual, 'document.querySelector("#auto").checked'));
+  await pinReading.close();
   await evaluate(manual, 'document.querySelector("#original").click()');
   await waitFor(async () => !(await reader()));
   await toolbar(false);
   await visit('/again');
   await reading();
-  console.log('OK site exclusion, manual toggle and automatic reading restored');
+  await toolbar(true);
+  console.log('OK menu pins reading and a temporary change leaves the preference intact');
+  const toggle = await popup();
+  assert.equal(await toggle.visible('pin'), false);
+  await toggle.click('toggle');
+  await waitFor(async () => !(await reader()));
+  const pinOriginal = await popup();
+  assert.equal(await pinOriginal.visible('pin'), true);
+  await pinOriginal.click('pin');
+  await waitFor(async () => !(await pinOriginal.visible('pin')));
+  await pinOriginal.close();
+  await visit('/pinned-original');
+  await sleep(1100);
+  assert.ok(!(await reader()));
+  const clear = await popup();
+  await clear.click('clear');
+  await waitFor(async () => !(await clear.visible('clear')));
+  assert.equal(await clear.visible('pin'), true);
+  await clear.close();
+  await visit('/restored');
+  await reading();
+  console.log('OK menu pins original and clearing restores automatic reading');
 } finally {
   server.close();
   if (chrome.exitCode === null) await send('Browser.close').catch(() => chrome.kill());

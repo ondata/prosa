@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 const outDir = resolve('extension/dist');
 await build({
   configFile: false, root: 'extension', base: './', publicDir: false,
-  build: { outDir, emptyOutDir: true, rollupOptions: { input: resolve('extension/reader.html') } },
+  build: { outDir, emptyOutDir: true, rollupOptions: { input: [resolve('extension/reader.html'), resolve('extension/popup.html')] } },
 });
 await build({
   configFile: false, publicDir: false,
@@ -27,8 +27,8 @@ for (const lang of ['en', 'it']) {
   const it = lang === 'it';
   writeFileSync(dir + '/messages.json', JSON.stringify({
     description: { message: it ? 'Apre gli articoli in modalità lettura, automaticamente.' : 'Opens articles in reading mode automatically.' },
-    toggle: { message: it ? 'Prosa · Apri in lettura' : 'Prosa · Open in reading mode' },
-    reading: { message: it ? 'Prosa · Lettura attiva · Mostra originale' : 'Prosa · Reading mode on · Show original' },
+    toggle: { message: it ? 'Prosa · Menu di lettura' : 'Prosa · Reading menu' },
+    reading: { message: it ? 'Prosa · Lettura attiva · Menu' : 'Prosa · Reading mode on · Menu' },
     unavailable: { message: it ? 'Ricarica la pagina o verifica i permessi di Prosa' : 'Reload the page or check site access for Prosa' },
   }));
 }

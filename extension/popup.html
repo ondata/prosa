@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Prosa</title>
+  <link rel="stylesheet" href="../src/styles.css">
+  <link rel="stylesheet" href="./popup.css">
+</head>
+<body>
+  <header><span class="brand"><span class="quote" aria-hidden="true">“</span>Prosa</span><span id="mode"></span></header>
+  <button id="toggle" hidden></button>
+  <section hidden>
+    <h1 id="site" dir="auto"></h1>
+    <p id="preference" role="status"></p>
+    <button id="pin"></button>
+    <button id="clear"></button>
+  </section>
+  <p id="notice" role="status" hidden></p>
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>
