@@ -418,6 +418,16 @@ test('a block of links to other articles is left out of the article (rivistastud
   assert.doesNotMatch(article.textContent, /Un altro articolo/);
 });
 
+test('a short line that begins with the title and goes on keeps what follows the title (simonwillison.net, issue #398)', () => {
+  const row = '<div class="row"><a href="/uscite/">Uscita</a> <span><a href="https://example.test/widgetkit/2.0">widgetkit 2.0</a></span> <span>— Strumenti per piccoli widget sul web</span></div>';
+  const note = `<div class="note">${'<p>Una novità di questa versione, descritta in una riga lunga abbastanza, con qualche virgola, da essere letta come testo vero.</p>'.repeat(4)}</div>`;
+  const doc = new JSDOM(`<html><head><title>Uscita: widgetkit 2.0</title></head><body><ul class="series"><li><a href="/2026/widgetkit-1">widgetkit 1.0</a> - mercoledì 3 dicembre 2026</li><li><strong>Uscita: widgetkit 2.0</strong> - mercoledì 17 dicembre 2026, 23:52</li></ul><div class="entry">${row}${note}</div></body></html>`, { url: 'https://example.test/2026/widgetkit' }).window.document;
+  const article = extractArticle(doc);
+  assert.match(article.textContent, /Una novità di questa versione/);
+  assert.match(article.textContent, /^\s*Strumenti per piccoli widget sul web/);
+  assert.doesNotMatch(article.textContent, /23:52/, 'an item of a list of posts is not the header');
+});
+
 test('a list of links to the article’s own sections stays (simonwillison.net, issue #396)', () => {
   const sections = ['La scelta tra modelli diversi al posto di quello predefinito', 'Un ambiente per eseguire codice con accesso a Internet', 'Un browser senza interfaccia comandato dal modello', 'Un filesystem persistente condiviso tra le sessioni', 'Sotto-agenti che lavorano in parallelo su parti del compito', 'Automazioni pianificate che partono da sole'];
   const contents = `<p>Dopo molte prove credo di aver capito cosa offre in più:</p><ul>${sections.map((name, n) => `<li><a href="#parte-${n}">${name}</a></li>`).join('')}</ul>`;

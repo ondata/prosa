@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [Hard sites](hard-sites.md): a short line that begins with the title and goes on gives back what follows the title; a block whose class says `comment` stays out, a known limit (#398).
 * **Update**: [Hard sites](hard-sites.md): links to the page's own sections no longer count toward a block of links, so an article's table of contents stays (#396).
 
 ## 2026-12-16
