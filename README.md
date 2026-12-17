@@ -72,7 +72,7 @@ Prosa is free software, released under the [MIT licence](LICENSE). The libraries
 
 ## Desktop extension experiment
 
-On the local `feature/desktop-extension` branch, run `npm ci` once if dependencies are missing, then `npm run extension`. The build is independent of the Android toolchain. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `extension/dist`. Keep that folder in place. After rebuilding, reload Prosa on the extensions page and refresh open tabs.
+On the local `feature/desktop-extension` branch, run `npm ci` once if dependencies are missing, then `npm run extension`. The build is independent of the Android toolchain. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `extension/dist`. Keep that folder in place. After rebuilding, reload Prosa on the extensions page and refresh open tabs. Old tabs can still run an earlier script. From 0.2.2 the error list identifies the build by its filename, for example `content-0.2.2.js`. An entry for plain `content.js` comes from an earlier build.
 
 With access to all sites, Prosa automatically reads articles in the current tab. The [guide](site/guide.html#desktop) covers returning to the original and excluding a site. This text-only experiment leaves network filtering to the browser. Run `npm run extension:test` after building to exercise the unpacked extension on local pages with a disposable Chrome profile. Set `CHROME` to the browser executable if outside the default Windows location.
 

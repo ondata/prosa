@@ -1,9 +1,13 @@
 // A standalone, unpacked build. No Android SDK, Gradle or Rust toolchain required.
 import { build } from 'vite';
-import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const outDir = resolve('extension/dist');
+const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+// Chrome's error list can outlive an update and point to a script from an older tab.
+const script = 'content-' + manifest.version + '.js';
+manifest.content_scripts[0].js = [script];
 await build({
   configFile: false, root: 'extension', base: './', publicDir: false,
   build: { outDir, emptyOutDir: true, rollupOptions: { input: [resolve('extension/reader.html'), resolve('extension/popup.html')] } },
@@ -11,12 +15,13 @@ await build({
 await build({
   configFile: false, publicDir: false,
   build: {
-    outDir, emptyOutDir: false,
-    lib: { entry: 'extension/content.js', formats: ['iife'], name: 'Prosa', fileName: () => 'content.js' },
+    outDir, emptyOutDir: false, minify: false,
+    lib: { entry: 'extension/content.js', formats: ['iife'], name: 'Prosa', fileName: () => script },
     rollupOptions: { treeshake: { moduleSideEffects: (id) => !id.includes('tldts') } },
   },
 });
-for (const name of ['manifest.json', 'background.js']) copyFileSync('extension/' + name, outDir + '/' + name);
+writeFileSync(outDir + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+copyFileSync('extension/background.js', outDir + '/background.js');
 for (const size of [32, 64, 128]) {
   const name = size + 'x' + size + '.png';
   copyFileSync('src-tauri/icons/' + name, outDir + '/' + name);

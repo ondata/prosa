@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [Chrome extension](../README.md#desktop-extension-experiment) marks the content script with its version and checks repeated navigation in open tabs after updates.
 * **Update**: [Chrome extension](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows reading progress and Back to top, links to the website and retires stale scripts after an update.
 * **Update**: [Chrome menu](../design/SPEC.md#desktop-extension-local-chrome-experiment) saves the current view for a site or clears the preference.
 * **Update**: [Chrome toolbar](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows ON for each tab in reading mode.

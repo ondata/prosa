@@ -20,13 +20,25 @@ let checkWall;
 
 // Updating an unpacked extension revokes the old script's APIs, but leaves its DOM
 // listeners and timers alive. Release the original page on the next event.
+function retire() {
+  if (signal.aborted) return;
+  events.abort();
+  close();
+}
+
 function connected() {
-  if (chrome.runtime?.id) return true;
-  if (!signal.aborted) {
-    events.abort();
-    close();
+  if (signal.aborted) return false;
+  try {
+    if (chrome.runtime?.id) return true;
+  } catch (error) {
+    if (!invalidated(error)) throw error;
   }
+  retire();
   return false;
+}
+
+function invalidated(error) {
+  return error?.message?.includes('Extension context invalidated');
 }
 
 // An API call can also fail during reload, either before or after it returns a promise.
@@ -35,7 +47,8 @@ async function withExtension(call) {
   try {
     return await call();
   } catch (error) {
-    if (connected()) console.error(error);
+    if (invalidated(error)) retire();
+    else if (connected()) console.error(error);
   }
 }
 
@@ -172,7 +185,11 @@ async function menu(message) {
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.url !== popupUrl || !connected()) return;
-  menu(message).then(respond, () => respond(null));
+  // The popup or extension may disappear while a preference is being saved.
+  void withExtension(async () => {
+    const result = await withExtension(() => menu(message));
+    if (connected()) respond(result ?? null);
+  });
   return true;
 });
 

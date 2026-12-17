@@ -1,7 +1,7 @@
 // Run after npm run extension. Use a disposable Chrome profile and only local test pages.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -34,6 +34,9 @@ chrome.stdio[4].setEncoding('utf8').on('data', (data) => {
   buffer = parts.pop();
   for (const part of parts) {
     const msg = JSON.parse(part);
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+      exceptions.push(msg.params.args.map((arg) => arg.description ?? arg.value).join(' '));
+    }
     if (msg.method === 'Runtime.exceptionThrown') {
       const error = msg.params.exceptionDetails;
       exceptions.push(error.exception?.description ?? error.text);
@@ -71,6 +74,8 @@ const attach = async (targetId) => (await send('Target.attachToTarget', { target
 const targets = async () => (await send('Target.getTargets', { filter: [{}] })).targetInfos;
 try {
   const { id } = await send('Extensions.loadUnpacked', { path: resolve('extension/dist') });
+  const installedVersion = JSON.parse(readFileSync('extension/dist/manifest.json', 'utf8'));
+  assert.deepEqual(installedVersion.content_scripts[0].js, ['content-' + installedVersion.version + '.js']);
   const reader = async () => (await targets()).find((t) => t.url === 'chrome-extension://' + id + '/reader.html');
   const tab = await attach((await send('Target.createTarget', { url: 'about:blank' })).targetId);
   async function visit(path) {
@@ -243,13 +248,28 @@ try {
   // Open tabs can retain their old content script after an extension reload.
   await toolbar(true);
   await send('Runtime.enable', {}, tab);
+  // A second tab stays on the original while an extraction retry and address change are pending.
+  const feed = await attach((await send('Target.createTarget', { url: 'about:blank' })).targetId);
+  await send('Runtime.enable', {}, feed);
+  await send('Page.navigate', { url: origin + '/' }, feed);
+  await waitFor(() => evaluate(feed, 'location.pathname === "/" && document.readyState === "complete"'));
+  await sleep(150);
+  await evaluate(feed, 'history.replaceState(null, "", "/feed/first")');
   await evaluate(worker, 'setTimeout(() => chrome.runtime.reload(), 50); true');
   await waitFor(async () => !(await targets()).some((t) => t.targetId === workerTarget.targetId));
   await evaluate(tab, 'history.pushState(null, "", "/feed/next")');
-  await sleep(900);
+  await sleep(850);
+  for (const item of ['second', 'third', 'fourth']) {
+    await evaluate(feed, 'history.pushState(null, "", "/feed/' + item + '")');
+    await sleep(500);
+  }
+  await evaluate(feed, 'history.back()');
+  await sleep(550);
   assert.deepEqual(exceptions, []);
   assert.notEqual(await evaluate(tab, 'getComputedStyle(document.documentElement).overflow'), 'hidden');
-  console.log('OK stale script released the original without exceptions');
+  assert.equal(await evaluate(feed, 'location.pathname'), '/feed/third');
+  assert.equal(await evaluate(feed, 'document.querySelectorAll("article p").length'), 12);
+  console.log('OK reload with reader open, pending attempt and repeated feed navigation');
   // Headless Chrome can leave a CDP-loaded extension disabled after runtime.reload().
   // Only in that case, reinstall the test copy in this disposable profile.
   const installed = (await send('Extensions.getExtensions')).extensions.find((e) => e.id === id);
