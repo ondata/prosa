@@ -418,6 +418,15 @@ test('a block of links to other articles is left out of the article (rivistastud
   assert.doesNotMatch(article.textContent, /Un altro articolo/);
 });
 
+test('a list of links to the article’s own sections stays (simonwillison.net, issue #396)', () => {
+  const sections = ['La scelta tra modelli diversi al posto di quello predefinito', 'Un ambiente per eseguire codice con accesso a Internet', 'Un browser senza interfaccia comandato dal modello', 'Un filesystem persistente condiviso tra le sessioni', 'Sotto-agenti che lavorano in parallelo su parti del compito', 'Automazioni pianificate che partono da sole'];
+  const contents = `<p>Dopo molte prove credo di aver capito cosa offre in più:</p><ul>${sections.map((name, n) => `<li><a href="#parte-${n}">${name}</a></li>`).join('')}</ul>`;
+  const prose = sections.map((name, n) => `<h4 id="parte-${n}">${name}</h4><p>Questa funzione cambia il modo di lavorare con lo strumento, e merita qualche riga di spiegazione su come si usa e su cosa non fa ancora.</p>`).join('');
+  const doc = new JSDOM(`<html><head><title>Capire il nuovo strumento</title></head><body><div><h1>Capire il nuovo strumento</h1>${contents}${prose}</div></body></html>`, { url: 'https://example.test/strumento' }).window.document;
+  const article = extractArticle(doc);
+  assert.equal(article.content.match(/href="#parte-/g)?.length, sections.length);
+});
+
 test('collapsed sections are part of the article (Wikipedia on phones, issue #77)', () => {
   const section = (name) => `<section><div class="mw-heading"><h2>${name}</h2></div><div class="mw-collapsible-content" hidden="until-found">${'<p>The lamp of the lighthouse turned all night, and the keeper wrote down every ship that passed the rocks, with the hour and the weather. </p>'.repeat(4)}<p>${name} ends here.</p></div></section>`;
   const page = new JSDOM(`<html><head><title>Lighthouse</title></head><body><main><h1>Lighthouse</h1><section><p>A lighthouse is a tower that sends out light to guide ships at sea, built where the coast is dangerous.</p></section>${['History', 'Technology', 'Keepers'].map(section).join('')}<div hidden><p>A note the page never shows.</p></div></main></body></html>`, { url: 'https://example.test/wiki/Lighthouse' }).window.document;

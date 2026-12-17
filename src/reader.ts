@@ -205,6 +205,7 @@ export function isPaywalled(page: Document) {
 /**
  * A block whose text is almost all links (a column of other articles' cards, a menu) is not the article.
  * Readability usually leaves such blocks out, but not one set beside the article in the same row.
+ * Links to the page's own sections (#anchor) do not count: a list of them is the article's table of contents.
  */
 const LINK_BLOCK_CHARS = 200;
 const LINK_BLOCK_SHARE = 0.9;
@@ -215,7 +216,7 @@ function dropLinkBlocks(copy: Document) {
     if (!block.isConnected) continue;
     const text = chars(block);
     if (text < LINK_BLOCK_CHARS) continue;
-    const linked = [...block.querySelectorAll('a')].reduce((sum, link) => sum + chars(link), 0);
+    const linked = [...block.querySelectorAll('a:not([href^="#"])')].reduce((sum, link) => sum + chars(link), 0);
     if (linked / text >= LINK_BLOCK_SHARE) block.remove();
   }
 }

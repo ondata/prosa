@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-17
+* **Update**: [Hard sites](hard-sites.md): links to the page's own sections no longer count toward a block of links, so an article's table of contents stays (#396).
+
 ## 2026-12-16
 * **Add**: [Publishing a release on Google Play, by hand](play-release.md): the steps used for 0.16.5 and 0.16.6, from the app bundle to the review; CI is still an open question (#390).
 * **Update**: [Workflow](workflow.md): after the GitHub release, the Google Play release.
