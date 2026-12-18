@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prosa",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "__MSG_description__",
   "default_locale": "en",
   "icons": { "32": "32x32.png", "64": "64x64.png", "128": "128x128.png" },
@@ -10,7 +10,7 @@
     "default_title": "__MSG_toggle__",
     "default_icon": { "32": "32x32.png", "64": "64x64.png", "128": "128x128.png" }
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "downloads"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [{
     "matches": ["https://*/*", "http://*/*"],

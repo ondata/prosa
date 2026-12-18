@@ -1,5 +1,8 @@
 // The local test pages shared by the Chrome and Firefox extension tests.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { join } from 'node:path';
 
 const story = (count = 12) => '<h1>Leggere il paesaggio</h1>' +
   '<p>La prima cosa che si nota, osservando una carta, è il nome dei luoghi. Seguendo il corso del fiume si possono riconoscere antichi sentieri e le tracce di una strada che attraversava la pianura.</p>'.repeat(count);
@@ -23,3 +26,35 @@ export const server = createServer(({ url }, res) => {
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 export const origin = 'http://127.0.0.1:' + server.address().port;
+
+// "Copy as Markdown" and "Save as Markdown" on /links. The save window cannot open here: check that it is asked for,
+// then let the browser write the file. `background` is the expression that reaches the background's globals.
+export async function markdown(view, { evaluate, click, waitFor, background, outside, downloads }) {
+  await evaluate(view, 'addEventListener("copy", (event) => { window.copied = event.clipboardData.getData("text/plain"); }); document.querySelector("#options").click(); true');
+  await click(view, '#copy');
+  const copied = await evaluate(view, 'window.copied');
+  assert.ok(copied.startsWith('# Leggere il paesaggio\n\n' + origin + '/links\n\nLa prima cosa'), copied.slice(0, 200));
+  assert.ok(copied.includes('[un altro articolo](' + origin + '/article)'));
+  assert.notEqual(await evaluate(view, 'document.querySelector("#said").textContent'), '');
+  await evaluate(outside, '(() => { const { downloads } = ' + background + '.chrome; const real = downloads.download.bind(downloads); ' +
+    'downloads.download = (options) => { ' + background + '.asked = { name: options.filename, saveAs: options.saveAs }; return real({ ...options, saveAs: false }); }; ' +
+    'const { URL } = ' + background + '; const revoke = URL.revokeObjectURL; if (revoke) URL.revokeObjectURL = (url) => { ' + background + '.released = url; revoke.call(URL, url); }; return true; })()');
+  await click(view, '#save');
+  const asked = JSON.parse(await waitFor(() => evaluate(outside, 'JSON.stringify(' + background + '.asked)')));
+  assert.equal(asked.saveAs, true);
+  assert.match(asked.name, /^\d{4}-\d{2}-\d{2}_leggere_il_paesaggio\.md$/);
+  const file = join(downloads, asked.name);
+  const saved = await waitFor(() => existsSync(file) && readFileSync(file, 'utf8'));
+  assert.ok(saved.startsWith('---\ntitle: "Leggere il paesaggio"\nsource: "' + origin + '/links"\n'), saved.slice(0, 200));
+  // The same text in both, with its accents; only the note has the frontmatter.
+  assert.equal(saved.split('\n---\n\n')[1].trim(), copied.replace(origin + '/links\n\n', '').trim());
+  assert.ok(saved.includes('è il nome dei luoghi'));
+  assert.equal(await evaluate(view, 'document.querySelector("#said").textContent'), '');
+  // Firefox saves from a blob, to be released once the file is written. Chrome's worker has none.
+  await waitFor(() => evaluate(outside, '!' + background + '.URL.revokeObjectURL || ' + background + '.released?.startsWith("blob:") === true'));
+  // After a refused copy, the next one is the person's own.
+  await evaluate(view, 'document.execCommand = () => false; true');
+  await click(view, '#copy');
+  assert.equal(await evaluate(view, 'document.dispatchEvent(new ClipboardEvent("copy", { cancelable: true, clipboardData: new DataTransfer() }))'), true);
+  console.log('OK the article is copied as Markdown, and saved with its frontmatter through the save window');
+}

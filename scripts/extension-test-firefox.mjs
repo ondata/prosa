@@ -7,13 +7,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { origin, server } from './extension-pages.mjs';
+import { markdown, origin, server } from './extension-pages.mjs';
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-extension-firefox-'));
 // Without a print dialog, which would stop headless Firefox. It writes no file.
 writeFileSync(join(profile, 'user.js'), [
   ['print.always_print_silent', true], ['print.show_print_progress', false], ['print_printer', 'Mozilla Save to PDF'],
-  ['print.printer_Mozilla_Save_to_PDF.print_to_file', true],
+  ['print.printer_Mozilla_Save_to_PDF.print_to_file', true], ['browser.download.folderList', 2], ['browser.download.dir', profile],
 ].map(([key, value]) => 'user_pref(' + JSON.stringify(key) + ', ' + JSON.stringify(value) + ');\n').join(''));
 // Evaluating in a top-level extension tab needs system access, granted to this profile alone.
 const firefox = spawn(process.env.FIREFOX || 'C:/Program Files/Mozilla Firefox/firefox.exe', [
@@ -223,6 +223,9 @@ try {
   await waitFor(() => evaluate(tab, 'location.pathname === "/article"'));
   await reading(60);
   console.log('OK an article link opens in the tab');
+  await visit('/links');
+  const click = (view, button) => evaluate(view, 'document.querySelector("' + button + '").click(); true', true);
+  await markdown(await reading(13), { evaluate, click, waitFor, background: 'chrome.extension.getBackgroundPage()', outside: tool, downloads: profile });
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);
