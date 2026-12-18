@@ -19,6 +19,11 @@
     <string name="saved_markdown">%1$s salvato in %2$s</string>
     <string name="save_failed">Impossibile salvare %1$s</string>
     <string name="change_folder">Cambia cartella</string>
+    <string name="copy_markdown">Copia in Markdown</string>
+    <string name="copied_markdown">Articolo copiato</string>
+    <string name="copy_failed">Impossibile copiare l\'articolo</string>
+    <string name="copied_selection">Testo copiato</string>
+    <string name="copy_selection_failed">Impossibile copiare il testo</string>
     <string name="copy_link">Copia link</string>
     <string name="open_link">Apri</string>
     <string name="share_link">Condividi link</string>

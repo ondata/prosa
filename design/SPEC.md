@@ -364,7 +364,7 @@ Formulas are shown as MathML, which the WebView draws by itself: no library. Mos
 - **Wider than the column:** the formula scrolls sideways, on its own line or inside a sentence. It is never broken over two lines.
 - **On several lines:** the columns keep the alignment the page gives them, usually at the "=".
 - **Tables that only set out equations**, as in arXiv's papers (cells with formulas alone, or a number such as "(1)"): no stripes, rules or wide padding.
-- **Share text and Save as Markdown:** TeX between dollars (`$…$`, `$$…$$` on its own line) when the page gives the source, otherwise the MathML itself, which Markdown allows.
+- **Share text, Save as Markdown and Copy as Markdown:** TeX between dollars (`$…$`, `$$…$$` on its own line) when the page gives the source, otherwise the MathML itself, which Markdown allows.
 
 Not covered: formulas that are only pictures, which show with images on, and pages where MathJax gives no MathML.
 
@@ -398,11 +398,12 @@ Replace the `PopupMenu` with a `BottomSheetDialog` (Material3 is already the bas
    - **Share**: the address;
    - **Share text**: the article as Markdown, only in the reading view;
    - **Save as Markdown** (#221): the article as a Markdown note, only in the reading view. A YAML frontmatter with `title`, `source`, `author`, `published`, `created`, `description`, `tags`, `site`, `lang` and `word_count`, each only when there is a value: `created` is the day of saving, `description` and `tags` only as the page declares them in its metadata (never Readability's excerpt, which falls back on the first paragraph). Then the title as a heading and the same text as Share text. The note is made in the reading view (`LetturaExtract.note`), so that a site's Trusted Types cannot stop it. The file, `YYYY-MM-DD_title.md` (snake_case, accents dropped from Latin letters, so that it works in a terminal, a script, an address or a sync tool), goes to one folder chosen with the system folder picker (`OpenDocumentTree`, persisted permission, no Android permission asked): the first save opens the picker, and so does a save after the folder is gone. A message gives the file, with the name the folder gave it (` (1)` when the name was taken), and the folder, with **Change folder**;
+   - **Copy as Markdown**: the text of Share text (title as a heading, address, article) on the clipboard, without the frontmatter of Save as Markdown; only in the reading view. Android 13 and later show what was copied; before, a message says **Article copied**. A message says so when it fails;
    - **Copy link**;
    - **Open in another browser**: lists the other browsers;
    - **Print**: Android's print dialog, also to save as PDF.
 
-   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text and Save as Markdown outside the reading view.
+   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text, Save as Markdown and Copy as Markdown outside the reading view. The sheet opens in full, so that no action is hidden; dragged down, it closes. When the actions are taller than the sheet, as on a low screen, they scroll, with a scrollbar that stays visible: a 4dp `textMuted` bar with 2dp corners, 6dp from the edge.
 3. Separator, then the **Reading appearance** row with the arrow on the right: it opens level 2.
 4. Last row, always present: **About Prosa** ("i" icon in a circle). It opens the About screen of phase 6. It is enabled even with no page open.
 
@@ -896,6 +897,8 @@ For a site with an app verified by Android, Prosa asks once: "This link can open
 ### Selected text
 
 In Prosa's selection menu, **Quote card** (phase 4) and **Web search** are in the first row, after Share. Web search searches the selected text with DuckDuckGo in Prosa, as from the bar (phase 7), instead of the phone's search app (#122, #205).
+
+In the reading view, **Copy as Markdown** comes after them, under the three dots when there is no room: it copies the selected text alone, without title or address, with its headings, links, emphasis, quotations, lists and code. Words inside a heading or a list item are copied as plain words. Not on the original page.
 
 ### Sharing to Prosa
 
