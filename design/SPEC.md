@@ -403,7 +403,7 @@ Replace the `PopupMenu` with a `BottomSheetDialog` (Material3 is already the bas
    - **Open in another browser**: lists the other browsers;
    - **Print**: Android's print dialog, also to save as PDF.
 
-   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text, Save as Markdown and Copy as Markdown outside the reading view. When they are taller than the sheet, as on a low screen, they scroll, with a scrollbar that stays visible: a 4dp `textMuted` bar with 2dp corners, 6dp from the edge.
+   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text, Save as Markdown and Copy as Markdown outside the reading view. The sheet opens in full, so that no action is hidden; dragged down, it closes. When the actions are taller than the sheet, as on a low screen, they scroll, with a scrollbar that stays visible: a 4dp `textMuted` bar with 2dp corners, 6dp from the edge.
 3. Separator, then the **Reading appearance** row with the arrow on the right: it opens level 2.
 4. Last row, always present: **About Prosa** ("i" icon in a circle). It opens the About screen of phase 6. It is enabled even with no page open.
 

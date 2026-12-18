@@ -97,6 +97,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.NestedScrollView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -750,7 +751,7 @@ class MainActivity : TauriActivity() {
         val dialog = BottomSheetDialog(this)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(20), 0, px(20), px(16))
+            setPadding(px(20), 0, px(20), px(8))
         }
         // Back on "Text appearance" goes to the basic menu; on the basic menu it closes the panel.
         val back = object : OnBackPressedCallback(false) {
@@ -760,6 +761,9 @@ class MainActivity : TauriActivity() {
         if (appearance) fillAppearance(dialog, box, back) else fillMenu(dialog, box, back)
         // On a low screen the actions are taller than the panel: they scroll, with a bar that says so.
         dialog.setContentView((layoutInflater.inflate(R.layout.sheet_scroll, null) as NestedScrollView).apply { addView(box) })
+        // Open in full: half open, it hid the last actions. Dragged down, it closes.
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
         dialog.setOnDismissListener { if (sheet == dialog) sheet = null }
         sheet = dialog
         dialog.show()
