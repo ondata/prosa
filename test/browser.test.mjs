@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { ampCanonical, extractArticle, fullTitle, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
 import { toMarkdown } from '../src/markdown.ts';
 import { placeIn } from '../src/places.ts';
@@ -729,6 +729,43 @@ test('a list of news, or an app, is not an article though one item can be extrac
   assert.equal(collection(doc('', '', 1100), '<p>Avviso</p>', 'a'.repeat(300)), false, 'a short page');
   assert.equal(collection(doc('', type('NewsArticle'), 5000), '<p>Avviso</p>', 'a'.repeat(300)), false, 'a short article that says so');
   assert.equal(collection(doc('', '', 9000), story, 'a'.repeat(1200)), false, 'enough text');
+});
+
+test('blocks that each lead to a page of their own are search results, not an article', () => {
+  const words = (n) => `Carta numero ${n} dell'uso del suolo, derivata da immagini aeree e pubblicata dalla Regione per i Comuni.`;
+  const results = (block, count = 8) => Array.from({ length: count }, (_, n) => block(n)).join('');
+  const found = (html) => {
+    const { document } = new JSDOM(`<html><body><main>${html}</main></body></html>`, { url: 'https://dati.example.test/ricerca?q=suolo' }).window;
+    document.body.innerText = document.body.textContent;
+    return isCollection(document, '<p>testo</p>', document.querySelector('main').textContent);
+  };
+  const card = (n, link = `/scheda?id=${n}`, head = '') => `<div>${head}<span>Carta ${n}</span><p>${words(n)}</p><ul><li><a href="/aiuto">Aiuto</a></li><li><a href="${link}">Scheda</a></li></ul></div>`;
+  assert.equal(found(results((n) => card(n))), true);
+  assert.equal(found(results((n) => card(n), 4)), false, 'four blocks');
+  assert.equal(found(results((n) => card(n, '/aiuto'))), false, 'all to the same page');
+  assert.equal(found(results((n) => card(n, `#scheda-${n}`))), false, 'to places in this page');
+  assert.equal(found(results((n) => card(n, `https://altro${n}.example/`))), false, 'to other sites, as in a review of products');
+  assert.equal(found(results((n) => card(n, `/modifica?sezione=${n}`, `<h2>Sezione ${n}</h2>`))), false, 'sections with their own title');
+  assert.equal(found(results((n) => card(n, undefined, `<h2><a href="#sezione-${n}">Sezione ${n}</a></h2>`))), false, 'sections whose title links to itself');
+  assert.equal(found(results((n) => card(n, undefined, `<h2><a href="/scheda?id=${n}">Carta ${n}</a></h2>`))), true, 'titles that lead there');
+  const { document } = new JSDOM(`<html><body><main>${`<p>${words(0)}</p>`.repeat(9)}</main><aside>${results((n) => card(n))}</aside></body></html>`, { url: 'https://dati.example.test/articolo' }).window;
+  document.body.innerText = document.body.textContent;
+  const article = document.querySelector('main').innerHTML.replaceAll('numero 0', 'zero');
+  assert.equal(isCollection(document, article, document.querySelector('main').textContent.replaceAll('numero 0', 'zero')), false, 'cards beside an article');
+});
+
+test('a webmail stays as it is: the page does not scroll and has a toolbar', () => {
+  const app = (html, { height = 700, shown = true } = {}) => {
+    const { window } = new JSDOM(`<html><body>${html}</body></html>`, { url: 'https://mail.example.test/posta/1' });
+    Object.defineProperty(window.document.documentElement, 'scrollHeight', { value: height });
+    window.Element.prototype.getClientRects = () => (shown ? [{}] : []);
+    return isApplication(window.document);
+  };
+  assert.equal(app('<div role="toolbar"></div><p>Messaggio</p>'), true);
+  assert.equal(app('<div role="tree"></div><p>Messaggio</p>'), true);
+  assert.equal(app('<div role="toolbar"></div><p>Articolo</p>', { height: 5000 }), false, 'a page that scrolls');
+  assert.equal(app('<div role="toolbar"></div><p>Articolo</p>', { shown: false }), false, 'a hidden toolbar');
+  assert.equal(app('<div role="application"></div><p>Articolo</p>'), false, 'an audio player');
 });
 
 test('the extraction leaves a list of news as it is (issue #404)', async () => {

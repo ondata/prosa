@@ -369,6 +369,62 @@ const FRAGMENT_CHARS = 900;
 /** An excerpt is short: with more text than this for each heading that leads to another page, it is an article. */
 const EXCERPT_CHARS = 2000;
 
+// Whether a heading links to another page: not to a place in this one, as a section's own permalink does.
+function leadsAway(heading: Element, page: Document) {
+  const here = page.URL.split('#')[0];
+  return [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')].some((link) => {
+    const url = link && webUrl(link.getAttribute('href')!, page.URL);
+    return url && url.href.split('#')[0] !== here;
+  });
+}
+
+const REPEATED_BLOCKS = 5;
+
+// Search results, catalogues, lists without linked headings: blocks one after the other, each with a link to a page of
+// its own on this site, that together hold at least half of the extracted text. A block whose heading leads nowhere is
+// a section of an article (Wikipedia's have their own "edit" link).
+function isRepeated(page: Document, text: string) {
+  const here = page.URL.split('#')[0];
+  const home = site(new URL(here));
+  const bare = (value: string | null) => (value ?? '').replace(/\s+/g, '');
+  const extracted = bare(text);
+  const pages = (block: Element) => new Set([...block.querySelectorAll('a[href]')].flatMap((link) => {
+    const url = webUrl(link.getAttribute('href')!, page.URL);
+    const address = url?.href.split('#')[0];
+    return url && address !== here && site(url) === home ? [address!] : [];
+  }));
+  const kept = (block: Element) => {
+    const walker = page.createTreeWalker(block, 4 /* NodeFilter.SHOW_TEXT */);
+    let chars = 0;
+    while (walker.nextNode()) {
+      const words = bare(walker.currentNode.nodeValue);
+      if (words.length >= 20 && extracted.includes(words)) chars += words.length;
+    }
+    return chars;
+  };
+  const parents = [...page.body.querySelectorAll('*')].filter((parent) => parent.childElementCount >= REPEATED_BLOCKS);
+  return parents.some((parent) => ['DIV', 'ARTICLE', 'SECTION', 'LI'].some((tag) => {
+    const blocks = [...parent.children].filter((child) => child.tagName === tag && bare(child.textContent).length >= 40);
+    if (blocks.length < REPEATED_BLOCKS) return false;
+    if (blocks.some((block) => [...block.querySelectorAll('h1, h2, h3, h4')].some((heading) => !leadsAway(heading, page)))) return false;
+    const links = blocks.map(pages);
+    const times = new Map<string, number>();
+    for (const address of links.flatMap((found) => [...found])) times.set(address, (times.get(address) ?? 0) + 1);
+    const own = links.filter((found) => [...found].some((address) => times.get(address) === 1)).length;
+    return own >= blocks.length * 0.8 && blocks.reduce((sum, block) => sum + kept(block), 0) * 2 >= extracted.length;
+  }));
+}
+
+/**
+ * A web application, such as a webmail: the page itself does not scroll, only its panes, and it shows a toolbar or a
+ * tree of folders. In December 2026 none of 144 articles had either role; role="application" says less, audio players
+ * in articles use it (ilpost.it).
+ */
+export function isApplication(page: Document) {
+  return page.documentElement.scrollHeight <= page.defaultView!.innerHeight
+    && [...page.querySelectorAll('[role="toolbar"], [role="tree"]')].some((part) => part.getClientRects().length > 0);
+}
+
 /**
  * Whether what was extracted shows that the page is not one article but a collection: a list of news, a section, an
  * app (issue #404). Readability takes one item of it, or a notice, and the rest would be lost without a word. Any of:
@@ -377,6 +433,7 @@ const EXCERPT_CHARS = 2000;
  * asked: many sites say "article" on every page. Measured on 350 pages in December 2026 (docs/hard-sites.md).
  */
 export function isCollection(page: Document, content: string, text: string) {
+  if (isRepeated(page, text)) return true;
   const types = declaredTypes(page);
   const article = types.some((type) => /(Article|BlogPosting)$/.test(type));
   if (!article && types.some((type) => /CollectionPage$/.test(type))) return true;
@@ -398,13 +455,8 @@ export function isCollection(page: Document, content: string, text: string) {
   } catch {
     return false; // Trusted Types: the page allows no parsing
   }
-  const here = page.URL.split('#')[0];
-  const leadsAway = (heading: Element) => [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')].some((link) => {
-    const url = link && webUrl(link.getAttribute('href')!, page.URL);
-    return url && url.href.split('#')[0] !== here;
-  });
   const headings = [...body.querySelectorAll('h1, h2, h3, h4')];
-  const linked = headings.filter(leadsAway).length;
+  const linked = headings.filter((heading) => leadsAway(heading, page)).length;
   return linked > 0 && linked * 3 >= headings.length && chars < linked * EXCERPT_CHARS;
 }
 
