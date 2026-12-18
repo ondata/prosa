@@ -62,8 +62,7 @@ const loaded = (sessionId) => new Promise((resolve) => {
   listeners.add(listen);
 });
 
-// Ready when the text has not changed for two seconds. Pages that reload themselves, and consent walls added late
-// (Sourcepoint), get up to eight.
+// Ready when the text has not changed for two seconds, within eight.
 async function settled(sessionId) {
   let before = 0;
   let still = 0;
@@ -77,7 +76,7 @@ async function settled(sessionId) {
   }
 }
 
-async function check(url) {
+async function check({ url, expect }) {
   // Its own cookies and storage, gone with it.
   const { browserContextId } = await send('Target.createBrowserContext');
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -89,9 +88,16 @@ async function check(url) {
     const load = loaded(sessionId);
     await send('Page.navigate', { url }, sessionId);
     await Promise.race([load, sleep(20_000)]);
+    const late = Date.now() + 8_000;
     await settled(sessionId);
-    const { result } = await send('Runtime.evaluate', { expression: probe, returnByValue: true }, sessionId);
-    return result.value ?? `error: ${result.description}`;
+    // Consent walls added late (Sourcepoint) come after the text has settled: another answer than the expected one is
+    // asked again, until eight seconds from the load.
+    for (;;) {
+      const { result } = await send('Runtime.evaluate', { expression: probe, returnByValue: true }, sessionId);
+      const got = result.value ?? `error: ${result.description}`;
+      if (got.split(':')[0] === expect || Date.now() >= late) return got;
+      await sleep(500);
+    }
   } catch (e) {
     return `error: ${e.message}`;
   } finally {
@@ -104,7 +110,7 @@ let taken = 0;
 await Promise.all(Array.from({ length: TABS }, async () => {
   while (taken < sites.length) {
     const index = taken++;
-    results[index] = await check(sites[index].url);
+    results[index] = await check(sites[index]);
   }
 }));
 let failures = 0;
