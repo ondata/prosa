@@ -339,12 +339,24 @@ export function mayBeArticle(page: Document) {
   return isProbablyReaderable(page);
 }
 
-/** The types a page gives itself in JSON-LD, not those of the things it mentions. */
+/**
+ * The types a page gives itself in JSON-LD, not those of the things it mentions. An article can describe the section it
+ * is in next to itself: a collection with another page's address is left out.
+ */
 function declaredTypes(page: Document): string[] {
+  const address = (value: unknown) => webUrl(String(value), page.URL)?.href.split('#')[0].replace(/\/$/, '');
+  const own = [page.URL, page.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? page.URL].map(address);
+  const elsewhere = (item: { url?: unknown; '@id'?: unknown }) => {
+    const given = item?.url ?? item?.['@id'];
+    return given !== undefined && !own.includes(address(given));
+  };
   return [...page.querySelectorAll('script[type="application/ld+json"]')].flatMap((script) => {
     try {
       const items = [JSON.parse(script.textContent ?? '')].flat();
-      return items.flatMap((item) => item?.['@graph'] ?? item).flatMap((item) => item?.['@type'] ?? []).map(String);
+      return items.flatMap((item) => item?.['@graph'] ?? item).flatMap((item) => {
+        const types = [item?.['@type'] ?? []].flat().map(String);
+        return elsewhere(item) ? types.filter((type) => !/CollectionPage$/.test(type)) : types;
+      });
     } catch {
       return [];
     }
@@ -369,7 +381,11 @@ export function isCollection(page: Document, content: string, text: string) {
   const article = types.some((type) => /(Article|BlogPosting)$/.test(type));
   if (!article && types.some((type) => /CollectionPage$/.test(type))) return true;
   const chars = text.replace(/\s+/g, ' ').trim().length;
-  const shown = (page.body.innerText ?? '').replace(/\s+/g, ' ').trim().length;
+  // What extractArticle() leaves out, consent banners and menus, does not count as text that was lost.
+  const left = `${CONSENT_SELECTOR}, nav, [role="navigation"]`;
+  const length = (element: HTMLElement) => (element.innerText ?? '').replace(/\s+/g, ' ').trim().length;
+  const shown = [...page.body.querySelectorAll<HTMLElement>(left)].filter((part) => !part.parentElement?.closest(left))
+    .reduce((sum, part) => sum - length(part), length(page.body));
   if (!article && chars < FRAGMENT_CHARS && chars * 4 < shown) return true;
   let body: HTMLElement;
   try {

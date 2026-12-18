@@ -719,6 +719,10 @@ test('a list of news, or an app, is not an article though one item can be extrac
   assert.equal(collection(doc('', ld([{ '@type': ['WebPage', 'CollectionPage'] }])), story), true, 'among other types');
   assert.equal(collection(doc('', type('CollectionPage', 'NewsArticle')), story), false, 'and an article too');
   assert.equal(collection(doc('', ld({ '@type': 'WebPage', isPartOf: { '@type': 'CollectionPage' } })), story), false, 'a part of a collection');
+  const section = (url) => ld({ '@graph': [{ '@type': 'WebPage', url: 'https://example.test/notizie' }, { '@type': 'CollectionPage', ...url }] });
+  assert.equal(collection(doc('', section({ url: 'https://example.test/archivio/' })), story), false, 'the section the page is in');
+  assert.equal(collection(doc('', section({ '@id': '/archivio#webpage' })), story), false, 'the section, by its @id');
+  assert.equal(collection(doc('', section({ url: 'https://example.test/notizie/#lista' })), story), true, 'the page itself');
   assert.equal(collection(doc('', '<script type="application/ld+json">{broken</script>'), story), false, 'JSON-LD that cannot be read');
 
   assert.equal(collection(doc('', '', 5000), '<p>Cookie</p>', 'a'.repeat(300)), true, 'a notice, out of a whole page');
@@ -728,8 +732,10 @@ test('a list of news, or an app, is not an article though one item can be extrac
 });
 
 test('the extraction leaves a list of news as it is (issue #404)', async () => {
-  const run = async (body) => {
-    const { window } = new JSDOM(`<html><head><title>Notizie</title></head><body><main>${body}</main></body></html>`, { url: 'https://example.test/notizie' });
+  const run = async (body, around = '') => {
+    const { window } = new JSDOM(`<html><head><title>Notizie</title></head><body>${around}<main>${body}</main></body></html>`, { url: 'https://example.test/notizie' });
+    // jsdom does not lay the page out: all its text shows.
+    Object.defineProperty(window.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
     await new Promise((resolve) => window.addEventListener('load', resolve));
     const before = { document: globalThis.document, location: globalThis.location, DOMParser: globalThis.DOMParser };
     Object.assign(globalThis, { document: window.document, location: window.location, DOMParser: window.DOMParser });
@@ -742,6 +748,11 @@ test('the extraction leaves a list of news as it is (issue #404)', async () => {
   const text = '<p>La Regione ha lanciato la nuova infrastruttura per i dati geografici, che consente di condividerli, di aggiornarli e di usarli in tutto il territorio, con regole comuni.</p>';
   assert.equal(await run(`<div><h2><a href="/notizie/1">Il nuovo portale</a></h2>${text.repeat(5)}</div>`), null);
   assert.match((await run(`<div><h2>Il nuovo portale</h2>${text.repeat(5)}</div>`)).content, /infrastruttura/);
+  // A short article, whole, on a page with a consent banner and a menu.
+  const menu = `<nav>${'<a href="/sezione">Una sezione del sito</a> '.repeat(40)}</nav>`;
+  const short = `<div><h2>Il nuovo portale</h2>${text.repeat(2)}</div>`;
+  assert.match((await run(short, `<div id="iubenda-cs-banner">${CONSENT_TEXT}${menu}</div>${menu}`)).content, /infrastruttura/);
+  assert.equal(await run(short, `<div>${'<span>Una voce della pagina che resta fuori</span> '.repeat(60)}</div>`), null);
 });
 
 test('an AMP page names its regular page, to be read instead (issue #283)', () => {
