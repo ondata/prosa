@@ -382,9 +382,14 @@ export function isCollection(page: Document, content: string, text: string) {
   if (!article && types.some((type) => /CollectionPage$/.test(type))) return true;
   const chars = text.replace(/\s+/g, ' ').trim().length;
   // What extractArticle() leaves out, consent banners and menus, does not count as text that was lost.
+  // A closed one is not in the body's innerText, though its own innerText still gives its words.
   const left = `${CONSENT_SELECTOR}, nav, [role="navigation"]`;
+  const rendered = (element: Element) => {
+    for (let up: Element | null = element; up; up = up.parentElement) if (page.defaultView!.getComputedStyle(up).display === 'none') return false;
+    return true;
+  };
   const length = (element: HTMLElement) => (element.innerText ?? '').replace(/\s+/g, ' ').trim().length;
-  const shown = [...page.body.querySelectorAll<HTMLElement>(left)].filter((part) => !part.parentElement?.closest(left))
+  const shown = [...page.body.querySelectorAll<HTMLElement>(left)].filter((part) => !part.parentElement?.closest(left) && rendered(part))
     .reduce((sum, part) => sum - length(part), length(page.body));
   if (!article && chars < FRAGMENT_CHARS && chars * 4 < shown) return true;
   let body: HTMLElement;

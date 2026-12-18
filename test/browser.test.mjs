@@ -734,8 +734,12 @@ test('a list of news, or an app, is not an article though one item can be extrac
 test('the extraction leaves a list of news as it is (issue #404)', async () => {
   const run = async (body, around = '') => {
     const { window } = new JSDOM(`<html><head><title>Notizie</title></head><body>${around}<main>${body}</main></body></html>`, { url: 'https://example.test/notizie' });
-    // jsdom does not lay the page out: all its text shows.
-    Object.defineProperty(window.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
+    // jsdom has no innerText. As in a browser: without the hidden parts, but a hidden element gives all its own text.
+    Object.defineProperty(window.HTMLElement.prototype, 'innerText', { get() {
+      const copy = this.cloneNode(true);
+      if (!this.closest('[style="display: none"]')) copy.querySelectorAll('[style="display: none"]').forEach((part) => part.remove());
+      return copy.textContent;
+    } });
     await new Promise((resolve) => window.addEventListener('load', resolve));
     const before = { document: globalThis.document, location: globalThis.location, DOMParser: globalThis.DOMParser };
     Object.assign(globalThis, { document: window.document, location: window.location, DOMParser: window.DOMParser });
@@ -750,9 +754,12 @@ test('the extraction leaves a list of news as it is (issue #404)', async () => {
   assert.match((await run(`<div><h2>Il nuovo portale</h2>${text.repeat(5)}</div>`)).content, /infrastruttura/);
   // A short article, whole, on a page with a consent banner and a menu.
   const menu = `<nav>${'<a href="/sezione">Una sezione del sito</a> '.repeat(40)}</nav>`;
-  const short = `<div><h2>Il nuovo portale</h2>${text.repeat(2)}</div>`;
+  const short = `<div><h2>Il nuovo portale</h2>${text.repeat(4)}</div>`;
   assert.match((await run(short, `<div id="iubenda-cs-banner">${CONSENT_TEXT}${menu}</div>${menu}`)).content, /infrastruttura/);
-  assert.equal(await run(short, `<div>${'<span>Una voce della pagina che resta fuori</span> '.repeat(60)}</div>`), null);
+  const rest = `<div class="sidebar">${'<span>Una voce della pagina che resta fuori</span> '.repeat(120)}</div>`;
+  assert.match((await run(short)).content, /infrastruttura/, 'on its own it is read');
+  assert.equal(await run(short, rest), null);
+  assert.equal(await run(short, `${rest}<div style="display: none">${menu.repeat(5)}</div>`), null, 'a closed menu takes nothing from what shows');
 });
 
 test('an AMP page names its regular page, to be read instead (issue #283)', () => {
