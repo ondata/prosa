@@ -385,13 +385,15 @@ const REPEATED_BLOCKS = 5;
 // a section of an article (Wikipedia's have their own "edit" link).
 function isRepeated(page: Document, text: string) {
   const here = page.URL.split('#')[0];
-  const home = site(new URL(here));
+  // Not site(): the list of public suffixes would weigh on the script that runs in every page.
+  const host = (url: URL) => url.hostname.replace(/^www\./, '');
+  const home = host(new URL(here));
   const bare = (value: string | null) => (value ?? '').replace(/\s+/g, '');
   const extracted = bare(text);
   const pages = (block: Element) => new Set([...block.querySelectorAll('a[href]')].flatMap((link) => {
     const url = webUrl(link.getAttribute('href')!, page.URL);
     const address = url?.href.split('#')[0];
-    return url && address !== here && site(url) === home ? [address!] : [];
+    return url && address !== here && host(url) === home ? [address!] : [];
   }));
   const kept = (block: Element) => {
     const walker = page.createTreeWalker(block, 4 /* NodeFilter.SHOW_TEXT */);
