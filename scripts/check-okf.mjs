@@ -1,6 +1,6 @@
 // Checks that the documentation follows OKF v0.2 (Open Knowledge Format): every concept has a YAML frontmatter
 // with a non-empty `type`, index.md has no frontmatter (okf_version aside) and log.md dates are YYYY-MM-DD.
-// Covers docs/, GLOSSARY.md and design/SPEC.md. Exits 1 if a file fails. See CONTRIBUTING.md.
+// Covers docs/, GLOSSARY.md, design/SPEC.md and design/EXTENSION.md. Exits 1 if a file fails. See CONTRIBUTING.md.
 //
 //   node scripts/check-okf.mjs
 import { readdirSync, readFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ const files = [
   ...readdirSync('docs', { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => join('docs', f)),
   'GLOSSARY.md',
   join('design', 'SPEC.md'),
+  join('design', 'EXTENSION.md'),
 ];
 
 function frontmatter(text) {

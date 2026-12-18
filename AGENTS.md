@@ -25,7 +25,7 @@ An Android browser for reading, built with Tauri: pages load in an Android WebVi
 - Fix a behaviour, never a site: no rules keyed on a domain.
 - A web page and anything computed inside it (`extract.js` runs there) are untrusted: the native side checks again what it gets from a page or another app before using it ([REVIEW.md](REVIEW.md#security)).
 - A change people can see or use updates the user guide, and the site where it says what Prosa does, in English and Italian, in the same pull request. The pull request says "Guide: updated" or "Guide: unchanged".
-- `design/SPEC.md` describes what the app does. A change that adds a feature, or changes a behaviour, screen, label, default or threshold it describes, updates the spec's section in the same pull request. It fell behind once (#244); keep it in step from now on.
+- `design/SPEC.md` describes what the app does. A change that adds a feature, or changes a behaviour, screen, label, default or threshold it describes, updates the spec's section in the same pull request. It fell behind once (#244); keep it in step from now on. `design/EXTENSION.md` does the same for the desktop extension.
 - `DESIGN.md` is the design system: colours, type, sizes, components. A change to any of them in the app updates `DESIGN.md` in the same pull request, or uses only what it already defines (#245).
 - A new extraction rule comes with a test that fails without it. Run `npm test` before opening a pull request; no workflow runs the Kotlin unit tests, so run those too when Kotlin changes.
 - Merge only when the maintainer asks.
@@ -44,4 +44,4 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ### Documentation format
 
-Files in `docs/`, `GLOSSARY.md` and `design/SPEC.md` follow OKF v0.2 (Open Knowledge Format): YAML frontmatter with at least `type`, then `title`, `description`, `tags`, `timestamp`; `docs/index.md` lists every file under `docs/`, `docs/log.md` gets a dated entry for each change. Run `node scripts/check-okf.mjs` before committing. See the rules in `CONTRIBUTING.md`.
+Files in `docs/`, `GLOSSARY.md`, `design/SPEC.md` and `design/EXTENSION.md` follow OKF v0.2 (Open Knowledge Format): YAML frontmatter with at least `type`, then `title`, `description`, `tags`, `timestamp`; `docs/index.md` lists every file under `docs/`, `docs/log.md` gets a dated entry for each change. Run `node scripts/check-okf.mjs` before committing. See the rules in `CONTRIBUTING.md`.

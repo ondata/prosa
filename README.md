@@ -70,6 +70,14 @@ An idea by Andrea Borruso. For questions and ideas, [start a discussion](https:/
 
 Prosa is free software, released under the [MIT licence](LICENSE). The libraries and typefaces it uses, and their licences, are listed inside the app, under About › Open source licences.
 
+## Desktop extension experiment
+
+Run `npm ci` once if dependencies are missing, then `npm run extension`. The build is independent of the Android toolchain. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `extension/dist`. Keep that folder in place. After rebuilding, reload Prosa on the extensions page and refresh open tabs. Old tabs can still run an earlier script. From 0.2.2 the error list identifies the build by its filename, for example `content-0.2.2.js`. An entry for plain `content.js` comes from an earlier build.
+
+With access to all sites, Prosa automatically reads articles in the current tab. The [guide](site/guide.html#desktop) covers returning to the original and excluding a site. The reader shows the article's images only when asked, and this experiment leaves network filtering to the browser. Run `npm run extension:test` after building to exercise the unpacked extension on local pages with a disposable Chrome profile. Set `CHROME` to the browser executable if outside the default Windows location.
+
+The same build writes `extension/dist-firefox` for Firefox 147 or later. To try it until Firefox restarts, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `extension/dist-firefox/manifest.json`. To keep it installed, sign an unlisted build with addons.mozilla.org: set `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` to your AMO API credentials, run `npx web-ext@10 sign --source-dir extension/dist-firefox --channel unlisted`, and open the `.xpi` it writes in `web-ext-artifacts/` with Firefox. Each version can be signed once: raise `version` in `extension/manifest.json` before signing again. An unlisted build does not update itself. Run `npm run extension:test:firefox` after building to run the same checks in Firefox over WebDriver BiDi, with a disposable profile. Set `FIREFOX` to the browser executable if outside the default Windows location. What the extension does, and how it differs from the app and between the two browsers, is in [design/EXTENSION.md](design/EXTENSION.md).
+
 ## How it is built
 
 Prosa is an Android app made with [Tauri](https://tauri.app/) 2. It holds two web views:

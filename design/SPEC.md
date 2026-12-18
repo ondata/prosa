@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-15
+timestamp: 2026-12-17
 ---
 
 # Prosa — interface design specification
@@ -927,3 +927,7 @@ With no autofill service set in Android, a snackbar points to the setting: "To g
 ### Addresses and history
 
 `http` addresses open as `https` (#10). Coming back with Back, the reading view returns to where the person was in the article.
+
+## Desktop extension (local Chrome experiment)
+
+The extension for Chrome and Firefox has its own specification, with what differs from the app: [design/EXTENSION.md](EXTENSION.md).

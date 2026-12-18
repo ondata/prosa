@@ -15,9 +15,11 @@ const text = italian
   ? { minutes: 'min di lettura', otherSite: ' (altro sito)', loading: 'Caricamento dell’articolo…', tagline: 'Il web, da leggere.', help: 'Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un’altra app.', limits: 'Prosa legge solo ciò che il sito mostra a tutti: non aggira i paywall. Per gli articoli riservati agli abbonati, e per le pagine che non sono articoli, mostra la pagina originale.' }
   : { minutes: 'min read', otherSite: ' (other site)', loading: 'Loading the article…', tagline: 'The web, for reading.', help: 'Search for something or type an address below, or open a link from another app.', limits: 'Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.' };
 document.documentElement.lang = italian ? 'it' : 'en';
-main.querySelector('.tagline')!.textContent = text.tagline;
-main.querySelector('.help')!.textContent = text.help;
-main.querySelector('.limits')!.textContent = text.limits;
+if (main.classList.contains('start')) {
+  main.querySelector('.tagline')!.textContent = text.tagline;
+  main.querySelector('.help')!.textContent = text.help;
+  main.querySelector('.limits')!.textContent = text.limits;
+}
 const send = (message: string) => typeof letturaNative !== 'undefined' && letturaNative.postMessage(message);
 
 let shown: { article: Article; prefs: Prefs } | null = null; // the article on screen
@@ -87,7 +89,7 @@ function tableBars(article: HTMLElement) {
   }
 }
 
-const lettura = {
+export const lettura = {
   style,
   /** Remembers the paragraph at the top of the screen, not the pixels: images still to load would move those. */
   keep() {
@@ -150,14 +152,15 @@ const lettura = {
 };
 (window as unknown as { lettura: object }).lettura = lettura;
 
-// Article links never navigate this view: the native side opens them in the site view. A link to a place in the
+// Android opens links in the site view. The desktop extension lets the browser handle them. A link to a place in the
 // article, as a note and its way back, scrolls there (issue #336).
 document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest('a[href]') as HTMLAnchorElement | null;
   if (!link) return;
-  event.preventDefault();
   // A place no longer in the view, as a caption left out with its picture, leaves the reader where they are.
   const place = shown && placeIn(link.href, shown.article.url);
+  if (!place && location.protocol.endsWith('-extension:') && link.target === '_top') return;
+  event.preventDefault();
   if (place) document.getElementById(place)?.scrollIntoView();
   else send(link.href);
 });

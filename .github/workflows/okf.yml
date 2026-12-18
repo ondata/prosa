@@ -3,9 +3,9 @@ name: OKF
 
 on:
   push:
-    paths: [docs/**, GLOSSARY.md, design/SPEC.md, scripts/check-okf.mjs, .github/workflows/okf.yml]
+    paths: [docs/**, GLOSSARY.md, design/SPEC.md, design/EXTENSION.md, scripts/check-okf.mjs, .github/workflows/okf.yml]
   pull_request:
-    paths: [docs/**, GLOSSARY.md, design/SPEC.md, scripts/check-okf.mjs, .github/workflows/okf.yml]
+    paths: [docs/**, GLOSSARY.md, design/SPEC.md, design/EXTENSION.md, scripts/check-okf.mjs, .github/workflows/okf.yml]
 
 permissions:
   contents: read
