@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-18
+* **Update**: [Hard sites](hard-sites.md): `npm run sites` reads a page as soon as its text stops changing, and why not more tabs.
 * **Update**: [Hard sites](hard-sites.md): a list of news, or an app, of which one item or a leftover can be extracted stays the original page (geodati.gov.it, #404), and how the rule was measured.
 * **Update**: [Extension](../design/EXTENSION.md): **Copy as Markdown** and **Save as Markdown** in Aa, with the app's conversion and frontmatter; saving opens the browser's Save as window and needs the `downloads` permission.
 * **Update**: [SPEC](../design/SPEC.md): **Copy as Markdown** in the menu, next to Save as Markdown: title, address and text on the clipboard, without the frontmatter. Also on text selected in the reading view, for that passage alone. The menu opens in full, and scrolls when it is taller than the sheet, with a bar that stays visible (also in [DESIGN](../DESIGN.md)).

@@ -9,7 +9,7 @@ timestamp: 2026-12-18
 
 # What it is
 
-[`test/sites.json`](../test/sites.json) lists pages that once fooled Prosa, with what Prosa should do with each and why. [`scripts/sites.mjs`](../scripts/sites.mjs) opens each one in headless Chrome with an Android user agent, runs the app's own extraction script on it and compares. It loads six pages at once, each in its own tab (`TABS=1` for one at a time).
+[`test/sites.json`](../test/sites.json) lists pages that once fooled Prosa, with what Prosa should do with each and why. [`scripts/sites.mjs`](../scripts/sites.mjs) opens each one in headless Chrome with an Android user agent, runs the app's own extraction script on it and compares. It loads six pages at once, each in its own tab with its own cookies (`TABS=1` for one at a time), and reads each as soon as its text stops changing, within eight seconds. More tabs need more memory: with 2 GB free, ten gave wrong results.
 
 Only permalinks are kept, never copies of the articles.
 

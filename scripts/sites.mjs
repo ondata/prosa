@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-// Several pages at once, each in its own tab; printed in the list's order. TABS=1 for one at a time.
+// Several pages at once, each in its own tab; printed in the list's order. TABS=1 for one at a time. Memory sets the
+// limit, not the processor: with 2 GB free, ten tabs filled it and gave wrong results.
 const TABS = Number(process.env.TABS ?? 6);
 if (!Number.isInteger(TABS) || TABS < 1) {
   console.error(`TABS must be a whole number, 1 or more: ${process.env.TABS}`);
@@ -28,7 +29,11 @@ return LetturaExtract.paywall() ? 'paywall' : 'not-article';
 })()`;
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-sites-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank']);
+// Chrome slows down the tabs that are not in front: here all of them work at once. The rest is network use of its own.
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
+  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+  '--disable-background-networking', '--disable-component-update', 'about:blank']);
+const exited = new Promise((resolve) => chrome.once('exit', resolve));
 const port = await new Promise((resolve) => chrome.stderr.on('data', (d) => {
   const m = /ws:\/\/[^:]+:(\d+)\//.exec(d.toString());
   if (m) resolve(m[1]);
@@ -57,8 +62,25 @@ const loaded = (sessionId) => new Promise((resolve) => {
   listeners.add(listen);
 });
 
+// Ready when the text has not changed for two seconds. Pages that reload themselves, and consent walls added late
+// (Sourcepoint), get up to eight.
+async function settled(sessionId) {
+  let before = 0;
+  let still = 0;
+  for (let i = 0; i < 16 && still < 4; i++) {
+    await sleep(500);
+    // While the page reloads itself there may be nothing to ask.
+    const length = await send('Runtime.evaluate', { expression: 'document.body?.innerText.length', returnByValue: true }, sessionId)
+      .then(({ result }) => result.value ?? 0, () => 0);
+    still = length && length === before ? still + 1 : 0;
+    before = length;
+  }
+}
+
 async function check(url) {
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  // Its own cookies and storage, gone with it.
+  const { browserContextId } = await send('Target.createBrowserContext');
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   try {
     await send('Page.enable', {}, sessionId);
@@ -67,14 +89,13 @@ async function check(url) {
     const load = loaded(sessionId);
     await send('Page.navigate', { url }, sessionId);
     await Promise.race([load, sleep(20_000)]);
-    // Pages that reload themselves, and consent walls added late (Sourcepoint), need a few more seconds.
-    await sleep(8_000);
+    await settled(sessionId);
     const { result } = await send('Runtime.evaluate', { expression: probe, returnByValue: true }, sessionId);
     return result.value ?? `error: ${result.description}`;
   } catch (e) {
     return `error: ${e.message}`;
   } finally {
-    await send('Target.closeTarget', { targetId });
+    await send('Target.disposeBrowserContext', { browserContextId });
   }
 }
 
@@ -97,6 +118,6 @@ console.log(`\n${sites.length - failures}/${sites.length} as expected`);
 
 ws.close();
 chrome.kill();
-await sleep(500);
+await exited;
 rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 process.exit(failures ? 1 : 0);
