@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-18
+* **Update**: [SPEC](../design/SPEC.md): **Copy as Markdown** in the menu, next to Save as Markdown: title, address and text on the clipboard, without the frontmatter. Also on text selected in the reading view, for that passage alone. The menu scrolls when it is taller than the sheet, with a bar that stays visible (also in [DESIGN](../DESIGN.md)).
 * **Update**: until the [extension](../design/EXTENSION.md) is distributed, the guide, the privacy pages and the README do not mention it. Its guide and privacy notes are in pages no other page links to ([English](../site/extension.html), [Italian](../site/it/estensione.html)), and its build steps in [extension/README.md](../extension/README.md).
 * **Update**: [Extension](../design/EXTENSION.md): email and phone links work in the reader, and Back keeps the place also where the address changes without loading a page.
 * **Update**: privacy pages ([English](../site/extension.html#privacy), [Italian](../site/it/estensione.html#privacy)): what the extension can access, what it keeps and how to clear it.

@@ -1,6 +1,7 @@
 import { imageUrls, openGraphImage } from './images.ts';
 import { toMarkdown } from './markdown.ts';
 import { declared, note as noteOf, noteFileName, type NoteInput } from './note.ts';
+import { selectedMarkdown } from './selection.ts';
 import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
@@ -36,9 +37,14 @@ export function wall() {
   return isConsentWall(document);
 }
 
-// "Share text": the extracted article's HTML as Markdown.
-export function markdown(html: string) {
-  return toMarkdown(html, location.href);
+// "Share text" and "Copy as Markdown": the extracted article's HTML as Markdown. Run in the reading view, as note().
+export function markdown(html: string, url: string) {
+  return toMarkdown(html, url);
+}
+
+// "Copy as Markdown" on selected text: run in the reading view.
+export function selection(url: string) {
+  return selectedMarkdown(document.getSelection(), url);
 }
 
 // "Save as Markdown" (#221): the note and its file name. Run in the reading view, a page of Prosa's own, so that a

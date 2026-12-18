@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ⋮ panel's scroll container, in XML because a view made in code has no scrollbar.
+     The bar stays visible while there is more to scroll to. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fadeScrollbars="false"
+    android:scrollbarSize="10dp"
+    android:scrollbarThumbVertical="@drawable/sheet_scrollbar"
+    android:scrollbars="vertical" />

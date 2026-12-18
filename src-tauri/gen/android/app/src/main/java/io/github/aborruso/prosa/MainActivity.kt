@@ -50,6 +50,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.Menu
 import android.view.MenuItem
 import android.view.accessibility.AccessibilityEvent
 import android.view.View
@@ -93,6 +94,7 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.widget.NestedScrollView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -472,15 +474,17 @@ class MainActivity : TauriActivity() {
     // Quote card is a system text action, so Android files it under the three dots, often last. In Prosa's own
     // selection menu it moves to the first row: same intent, so the WebView still fills in the selected text.
     // The WebView's Web search moves there too: same id, so the WebView still handles it, and startActivity below
-    // keeps the search in Prosa (issue #205).
+    // keeps the search in Prosa (issue #205). In the reading view, Copy as Markdown comes after them.
     override fun onActionModeStarted(mode: ActionMode) {
         super.onActionModeStarted(mode)
         val menu = mode.menu
         val items = (0 until menu.size()).map { menu.getItem(it) }
         val card = items.firstOrNull { it.intent?.component?.className == CartolinaActivity::class.java.name }
         val search = items.firstOrNull { entryName(it.itemId) == "select_action_menu_web_search" }
-        if (card == null && search == null) return
-        val order = menu.getItem(1).order
+        // Not for text selected in the address bar or in Find in page, which open the same kind of menu.
+        val reading = nav.view == PageView.READER && visibleView() == reader && !urlBar.hasFocus() && !findField.hasFocus()
+        if (card == null && search == null && !reading) return
+        val order = if (menu.size() > 1) menu.getItem(1).order else 0
         for (item in listOfNotNull(card, search)) {
             item.isVisible = false
             menu.add(item.groupId, item.itemId, order, item.title).apply {
@@ -488,7 +492,20 @@ class MainActivity : TauriActivity() {
                 setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
             }
         }
+        if (reading) menu.add(Menu.NONE, Menu.NONE, order, R.string.copy_markdown).setOnMenuItemClickListener {
+            copySelection(mode)
+            true
+        }
         mode.invalidateContentRect()
+    }
+
+    /** The selected text of the article as Markdown, on the clipboard. Closing the menu clears the selection: only after. */
+    private fun copySelection(mode: ActionMode) {
+        val url = nav.url ?: return
+        reader?.evaluateJavascript("(function(){$extractBundle\nreturn LetturaExtract.selection(${JSONObject.quote(url)});})()") { result ->
+            copyMarkdown(pageTitle(), jsString(result), R.string.copied_selection, R.string.copy_selection_failed)
+            mode.finish()
+        }
     }
 
     /** The name of a resource id, or null: the WebView's menu ids are its own, known only by name. */
@@ -739,7 +756,8 @@ class MainActivity : TauriActivity() {
         }
         dialog.onBackPressedDispatcher.addCallback(back)
         if (appearance) fillAppearance(dialog, box, back) else fillMenu(dialog, box, back)
-        dialog.setContentView(box)
+        // On a low screen the actions are taller than the panel: they scroll, with a bar that says so.
+        dialog.setContentView((layoutInflater.inflate(R.layout.sheet_scroll, null) as NestedScrollView).apply { addView(box) })
         dialog.setOnDismissListener { if (sheet == dialog) sheet = null }
         sheet = dialog
         dialog.show()
@@ -824,6 +842,10 @@ class MainActivity : TauriActivity() {
         action(box, R.drawable.ic_save, R.string.save_markdown, nav.view == PageView.READER && article != null) {
             dialog.dismiss()
             saveMarkdown()
+        }
+        action(box, R.drawable.ic_copy, R.string.copy_markdown, nav.view == PageView.READER && article != null) {
+            dialog.dismiss()
+            articleText { title, text -> copyMarkdown(title, text, R.string.copied_markdown, R.string.copy_failed) }
         }
         action(box, R.drawable.ic_link, R.string.copy_link, url != null) {
             dialog.dismiss()
@@ -1254,17 +1276,40 @@ class MainActivity : TauriActivity() {
         (getSystemService(PRINT_SERVICE) as PrintManager).print(name, view.createPrintDocumentAdapter(name), null)
     }
 
-    /** The article being read as plain text, for an AI app or any other: title, link, and the text in Markdown. */
-    private fun shareText() {
+    /**
+     * The article being read as plain text, for an AI app or any other: title, link, and the text in Markdown; null when
+     * it could not be made. In the reading view first, as [saveMarkdown]: a site's rules cannot stop it there.
+     */
+    private fun articleText(then: (title: String, text: String?) -> Unit) {
         val extracted = JSONObject(article ?: return)
         val url = nav.url ?: return
-        val html = JSONObject.quote(extracted.optString("content"))
-        site.evaluateJavascript("(function(){$extractBundle\nreturn LetturaExtract.markdown($html);})()") { result ->
-            val markdown = runCatching { JSONArray("[$result]").getString(0) }.getOrNull() ?: return@evaluateJavascript
-            val text = "# ${extracted.optString("title")}\n\n$url\n\n$markdown"
-            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, extracted.optString("title")).putExtra(Intent.EXTRA_TEXT, text), null))
+        val title = extracted.optString("title")
+        val script = "(function(){$extractBundle\nreturn LetturaExtract.markdown(${JSONObject.quote(extracted.optString("content"))}, ${JSONObject.quote(url)});})()"
+        fun read(result: String?) = jsString(result)?.let { "# $title\n\n$url\n\n$it" }
+        val inReader = reader?.takeIf { readerReady }
+        (inReader ?: site).evaluateJavascript(script) { first ->
+            val text = read(first)
+            if (text == null && inReader != null) site.evaluateJavascript(script) { then(title, read(it)) }
+            else then(title, text)
         }
+    }
+
+    /** The string a script returned, or null when it returned none or failed. */
+    private fun jsString(result: String?) = result?.takeIf { it != "null" }?.let { runCatching { JSONArray("[$it]").getString(0) }.getOrNull() }
+
+    private fun shareText() = articleText { title, text ->
+        if (text != null) startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text), null))
+    }
+
+    /** "Copy as Markdown": the text of "Share text", or of the selection, on the clipboard. Android 13 and later show what was copied. */
+    private fun copyMarkdown(title: String, text: String?, done: Int, failed: Int) {
+        // A text too long for Android to pass between apps makes setPrimaryClip throw.
+        val copied = text != null && runCatching {
+            (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(title, text))
+        }.isSuccess
+        if (!copied) Snackbar.make(bar, failed, EXPLAIN_MS).setAnchorView(bar).show()
+        else if (Build.VERSION.SDK_INT < 33) Snackbar.make(bar, done, Snackbar.LENGTH_SHORT).setAnchorView(bar).show()
     }
 
     /**
