@@ -18,6 +18,8 @@ timestamp: 2026-12-16
 
 # Release
 
+These steps are the app's. The desktop extension has its own, below.
+
 0. **Filter lists** refreshed less than a month ago (the date is in `src-tauri/gen/android/app/src/main/assets/adblock/SOURCES`)? If not, the refresh pull request first: see [Refresh the filter lists](#refresh-the-filter-lists).
 1. Bump the version in `src-tauri/tauri.conf.json`, `package.json`, `package-lock.json` (twice: the root and `packages[""]`), `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`. In `tauri.conf.json` also bump `bundle.android.versionCode`, as `major*1000000 + minor*1000 + patch` (0.5.2 → 5002): F-Droid reads it to notice new versions.
    Write the F-Droid changelog for the new versionCode, in English and Italian, at most 500 characters each: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `fastlane/metadata/android/it/changelogs/<versionCode>.txt`. Same plain words as the release notes.
@@ -36,6 +38,14 @@ timestamp: 2026-12-16
    - `apksigner verify --print-certs`: the fingerprint above;
    - install it over the previous version on a phone, and check that history and settings stay.
 6. **Google Play**: from the same tag, the app bundle goes to Play by hand: see [Publishing a release on Google Play, by hand](play-release.md).
+
+# Release the desktop extension
+
+When asked, on its own and with its own version:
+
+1. Raise `version` in `extension/manifest.json`, if the last release already has it. After building, `npm run extension:test` and `npm run extension:test:firefox`, one at a time: the workflow does not run them.
+2. On `main`, tag it `extension-v<version>` and push the tag.
+3. The [Extension workflow](../.github/workflows/extension.yml) builds it and attaches `prosa-chrome-<version>.zip` and `prosa-firefox-<version>.zip`, ready to load, to a GitHub pre-release. It stays a pre-release: the app's update check, the site and Obtainium look for the APK in the latest release.
 
 # Refresh the filter lists
 
