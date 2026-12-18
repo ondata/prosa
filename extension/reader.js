@@ -1,4 +1,6 @@
 import { lettura } from '../src/main.ts';
+import { toMarkdown } from '../src/markdown.ts';
+import { isoDate, note, noteFileName } from '../src/note.ts';
 import { webUrl } from '../src/reader.ts';
 import './reader.css';
 
@@ -19,6 +21,8 @@ label('images', it ? 'Immagini' : 'Images');
 label('pictures', it ? 'Immagini nell’articolo' : 'Images in the article');
 byId('original').textContent = it ? 'Originale' : 'Original';
 byId('original').title = 'Esc';
+byId('copy').textContent = it ? 'Copia in Markdown' : 'Copy as Markdown';
+byId('save').textContent = it ? 'Salva in Markdown' : 'Save as Markdown';
 byId('auto').nextElementSibling.textContent = it ? 'Lettura automatica su questo sito' : 'Automatic reading on this site';
 for (const [value, name] of Object.entries(it
   ? { system: 'Sistema', light: 'Chiaro', dark: 'Scuro' }
@@ -26,6 +30,17 @@ for (const [value, name] of Object.entries(it
 for (const [value, name] of Object.entries(it
   ? { hidden: 'Immagini nascoste', shown: 'Immagini visibili' }
   : { hidden: 'Images hidden', shown: 'Images shown' })) byId('pictures').add(new Option(name, value));
+
+// The copy event needs no permission, and unlike navigator.clipboard a site's own policy cannot turn it off in this frame.
+function copy(text) {
+  let copied = false;
+  document.addEventListener('copy', (event) => {
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }, { once: true });
+  return document.execCommand('copy') && copied;
+}
 
 function readingProgress() {
   const button = byId('to-top');
@@ -144,6 +159,25 @@ window.addEventListener('message', async (event) => {
     const settings = byId('settings');
     settings.hidden = !settings.hidden;
     byId('options').setAttribute('aria-expanded', String(!settings.hidden));
+  };
+  // As on Android: the copy is title, address and text; the saved note has the frontmatter too.
+  byId('copy').onclick = () => {
+    let copied = false;
+    try {
+      copied = copy('# ' + article.title + '\n\n' + article.url + '\n\n' + toMarkdown(article.content, article.url));
+    } catch (error) {
+      console.error(error);
+    }
+    byId('said').textContent = copied ? (it ? 'Articolo copiato' : 'Article copied')
+      : (it ? 'Non è stato possibile copiare l’articolo' : 'The article could not be copied');
+  };
+  byId('save').onclick = async () => {
+    byId('said').textContent = '';
+    const created = isoDate(String(new Date()));
+    const saved = await chrome.runtime.sendMessage({
+      save: { text: note({ ...article, created }), name: noteFileName(article.title, created) },
+    }).catch(() => false);
+    if (!saved) byId('said').textContent = it ? 'Non è stato possibile salvare l’articolo' : 'The article could not be saved';
   };
   byId('original').onclick = () => port.postMessage('close');
   document.addEventListener('keydown', (event) => {

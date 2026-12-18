@@ -1,13 +1,16 @@
 // Run after npm run extension. Use a disposable Chrome profile and only local test pages.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { origin, server } from './extension-pages.mjs';
+import { markdown, origin, server } from './extension-pages.mjs';
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-extension-'));
+// DevTools' own download folder would ignore the name the extension asks for.
+mkdirSync(join(profile, 'Default'));
+writeFileSync(join(profile, 'Default/Preferences'), JSON.stringify({ download: { default_directory: profile } }));
 const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
   '--no-first-run', '--disable-background-networking', '--user-data-dir=' + profile, 'about:blank',
@@ -45,8 +48,8 @@ function send(method, params = {}, sessionId) {
     chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
   });
 }
-async function evaluate(sessionId, expression) {
-  const response = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
+async function evaluate(sessionId, expression, userGesture = false) {
+  const response = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture }, sessionId);
   if (response.exceptionDetails) throw Error(response.exceptionDetails.exception?.description);
   return response.result.value;
 }
@@ -212,6 +215,9 @@ try {
   await evaluate(later, 'const choice = document.querySelector("#pictures"); choice.value = "hidden"; choice.dispatchEvent(new Event("change")); true');
   await waitFor(() => evaluate(later, 'document.querySelector("#images").getAttribute("aria-pressed") === "false"'));
   console.log('OK images on and off, from the header and from Aa, for every page');
+  await visit('/links');
+  const click = (view, button) => evaluate(view, 'document.querySelector("' + button + '").click(); true', true);
+  await markdown(await reading(13), { evaluate, click, waitFor, background: 'globalThis', outside: worker, downloads: profile });
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);

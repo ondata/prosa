@@ -3,7 +3,7 @@ type: Specification
 title: Prosa desktop extension specification
 description: What the Chrome and Firefox extension does - automatic reading in the same tab, toolbar badge and menu, Aa, progress line, Back to top - and where it differs from the Android app and between the two browsers.
 tags: [design, extension, chrome, firefox]
-timestamp: 2026-12-17
+timestamp: 2026-12-18
 ---
 
 # Prosa desktop extension — specification
@@ -22,7 +22,9 @@ The extension brings Prosa's reading view to Chrome and Firefox on a computer. I
 | Images | Off by default, a button in the bar and a choice in Reading appearance (phase 8); every address checked against Prosa's filter lists | Off by default, a button in the reader's header and a choice in **Aa**; every https image of the article, with no lists of Prosa's own: the browser blocks what it blocks |
 | Links in the article | Open in the site view; links to other apps go to Android | Web, email and phone links open as in any tab; links to other programs are left as text; notes scroll in the reader |
 | Blocking trackers and ads | Yes | No: the browser does it, or doesn't |
-| History, search, quote card, Share text, Save as Markdown, find in page, downloads | Yes | No: the browser's own, where it has them |
+| Copy as Markdown | In the menu, and on selected text | In **Aa**, the whole article only |
+| Save as Markdown | In the folder chosen the first time | In **Aa**; the browser's **Save as** window asks for folder and name each time |
+| History, search, quote card, Share text, find in page, downloads | Yes | No: the browser's own, where it has them |
 | Reading-mode indicator | The button's state | An **ON** badge on the toolbar icon, for each tab |
 | AMP pages | Loads the regular page named by `rel="canonical"` and reads that | Reads the AMP page itself; never follows an address the site gives |
 | Theme | Applies to the whole app | Applies to the reader only |
@@ -66,3 +68,5 @@ The menu shows the current view, the host and the saved preference. **Prosa webs
 The **Images** button, left of **Aa**, shows or hides the article's images for every site, like the app's (phase 8): one global choice, off at first. Hidden: the image icon with a diagonal line, `aria-pressed="false"`. Shown: a solid teal circle without the line, `aria-pressed="true"`. Changing it draws the article again at the same paragraph. Shown images are the article's own https addresses and the page's Open Graph image, with the app's rules (phase 8.4): no tracking pixels under 2×2 px, `referrerpolicy="no-referrer"`, captions only with their image. The reader's CSP allows `img-src 'self' https:`. The original page has already loaded these images, so showing them changes what is shown, not what is downloaded.
 
 **Aa** shows text size (16–24 px, initially 19), typeface (initially Literata), theme (initially system), images (**Images hidden** / **Images shown**, the same choice as the button) and **Automatic reading on this site** (initially on). Turning it off restores the original. The checkbox follows the saved site choice. Store appearance and site choices (host without www.) locally. No request blocking, no separate history.
+
+On a row of their own in **Aa**, **Copy as Markdown** and **Save as Markdown** use the app's conversion (`src/markdown.ts`, `src/note.ts`). The copy is plain Markdown: the title as a heading, the address, the text. It goes through the `copy` event, which needs no permission and which a site's own policy cannot turn off in the reader's frame. A message next to the buttons, announced by screen readers, says **Article copied** or that it failed. The saved note has the app's YAML frontmatter and file name (`2026-12-18_title.md`). The background asks `downloads.download` with `saveAs`, so the browser opens its own **Save as** window; closing it is not a failure and shows nothing. This is what the `downloads` permission is for: Prosa reads no other download. Chrome gets the note as a `data:` address, since its service worker cannot make `blob:` ones; Firefox as a `blob:` one, since it refuses to download `data:`.

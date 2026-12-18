@@ -1,5 +1,18 @@
 // Chrome owns each tab's badge. A sleeping worker needs no copy of the active tabs.
 const reader = chrome.runtime.getURL('reader.html');
+// "Save as Markdown": the browser's own Save as window, to choose the folder and the name. Closing it is not a failure.
+// Chrome's worker cannot make blob addresses, and Firefox refuses to download data ones.
+async function save({ text, name }) {
+  const url = URL.createObjectURL ? URL.createObjectURL(new Blob([text], { type: 'text/markdown' }))
+    : 'data:text/markdown;charset=utf-8,' + encodeURIComponent(text);
+  try {
+    await chrome.downloads.download({ url, filename: name, saveAs: true });
+    return true;
+  } catch (error) {
+    return /cancel/i.test(error.message);
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   // As on Android (readerScroll): how far each article was read, in memory for the browser session. Firefox gives
   // the reader's frame no session storage of its own.
@@ -11,6 +24,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return true;
     }
     return;
+  }
+  if (sender.url === reader && typeof message?.save?.text === 'string' && typeof message.save.name === 'string') {
+    void save(message.save).then(respond);
+    return true;
   }
   const tabId = sender.tab?.id;
   if (tabId == null || sender.frameId !== 0 || typeof message?.reading !== 'boolean') return;
