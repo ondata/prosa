@@ -8,7 +8,7 @@ timestamp: 2026-12-17
 
 # Prosa desktop extension — specification
 
-The extension brings Prosa's reading view to Chrome and Firefox on a computer. It shares the extraction (`src/extract.ts`), the sanitiser and the reading view (`src/main.ts`, `src/styles.css`) with the Android app, and is built from `extension/` by `npm run extension`. For what the Android app does, see [design/SPEC.md](SPEC.md). For colours, type and sizes, see the "Chrome extension experiment" section of [DESIGN.md](../DESIGN.md). It is an experiment: it is not in any store. While it is being debugged, the home page and the guide's table of contents do not point to its section of the guide.
+The extension brings Prosa's reading view to Chrome and Firefox on a computer. It shares the extraction (`src/extract.ts`), the sanitiser and the reading view (`src/main.ts`, `src/styles.css`) with the Android app, and is built from `extension/` by `npm run extension`. For what the Android app does, see [design/SPEC.md](SPEC.md). For colours, type and sizes, see the "Chrome extension experiment" section of [DESIGN.md](../DESIGN.md). It is an experiment: it is not in any store. Until it is distributed, the home page, the guide, the privacy pages and the main README do not mention it: its guide and privacy notes are in `site/extension.html` and `site/it/estensione.html`, which no page links to and search engines are asked to leave out, and its build steps in [extension/README.md](../extension/README.md).
 
 # Where it differs from the app
 

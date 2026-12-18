@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Prosa in Chrome e Firefox sul computer | Prosa</title>
+  <meta name="description" content="Come provare e usare l’estensione sperimentale di Prosa per Chrome e Firefox, e che cosa conserva.">
+  <!-- Under construction: no page links here, and search engines leave it out (design/EXTENSION.md). -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/Literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <a class="skip" href="#content">Vai al contenuto</a>
+    <a class="home" href="./">Prosa</a>
+    <nav class="site" aria-label="Sito"><ul><li><a href="guida.html">Guida</a></li><li><a href="leggibilita.html">Leggibilità</a></li><li><a href="install.html">Installa</a></li><li><a href="perche.html">Perché</a></li></ul></nav>
+    <nav aria-label="Lingua"><a href="../extension.html" hreflang="en" lang="en"><span class="short" aria-hidden="true">EN</span><span class="long">English</span></a></nav>
+  </header>
+
+  <main id="content">
+    <h1>Prosa in Chrome e Firefox sul computer</h1>
+
+    <section id="uso">
+      <h2><a href="#uso">Come si usa</a></h2>
+      <p>Questa versione sperimentale si prova in locale. Una volta pronta la cartella, apri <code>chrome://extensions</code>, attiva la <strong>Modalità sviluppatore</strong>, scegli <strong>Carica estensione non pacchettizzata</strong> e seleziona <code>extension/dist</code>. Fissa Prosa alla barra degli strumenti e ricarica le schede già aperte.</p>
+      <p>In Firefox 147 o successivo, usa la cartella <code>extension/dist-firefox</code>. Per provarla, apri <code>about:debugging</code>, scegli <strong>Questo Firefox</strong>, poi <strong>Carica componente aggiuntivo temporaneo</strong>, e seleziona il file <code>manifest.json</code> di quella cartella: Firefox lo rimuove al riavvio. Per tenerla, installa il file <code>.xpi</code> firmato aprendolo con Firefox. Firefox avvia Prosa anche nelle schede già aperte. Se gli articoli non si aprono in lettura, Firefox non ha dato a Prosa l’accesso ai siti: apri <code>about:addons</code>, scegli Prosa e in <strong>Autorizzazioni</strong> attiva l’accesso ai dati di tutti i siti web.</p>
+      <p>Con l’accesso <strong>Su tutti i siti</strong>, Prosa esamina le pagine web che apri e, quando riconosce un articolo, ne mostra il testo nella stessa scheda. L’elaborazione avviene sul computer. La pagina originale rimane attiva sotto la vista di lettura. L’estensione non blocca pubblicità o traccianti.</p>
+      <p>Una linea verde sul bordo inferiore della finestra indica a che punto dell’articolo sei. Dopo una schermata e mezza, scorri un po’ verso l’alto per far comparire in basso a destra la freccia <strong>Torna all’inizio</strong>. Fai clic per tornare al titolo.</p>
+      <p>Nel menu dell’icona, <strong>Sito di Prosa</strong> apre la pagina principale in una nuova scheda. Quando aggiorni l’estensione in Chrome, ricarica anche le schede già aperte per usare la nuova versione.</p>
+      <p>Quando leggi con Prosa, sull’icona nella barra del browser compare <strong>ON</strong>. Sulla pagina originale la scritta scompare. Ogni scheda ha il suo indicatore, anche quando apri la lettura a mano.</p>
+      <p>Se segui un link e poi torni indietro, Prosa ti riporta al punto in cui avevi smesso di leggere.</p>
+      <p>Premi <strong>Esc</strong> o scegli <strong>Originale</strong> per tornare alla pagina. Per cambiare vista solo su questa pagina, apri il menu dall’icona di Prosa e scegli <strong>Apri in lettura</strong> o <strong>Mostra originale</strong>.</p>
+      <p>Per stampare l’articolo o salvarlo in PDF, premi <strong>Ctrl+P</strong> (<strong>Cmd+P</strong> su Mac) mentre leggi. La stampa dal menu del browser stampa invece la pagina originale.</p>
+      <p>Per ritrovare la stessa vista alle prossime visite, fai clic sull’icona e scegli <strong>Fissa la lettura per questo sito</strong> oppure <strong>Fissa l’originale per questo sito</strong>. La voce dipende dalla vista che stai usando. Se hai già fissato quella vista, trovi <strong>Rimuovi preferenza</strong>. Senza una preferenza Prosa apre automaticamente gli articoli che riconosce.</p>
+      <p>Per vedere le immagini dell’articolo, fai clic sul pulsante con l’immagine accanto ad <strong>Aa</strong>: diventa verde, e la scelta vale per tutti i siti finché non la cambi. All’inizio le immagini sono nascoste.</p>
+      <p>In <strong>Aa</strong> puoi cambiare dimensione, carattere, tema e immagini. La spunta <strong>Lettura automatica su questo sito</strong> segue la stessa scelta del menu. Le preferenze restano nel browser.</p>
+    </section>
+
+    <section id="privacy">
+      <h2><a href="#privacy">Privacy</a></h2>
+      <p>L'estensione per computer è un esperimento, separato dall'app. Chiede l'accesso a tutti i siti che apri, per trovare l'articolo in ogni pagina e mostrarlo come testo. Lo fa sul tuo computer: il testo delle pagine non viene mandato a nessuno, e onData non riceve dati.</p>
+      <ul>
+        <li><strong>Che cosa resta nel browser</strong>: dimensione e carattere del testo, tema, se le immagini sono mostrate, e la vista che scegli per un sito, con il nome del sito. <strong>Rimuovi preferenza</strong>, nel menu dell'estensione, toglie la scelta per il sito in cui sei; se rimuovi l'estensione si cancella tutto.</li>
+        <li><strong>Che cosa resta finché non chiudi il browser</strong>: l'indirizzo di ogni articolo che scorri e il punto a cui sei arrivato, tenuti in memoria, così Indietro ti riporta lì.</li>
+        <li><strong>La pagina originale</strong> continua a funzionare sotto, e le sue richieste partono come senza Prosa: l'estensione non blocca tracker né pubblicità. Se accendi le immagini, arrivano dagli indirizzi che dà la pagina, senza l'indirizzo dell'articolo e senza il controllo con le liste di filtri di Prosa.</li>
+      </ul>
+    </section>
+
+    <p><a href="./">Pagina principale di Prosa</a></p>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/ondata/prosa">Codice sorgente</a> su GitHub, con licenza MIT.</p>
+  </footer>
+</body>
+</html>
