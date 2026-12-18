@@ -99,6 +99,7 @@ function show(article, settings) {
   dialog.addEventListener('cancel', original);
   const frame = document.createElement('iframe');
   frame.title = 'Prosa';
+  frame.allow = 'web-share';
   frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
   frame.src = readerUrl;
   const { port1: port, port2 } = new MessageChannel();

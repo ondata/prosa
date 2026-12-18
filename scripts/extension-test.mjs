@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { markdown, origin, server } from './extension-pages.mjs';
+import { markdown, origin, server, share } from './extension-pages.mjs';
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-extension-'));
 // DevTools' own download folder would ignore the name the extension asks for.
@@ -217,7 +217,14 @@ try {
   console.log('OK images on and off, from the header and from Aa, for every page');
   await visit('/links');
   const click = (view, button) => evaluate(view, 'document.querySelector("' + button + '").click(); true', true);
-  await markdown(await reading(13), { evaluate, click, waitFor, background: 'globalThis', outside: worker, downloads: profile });
+  const linked = await reading(13);
+  await share(linked, '/links', { evaluate, click, waitFor });
+  await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 600, deviceScaleFactor: 1, mobile: false }, tab);
+  await waitFor(() => evaluate(linked, 'innerWidth === 320 && document.documentElement.scrollWidth <= innerWidth && ' +
+    'parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) > document.querySelector("header").offsetHeight'));
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, tab);
+  console.log('OK in a narrow window the header wraps, and a jump in the article stops below it');
+  await markdown(linked, { evaluate, click, waitFor, background: 'globalThis', outside: worker, downloads: profile });
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);

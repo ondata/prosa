@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { markdown, origin, server } from './extension-pages.mjs';
+import { markdown, origin, server, share } from './extension-pages.mjs';
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-extension-firefox-'));
 // Without a print dialog, which would stop headless Firefox. It writes no file.
@@ -225,6 +225,7 @@ try {
   console.log('OK an article link opens in the tab');
   await visit('/links');
   const click = (view, button) => evaluate(view, 'document.querySelector("' + button + '").click(); true', true);
+  await share(await reading(13), '/links', { evaluate, click, waitFor });
   await markdown(await reading(13), { evaluate, click, waitFor, background: 'chrome.extension.getBackgroundPage()', outside: tool, downloads: profile });
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
