@@ -1,8 +1,9 @@
 # Docs Update Log
 
 ## 2026-12-18
+* **Update**: until the [extension](../design/EXTENSION.md) is distributed, the guide, the privacy pages and the README do not mention it. Its guide and privacy notes are in pages no other page links to ([English](../site/extension.html), [Italian](../site/it/estensione.html)), and its build steps in [extension/README.md](../extension/README.md).
 * **Update**: [Extension](../design/EXTENSION.md): email and phone links work in the reader, and Back keeps the place also where the address changes without loading a page.
-* **Update**: privacy pages ([English](../site/privacy.html#extension), [Italian](../site/it/privacy.html#estensione)): what the extension can access, what it keeps and how to clear it.
+* **Update**: privacy pages ([English](../site/extension.html#privacy), [Italian](../site/it/estensione.html#privacy)): what the extension can access, what it keeps and how to clear it.
 * **Update**: the home page and the guide's table of contents do not point to the extension while it is being debugged; its section of the guide stays.
 
 ## 2026-12-17
@@ -11,12 +12,12 @@
 * **Update**: [Extension](../design/EXTENSION.md): an Images button in the reader's header and the same choice in Aa, off by default and global, as in the app; the article's https images, without Prosa's filter lists.
 * **Update**: [Extension](../design/EXTENSION.md): Ctrl+P in the reader prints the article on as many pages as it needs; the browser's own Print gives the original page, not one screen of the reader and blank pages.
 * **Add**: [Extension specification](../design/EXTENSION.md), moved out of design/SPEC.md, with what differs from the app and between Chrome and Firefox.
-* **Add**: Firefox build of the extension (`extension/dist-firefox`), its test `npm run extension:test:firefox` over WebDriver BiDi, and the Firefox steps in the [README](../README.md#desktop-extension-experiment) and the [English](../site/guide.html#desktop) and [Italian](../site/it/guida.html#desktop) guides.
-* **Update**: [Chrome extension](../README.md#desktop-extension-experiment) marks the content script with its version and checks repeated navigation in open tabs after updates.
+* **Add**: Firefox build of the extension (`extension/dist-firefox`), its test `npm run extension:test:firefox` over WebDriver BiDi, and the Firefox steps in the [README](../extension/README.md) and the [English](../site/extension.html) and [Italian](../site/it/estensione.html) guides.
+* **Update**: [Chrome extension](../extension/README.md) marks the content script with its version and checks repeated navigation in open tabs after updates.
 * **Update**: [Chrome extension](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows reading progress and Back to top, links to the website and retires stale scripts after an update.
 * **Update**: [Chrome menu](../design/SPEC.md#desktop-extension-local-chrome-experiment) saves the current view for a site or clears the preference.
 * **Update**: [Chrome toolbar](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows ON for each tab in reading mode.
-* **Add**: [Desktop extension experiment](../design/SPEC.md#desktop-extension-local-chrome-experiment), local build and Chrome checks in the [README](../README.md#desktop-extension-experiment), and the [English](../site/guide.html#desktop) and [Italian](../site/it/guida.html#desktop) guides.
+* **Add**: [Desktop extension experiment](../design/SPEC.md#desktop-extension-local-chrome-experiment), local build and Chrome checks in the [README](../extension/README.md), and the [English](../site/extension.html) and [Italian](../site/it/estensione.html) guides.
 * **Update**: [Hard sites](hard-sites.md): a short line that begins with the title and goes on gives back what follows the title; a block whose class says `comment` stays out, a known limit (#398).
 * **Update**: [Hard sites](hard-sites.md): links to the page's own sections no longer count toward a block of links, so an article's table of contents stays (#396).
 
