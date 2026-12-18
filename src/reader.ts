@@ -369,6 +369,15 @@ const FRAGMENT_CHARS = 900;
 /** An excerpt is short: with more text than this for each heading that leads to another page, it is an article. */
 const EXCERPT_CHARS = 2000;
 
+// Whether a heading links to another page: not to a place in this one, as a section's own permalink does.
+function leadsAway(heading: Element, page: Document) {
+  const here = page.URL.split('#')[0];
+  return [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')].some((link) => {
+    const url = link && webUrl(link.getAttribute('href')!, page.URL);
+    return url && url.href.split('#')[0] !== here;
+  });
+}
+
 const REPEATED_BLOCKS = 5;
 
 // Search results, catalogues, lists without linked headings: blocks one after the other, each with a link to a page of
@@ -397,8 +406,7 @@ function isRepeated(page: Document, text: string) {
   return parents.some((parent) => ['DIV', 'ARTICLE', 'SECTION', 'LI'].some((tag) => {
     const blocks = [...parent.children].filter((child) => child.tagName === tag && bare(child.textContent).length >= 40);
     if (blocks.length < REPEATED_BLOCKS) return false;
-    if (blocks.some((block) => [...block.querySelectorAll('h1, h2, h3, h4')].some((heading) =>
-      !heading.closest('a[href]') && !heading.querySelector('a[href]')))) return false;
+    if (blocks.some((block) => [...block.querySelectorAll('h1, h2, h3, h4')].some((heading) => !leadsAway(heading, page)))) return false;
     const links = blocks.map(pages);
     const times = new Map<string, number>();
     for (const address of links.flatMap((found) => [...found])) times.set(address, (times.get(address) ?? 0) + 1);
@@ -447,13 +455,8 @@ export function isCollection(page: Document, content: string, text: string) {
   } catch {
     return false; // Trusted Types: the page allows no parsing
   }
-  const here = page.URL.split('#')[0];
-  const leadsAway = (heading: Element) => [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')].some((link) => {
-    const url = link && webUrl(link.getAttribute('href')!, page.URL);
-    return url && url.href.split('#')[0] !== here;
-  });
   const headings = [...body.querySelectorAll('h1, h2, h3, h4')];
-  const linked = headings.filter(leadsAway).length;
+  const linked = headings.filter((heading) => leadsAway(heading, page)).length;
   return linked > 0 && linked * 3 >= headings.length && chars < linked * EXCERPT_CHARS;
 }
 

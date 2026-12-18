@@ -746,6 +746,7 @@ test('blocks that each lead to a page of their own are search results, not an ar
   assert.equal(found(results((n) => card(n, `#scheda-${n}`))), false, 'to places in this page');
   assert.equal(found(results((n) => card(n, `https://altro${n}.example/`))), false, 'to other sites, as in a review of products');
   assert.equal(found(results((n) => card(n, `/modifica?sezione=${n}`, `<h2>Sezione ${n}</h2>`))), false, 'sections with their own title');
+  assert.equal(found(results((n) => card(n, undefined, `<h2><a href="#sezione-${n}">Sezione ${n}</a></h2>`))), false, 'sections whose title links to itself');
   assert.equal(found(results((n) => card(n, undefined, `<h2><a href="/scheda?id=${n}">Carta ${n}</a></h2>`))), true, 'titles that lead there');
   const { document } = new JSDOM(`<html><body><main>${`<p>${words(0)}</p>`.repeat(9)}</main><aside>${results((n) => card(n))}</aside></body></html>`, { url: 'https://dati.example.test/articolo' }).window;
   document.body.innerText = document.body.textContent;
