@@ -118,5 +118,10 @@
     "url": "https://www.tomshw.it/hardware/google-antigravity-segnerebbe-1-01-tb-di-scritture-in-10-minuti",
     "expect": "reader",
     "why": "The article in an <article> without its h1, which is above it, and a card in the list of latest news, also an <article>, with an h2 equal to the page title: Prosa kept the card, the only article titled as the page, and the reading view showed the footer (issue #356)."
+  },
+  {
+    "url": "https://geodati.gov.it/geoportale/notizie",
+    "expect": "not-article",
+    "why": "A list of ten news items, under the 30 linked headings of a home page: Readability took the first one and the others were lost (issue #404)."
   }
 ]

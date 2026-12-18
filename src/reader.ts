@@ -339,6 +339,75 @@ export function mayBeArticle(page: Document) {
   return isProbablyReaderable(page);
 }
 
+/**
+ * The types a page gives itself in JSON-LD, not those of the things it mentions. An article can describe the section it
+ * is in next to itself: a collection with another page's address is left out.
+ */
+function declaredTypes(page: Document): string[] {
+  const address = (value: unknown) => webUrl(String(value), page.URL)?.href.split('#')[0].replace(/\/$/, '');
+  const own = [page.URL, page.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? page.URL].map(address);
+  const elsewhere = (item: { url?: unknown; '@id'?: unknown }) => {
+    const given = item?.url ?? item?.['@id'];
+    return given !== undefined && !own.includes(address(given));
+  };
+  return [...page.querySelectorAll('script[type="application/ld+json"]')].flatMap((script) => {
+    try {
+      const items = [JSON.parse(script.textContent ?? '')].flat();
+      return items.flatMap((item) => item?.['@graph'] ?? item).flatMap((item) => {
+        const types = [item?.['@type'] ?? []].flat().map(String);
+        return elsewhere(item) ? types.filter((type) => !/CollectionPage$/.test(type)) : types;
+      });
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Under this many characters, and a quarter of what the page shows, the text is a leftover: a cookie notice, a footer. */
+const FRAGMENT_CHARS = 900;
+
+/** An excerpt is short: with more text than this for each heading that leads to another page, it is an article. */
+const EXCERPT_CHARS = 2000;
+
+/**
+ * Whether what was extracted shows that the page is not one article but a collection: a list of news, a section, an
+ * app (issue #404). Readability takes one item of it, or a notice, and the rest would be lost without a word. Any of:
+ * the page says it is a collection, and not an article too; a third of the headings in the text lead to other pages,
+ * each with little text; the text is a fragment of the page, and the page does not say it is an article. og:type is not
+ * asked: many sites say "article" on every page. Measured on 350 pages in December 2026 (docs/hard-sites.md).
+ */
+export function isCollection(page: Document, content: string, text: string) {
+  const types = declaredTypes(page);
+  const article = types.some((type) => /(Article|BlogPosting)$/.test(type));
+  if (!article && types.some((type) => /CollectionPage$/.test(type))) return true;
+  const chars = text.replace(/\s+/g, ' ').trim().length;
+  // What extractArticle() leaves out, consent banners and menus, does not count as text that was lost.
+  // A closed one is not in the body's innerText, though its own innerText still gives its words.
+  const left = `${CONSENT_SELECTOR}, nav, [role="navigation"]`;
+  const rendered = (element: Element) => {
+    for (let up: Element | null = element; up; up = up.parentElement) if (page.defaultView!.getComputedStyle(up).display === 'none') return false;
+    return true;
+  };
+  const length = (element: HTMLElement) => (element.innerText ?? '').replace(/\s+/g, ' ').trim().length;
+  const shown = [...page.body.querySelectorAll<HTMLElement>(left)].filter((part) => !part.parentElement?.closest(left) && rendered(part))
+    .reduce((sum, part) => sum - length(part), length(page.body));
+  if (!article && chars < FRAGMENT_CHARS && chars * 4 < shown) return true;
+  let body: HTMLElement;
+  try {
+    body = new page.defaultView!.DOMParser().parseFromString(content, 'text/html').body;
+  } catch {
+    return false; // Trusted Types: the page allows no parsing
+  }
+  const here = page.URL.split('#')[0];
+  const leadsAway = (heading: Element) => [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')].some((link) => {
+    const url = link && webUrl(link.getAttribute('href')!, page.URL);
+    return url && url.href.split('#')[0] !== here;
+  });
+  const headings = [...body.querySelectorAll('h1, h2, h3, h4')];
+  const linked = headings.filter(leadsAway).length;
+  return linked > 0 && linked * 3 >= headings.length && chars < linked * EXCERPT_CHARS;
+}
+
 /** Text clipped to a pixel or moved off screen ("visually-hidden", "sr-only"): there for screen readers, not shown. */
 function forScreenReaders(style: CSSStyleDeclaration) {
   if (style.position !== 'absolute' && style.position !== 'fixed') return false;

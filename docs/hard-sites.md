@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-17
+timestamp: 2026-12-18
 ---
 
 # What it is
@@ -62,6 +62,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD) but its text is not in paragraphs | Tried as an article (eurosport.it) | #89 |
 | 30 or more `h2`/`h3` headings that link to other pages | A list of articles (a home page): not tried, the original page | #210 |
 | …but the page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD): the headings are related stories around it | Tried as an article (neowin.net, 43 such headings) | #235 |
+| Fewer linked headings, but what Readability takes shows that the page is a collection (geodati.gov.it, ten news items, one shown). Any of: JSON-LD gives the page itself the type CollectionPage and no Article or BlogPosting; at least a third of the headings in the text lead to other pages, with under 2,000 characters of text for each; the text is under 900 characters and a quarter of what the page shows, consent banners and menus aside, and JSON-LD does not say it is an article | The original page. A list whose headings Readability drops, leaving long summaries, still opens in the reading view: a known limit | #404 |
 | The site's root address (path `/`, no query), even when the page declares itself an article | A home page: not tried, the original page (rivista.nessundogma.it, `og:type` article) | #261 |
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
@@ -69,6 +70,10 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | A data table with cells of 25 characters or more: Readability scores them like paragraphs and takes a row, or the table's body, for the article, without the `<table>` around it, so only loose text was left (browser.geekbench.com, about 400 rows) | Readability, patched in `patches/`, puts the whole table in place of a row or a table body chosen as the article; proposed upstream in mozilla/readability#1048 | #288 |
 | Several articles on a page, only one with a heading equal to the page's title: the next one of a magazine added under the one asked for (theitalianreview.com) | That one is read, the others are left out | #347 |
 | …but a heading equal to the page's title is outside every article: the article sits under it, and a card in a list of stories repeats the title (tomshw.it) | None is left out: Readability chooses | #356 |
+
+# Lists and articles
+
+The rule of #404 was measured on 18 December 2026 on about 350 live pages of some 160 sites, lists and single articles, in three groups. On the third group, 150 pages of sites not used to write the rule, four decision models judged from the address, title, headings and opening paragraphs whether a page is one article; a page counts when all four agree. Pages that are not one article and open in the reading view: 30 before, 17 after. Articles that open in it: 67 before, 67 after. The two character limits were settled after seeing that group, so expect slightly worse on other sites. The models are only a check: Prosa does not use them.
 
 # Schema
 
