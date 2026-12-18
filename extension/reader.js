@@ -15,12 +15,17 @@ label('smaller', it ? 'Riduci il testo' : 'Smaller text');
 label('larger', it ? 'Ingrandisci il testo' : 'Larger text');
 label('font', it ? 'Carattere' : 'Typeface');
 label('theme', it ? 'Tema' : 'Theme');
+label('images', it ? 'Immagini' : 'Images');
+label('pictures', it ? 'Immagini nell’articolo' : 'Images in the article');
 byId('original').textContent = it ? 'Originale' : 'Original';
 byId('original').title = 'Esc';
 byId('auto').nextElementSibling.textContent = it ? 'Lettura automatica su questo sito' : 'Automatic reading on this site';
 for (const [value, name] of Object.entries(it
   ? { system: 'Sistema', light: 'Chiaro', dark: 'Scuro' }
   : { system: 'System', light: 'Light', dark: 'Dark' })) byId('theme').add(new Option(name, value));
+for (const [value, name] of Object.entries(it
+  ? { hidden: 'Immagini nascoste', shown: 'Immagini visibili' }
+  : { hidden: 'Images hidden', shown: 'Images shown' })) byId('pictures').add(new Option(name, value));
 
 function readingProgress() {
   const button = byId('to-top');
@@ -67,9 +72,9 @@ function readingProgress() {
   progress();
 }
 
-window.addEventListener('message', (event) => {
+window.addEventListener('message', async (event) => {
   if (event.source !== parent || parent === window || !event.ports[0]) return;
-  const { article, prefs, auto } = event.data ?? {};
+  const { article, prefs, auto, back } = event.data ?? {};
   if (typeof article?.content !== 'string' || typeof article.title !== 'string' ||
       webUrl(article.url)?.origin !== event.origin) return;
   const port = event.ports[0];
@@ -77,25 +82,45 @@ window.addEventListener('message', (event) => {
     size: Number.isInteger(prefs?.size) ? Math.min(24, Math.max(16, prefs.size)) : 19,
     font: prefs?.font === 'atkinson' ? 'atkinson' : 'literata',
     theme: ['light', 'dark'].includes(prefs?.theme) ? prefs.theme : 'system',
-    images: false,
+    images: prefs?.images === true,
   };
-  lettura.show(article, appearance);
+  // The page's own image addresses, https only. The browser, not Prosa's lists, blocks what it blocks.
+  const allowedImages = Array.isArray(article.images)
+    ? article.images.filter((url) => typeof url === 'string' && url.startsWith('https:')) : [];
+  const lead = typeof article.lead?.src === 'string' && typeof article.lead.alt === 'string'
+    ? { src: article.lead.src, alt: article.lead.alt } : null;
+  // As on Android (readerScroll): the background keeps how far each article was read, for the browser session.
+  // Back or Forward to the page opens the reader there again; any other visit starts at the top.
+  const saved = back === true ? await chrome.runtime.sendMessage({ place: article.url }).catch(() => 0) : 0;
+  const start = Number.isFinite(saved) && saved > 0 ? saved : 0;
+  // Copies: style() compares the new choice with the one on screen to know when to draw the article again.
+  lettura.show({ ...article, allowedImages, lead }, { ...appearance });
+  addEventListener('scrollend', () => {
+    chrome.runtime.sendMessage({ place: article.url, scroll: Math.round(scrollY) }).catch(() => {});
+  });
   readingProgress();
-  for (const link of document.querySelectorAll('main a[href]')) {
-    if (!webUrl(link.href)) link.removeAttribute('href');
-    else {
-      link.target = '_top';
-      link.rel = 'noopener noreferrer';
+  // Turning images on or off draws the article again: its links need this each time.
+  function links() {
+    for (const link of document.querySelectorAll('main a[href]')) {
+      if (!webUrl(link.href)) link.removeAttribute('href');
+      else {
+        link.target = '_top';
+        link.rel = 'noopener noreferrer';
+      }
     }
   }
+  links();
   const limits = () => {
     byId('smaller').disabled = appearance.size <= 16;
     byId('larger').disabled = appearance.size >= 24;
+    byId('images').setAttribute('aria-pressed', String(appearance.images));
+    byId('pictures').value = appearance.images ? 'shown' : 'hidden';
   };
   limits();
   function update(change) {
     Object.assign(appearance, change);
-    lettura.style(appearance);
+    lettura.style({ ...appearance });
+    links();
     limits();
     port.postMessage({ appearance });
   }
@@ -105,9 +130,13 @@ window.addEventListener('message', (event) => {
   byId('theme').onchange = (e) => update({ theme: e.target.value });
   byId('smaller').onclick = () => update({ size: appearance.size - 1 });
   byId('larger').onclick = () => update({ size: appearance.size + 1 });
+  byId('images').onclick = () => update({ images: !appearance.images });
+  byId('pictures').onchange = (e) => update({ images: e.target.value === 'shown' });
   byId('auto').checked = auto;
   port.onmessage = ({ data }) => {
     if (typeof data?.auto === 'boolean') byId('auto').checked = data.auto;
+    // A reader still hidden cannot scroll: go back to the place once it shows, and its fonts have loaded.
+    if (data?.shown === true && start) void document.fonts.ready.then(() => scrollTo(0, start));
   };
   byId('auto').onchange = (e) => port.postMessage(e.target.checked ? 'auto' : 'manual');
   byId('options').onclick = () => {
@@ -120,6 +149,11 @@ window.addEventListener('message', (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       port.postMessage('close');
+    }
+    // The browser would print the tab: the original under one screen of the reader. Print the article.
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'p') {
+      event.preventDefault();
+      print();
     }
   });
   port.postMessage('ready');

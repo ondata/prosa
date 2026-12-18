@@ -2,23 +2,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { origin, server } from './extension-pages.mjs';
 
-const story = (count = 12) => '<h1>Leggere il paesaggio</h1>' +
-  '<p>La prima cosa che si nota, osservando una carta, è il nome dei luoghi. Seguendo il corso del fiume si possono riconoscere antichi sentieri e le tracce di una strada che attraversava la pianura.</p>'.repeat(count);
-const server = createServer(({ url }, res) => {
-  const consent = url === '/consent' ? '<div id="didomi-host"><button>Abbonati</button></div>' : '';
-  const meta = url === '/paywall' ? '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false}</script>' : '';
-  const body = url === '/paywall' ? story().split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story()) + ', 400)</script>' : story(url === '/article' ? 60 : 12);
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end('<!doctype html><html lang="it"><title>Leggere il paesaggio</title><meta property="og:type" content="article">' +
-    meta + '<body>' + consent + '<article>' + body + '</article></body></html>');
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const origin = 'http://127.0.0.1:' + server.address().port;
 const profile = mkdtempSync(join(tmpdir(), 'prosa-extension-'));
 const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
@@ -143,6 +131,18 @@ try {
   await scroll(300);
   assert.equal(await arrow(), false);
   console.log('OK reading progress, direction thresholds, back to top and title focus');
+  const counting = 'window.printed = 0; addEventListener("beforeprint", () => window.printed++); true';
+  await inReader(counting);
+  await evaluate(tab, counting);
+  for (const type of ['rawKeyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', { type, key: 'p', code: 'KeyP', windowsVirtualKeyCode: 80, modifiers: 2 }, tab);
+  }
+  await waitFor(() => inReader('window.printed === 1'));
+  assert.equal(await evaluate(tab, 'window.printed'), 0);
+  await send('Emulation.setEmulatedMedia', { media: 'print' }, tab);
+  assert.equal(await evaluate(tab, 'getComputedStyle(document.querySelector("prosa-reader")).display'), 'none');
+  await send('Emulation.setEmulatedMedia', { media: '' }, tab);
+  console.log('OK Ctrl+P prints the article, and printing the tab leaves the reader out');
   await evaluate(first, 'document.querySelector("#options").click(); document.querySelector("#larger").click()');
   await waitFor(async () => Math.abs(await fraction() - await inReader('scrollY / (document.documentElement.scrollHeight - innerHeight)')) < 0.001);
   // Removing the focused frame can beat Chrome's acknowledgement of the Escape key.
@@ -158,6 +158,42 @@ try {
   await toolbar(true);
   assert.equal(await evaluate(second, 'getComputedStyle(document.querySelector("main")).fontSize'), '20px');
   console.log('OK late article and saved text size');
+  await visit('/no-frames');
+  await reading();
+  console.log('OK a page that allows no frames still opens in reading mode');
+  await visit('/article');
+  const long = await reading(60);
+  await evaluate(long, 'new Promise(done => { scrollTo(0, 3000); requestAnimationFrame(() => done(true)) })');
+  const stopped = await evaluate(long, 'scrollY');
+  await visit('/late');
+  await reading();
+  await evaluate(tab, 'history.back(); true');
+  await waitFor(() => evaluate(tab, 'location.pathname === "/article" && document.readyState === "complete"'));
+  const returned = await reading(60);
+  await waitFor(async () => Math.abs(await evaluate(returned, 'scrollY') - stopped) < 2);
+  await visit('/article');
+  const anew = await reading(60);
+  await sleep(300);
+  assert.equal(await evaluate(anew, 'scrollY'), 0);
+  console.log('OK Back returns to where reading stopped, a new visit starts at the top');
+  await visit('/pictures');
+  const pictured = await reading(13);
+  const pictures = (expression) => evaluate(pictured, expression);
+  assert.equal(await pictures('document.querySelectorAll("main img").length'), 0);
+  assert.equal(await pictures('document.querySelector("#images").getAttribute("aria-pressed")'), 'false');
+  await pictures('document.querySelector("#images").click(); true');
+  await waitFor(() => pictures('document.querySelectorAll("main img").length === 1'));
+  assert.equal(await pictures('document.querySelector("main img").src'), 'https://example.invalid/carta.jpg');
+  assert.equal(await pictures('document.querySelector("main figcaption").textContent'), 'La carta del fiume');
+  assert.equal(await pictures('document.querySelector("#images").getAttribute("aria-pressed")'), 'true');
+  assert.equal(await pictures('document.querySelector("#pictures").value'), 'shown');
+  assert.equal(await pictures('document.querySelector("main a[href]").target'), '_top');
+  await visit('/late');
+  const later = await reading();
+  assert.equal(await evaluate(later, 'document.querySelector("#images").getAttribute("aria-pressed")'), 'true');
+  await evaluate(later, 'const choice = document.querySelector("#pictures"); choice.value = "hidden"; choice.dispatchEvent(new Event("change")); true');
+  await waitFor(() => evaluate(later, 'document.querySelector("#images").getAttribute("aria-pressed") === "false"'));
+  console.log('OK images on and off, from the header and from Aa, for every page');
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);
@@ -286,5 +322,5 @@ try {
   server.close();
   if (chrome.exitCode === null) await send('Browser.close').catch(() => chrome.kill());
   await exited;
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

@@ -1,6 +1,6 @@
 // A standalone, unpacked build. No Android SDK, Gradle or Rust toolchain required.
 import { build } from 'vite';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const outDir = resolve('extension/dist');
@@ -46,3 +46,16 @@ for (const pkg of ['@mozilla/readability', 'dompurify', 'tldts', 'tldts-core', '
     copyFileSync(dir + '/' + file, licences + '/' + pkg.split('/').pop() + '-' + file.replace(/\.txt$/i, '') + '.txt');
   }
 }
+
+// Firefox runs the same files. Its MV3 background is an event page, and AMO needs an id
+// and a statement on data collection: Prosa collects none.
+const firefox = resolve('extension/dist-firefox');
+rmSync(firefox, { recursive: true, force: true });
+cpSync(outDir, firefox, { recursive: true });
+manifest.background = { scripts: ['background.js'] };
+// Firefox puts a new extension's button in its extensions menu unless asked for the toolbar.
+manifest.action.default_area = 'navbar';
+manifest.browser_specific_settings = {
+  gecko: { id: 'prosa@ondata.github.io', strict_min_version: '147.0', data_collection_permissions: { required: ['none'] } },
+};
+writeFileSync(firefox + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');

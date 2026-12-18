@@ -159,7 +159,7 @@ document.addEventListener('click', (event) => {
   if (!link) return;
   // A place no longer in the view, as a caption left out with its picture, leaves the reader where they are.
   const place = shown && placeIn(link.href, shown.article.url);
-  if (!place && location.protocol === 'chrome-extension:' && link.target === '_top') return;
+  if (!place && location.protocol.endsWith('-extension:') && link.target === '_top') return;
   event.preventDefault();
   if (place) document.getElementById(place)?.scrollIntoView();
   else send(link.href);

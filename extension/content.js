@@ -12,11 +12,20 @@ const site = location.hostname.replace(/^www\./, '');
 const siteKey = 'manual:' + site;
 const page = () => location.href.split('#')[0];
 let current = page();
+// Back or Forward to this page: the reader returns to where the person stopped reading.
+const landing = current;
+const returned = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
 let dismissed = false;
 let active;
 let revision = 0;
 let retry;
 let checkWall;
+const locked = 'html { overflow: hidden !important; }';
+
+// Firefox runs a new version in tabs already open and drops the old script without letting it
+// clean up. Remove the reader and scroll lock an earlier version left before reading again.
+for (const old of document.querySelectorAll('prosa-reader')) old.remove();
+document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet.cssRules[0]?.cssText !== locked);
 
 // Updating an unpacked extension revokes the old script's APIs, but leaves its DOM
 // listeners and timers alive. Release the original page on the next event.
@@ -83,7 +92,7 @@ function original() {
 }
 
 function show(article, settings) {
-  const host = document.createElement('div');
+  const host = document.createElement('prosa-reader');
   const root = host.attachShadow({ mode: 'closed' });
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-label', 'Prosa');
@@ -99,11 +108,12 @@ function show(article, settings) {
     if (!host.isConnected) close();
   });
   const lock = new CSSStyleSheet();
-  lock.replaceSync('html { overflow: hidden !important; }');
+  // Printing from the browser's menu prints the tab: show the original alone, not one screen of the reader.
+  lock.replaceSync(locked + ' @media print { prosa-reader { display: none !important; } }');
   active = { dialog, host, port, timeout, observer, lock };
   // Only this frame receives the private port. No window messages from the site can change preferences.
   frame.addEventListener('load', () => {
-    frame.contentWindow.postMessage({ article, prefs: settings.appearance, auto: !settings[siteKey] },
+    frame.contentWindow.postMessage({ article, prefs: settings.appearance, auto: !settings[siteKey], back: returned && current === landing },
       new URL(readerUrl).origin, [port2]);
   }, { once: true });
   port.onmessage = ({ data }) => {
@@ -114,6 +124,7 @@ function show(article, settings) {
       dialog.showModal();
       document.adoptedStyleSheets.push(lock);
       frame.focus();
+      port.postMessage({ shown: true });
       updateToolbar();
     } else if (data === 'close') original();
     else if (data === 'manual') {

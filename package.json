@@ -9,6 +9,7 @@
     "dev": "vite",
     "extension": "node scripts/extension.mjs",
     "extension:test": "node scripts/extension-test.mjs",
+    "extension:test:firefox": "node scripts/extension-test-firefox.mjs",
     "build": "tsc && vite build && vite build -c vite.extract.config.ts && node scripts/licenses.mjs",
     "filter-lists": "node scripts/filter-lists.mjs",
     "preview": "vite preview",

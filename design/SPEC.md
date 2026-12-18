@@ -930,12 +930,4 @@ With no autofill service set in Android, a snackbar points to the setting: "To g
 
 ## Desktop extension (local Chrome experiment)
 
-The toolbar and extension list use the app icon. On HTTP and HTTPS pages with site access, the top frame tries the shared extractor at document idle. Two retries (after 800 ms and a further 2.5 seconds) allow for late text before interaction. Read the current page even on AMP. Keep the original on failed extraction, a consent wall or a subscriber preview. Check for late consent walls every half second for eight seconds. Leave a focused form field or open modal alone on automatic attempts.
-
-Reading covers the same tab with a separate local document. Keep the original running and lock its scroll only while the reader is open. The toolbar icon opens a menu and carries an **ON** badge only while the reader is visible in that tab, including after a manual toggle. Closing the reader clears the badge. **Original** or **Esc** returns to the page without reopening reading until the next navigation or explicit toggle. Article links open in the tab and notes scroll in the reader.
-
-In the desktop reader, the progress line spans the bottom edge of the viewport in proportion to the vertical distance scrolled. It updates when the layout changes and never intercepts clicks. **Back to top** uses the Android direction and distance thresholds from phase 1b in CSS pixels. It returns focus to the title and uses the browser’s smooth scroll, or an instant jump with reduced motion. Neither control appears in print or on the original site.
-
-The menu shows the current view, the host and the saved preference. **Prosa website** opens the home page in the menu language in a new tab, even when reading is unavailable. **Show original** and **Open in reading mode** apply to this page alone. Offer **Always read articles on this site** in reading mode or **Always show the original on this site** on the original. Hide that action when already saved. **Clear preference** removes an explicit choice. With no preference, future visits use automatic reading. A site preference never forces a non-article into reading mode or switches other open tabs.
-
-**Aa** shows text size (16–24 px, initially 19), typeface (initially Literata), theme (initially system) and **Automatic reading on this site** (initially on). Turning it off restores the original. The checkbox follows the saved site choice. Store appearance and site choices (host without www.) locally. Text only, no request blocking, no separate history.
+The extension for Chrome and Firefox has its own specification, with what differs from the app: [design/EXTENSION.md](EXTENSION.md).

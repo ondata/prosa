@@ -1,5 +1,17 @@
 // Chrome owns each tab's badge. A sleeping worker needs no copy of the active tabs.
-chrome.runtime.onMessage.addListener((message, sender) => {
+const reader = chrome.runtime.getURL('reader.html');
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  // As on Android (readerScroll): how far each article was read, in memory for the browser session. Firefox gives
+  // the reader's frame no session storage of its own.
+  if (sender.url === reader && typeof message?.place === 'string') {
+    const key = 'scroll:' + message.place;
+    if (Number.isFinite(message.scroll)) void chrome.storage.session.set({ [key]: message.scroll });
+    else {
+      void chrome.storage.session.get(key).then((saved) => respond(saved[key] ?? 0));
+      return true;
+    }
+    return;
+  }
   const tabId = sender.tab?.id;
   if (tabId == null || sender.frameId !== 0 || typeof message?.reading !== 'boolean') return;
   const { reading } = message;

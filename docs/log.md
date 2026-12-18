@@ -1,6 +1,12 @@
 # Docs Update Log
 
 ## 2026-12-17
+* **Update**: [Extension](../design/EXTENSION.md) and guides: in Firefox, an install without the prompt has no site access until it is turned on in about:addons.
+* **Update**: [Extension](../design/EXTENSION.md): Back or Forward to an article opens the reader where the reading stopped, as on Android.
+* **Update**: [Extension](../design/EXTENSION.md): an Images button in the reader's header and the same choice in Aa, off by default and global, as in the app; the article's https images, without Prosa's filter lists.
+* **Update**: [Extension](../design/EXTENSION.md): Ctrl+P in the reader prints the article on as many pages as it needs; the browser's own Print gives the original page, not one screen of the reader and blank pages.
+* **Add**: [Extension specification](../design/EXTENSION.md), moved out of design/SPEC.md, with what differs from the app and between Chrome and Firefox.
+* **Add**: Firefox build of the extension (`extension/dist-firefox`), its test `npm run extension:test:firefox` over WebDriver BiDi, and the Firefox steps in the [README](../README.md#desktop-extension-experiment) and the [English](../site/guide.html#desktop) and [Italian](../site/it/guida.html#desktop) guides.
 * **Update**: [Chrome extension](../README.md#desktop-extension-experiment) marks the content script with its version and checks repeated navigation in open tabs after updates.
 * **Update**: [Chrome extension](../design/SPEC.md#desktop-extension-local-chrome-experiment) shows reading progress and Back to top, links to the website and retires stale scripts after an update.
 * **Update**: [Chrome menu](../design/SPEC.md#desktop-extension-local-chrome-experiment) saves the current view for a site or clears the preference.

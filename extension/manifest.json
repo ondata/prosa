@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Prosa",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "__MSG_description__",
   "default_locale": "en",
   "icons": { "32": "32x32.png", "64": "64x64.png", "128": "128x128.png" },
@@ -22,6 +22,6 @@
     "matches": ["https://*/*", "http://*/*"]
   }],
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self'; img-src 'self' https:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
   }
 }
