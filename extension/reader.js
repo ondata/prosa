@@ -49,6 +49,10 @@ function copy(text) {
   }
 }
 
+// A jump to a note or a section stops below the header, which is taller when it wraps or Aa is open.
+const header = document.querySelector('header');
+new ResizeObserver(() => { document.documentElement.style.scrollPaddingTop = header.offsetHeight + 16 + 'px'; }).observe(header);
+
 function readingProgress() {
   const button = byId('to-top');
   const line = byId('progress');

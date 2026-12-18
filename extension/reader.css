@@ -1,4 +1,4 @@
-html { overscroll-behavior: contain; scroll-padding-top: 5rem; }
+html { overscroll-behavior: contain; }
 header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--border); font: 16px/1.4 var(--font-ui); }
 .bar, #settings:not([hidden]) { display: flex; align-items: center; gap: 8px; max-width: 38rem; margin: auto; padding: 8px 1.5rem; }
 .bar .brand { margin: 0 auto 0 0; font-size: 24px; }
