@@ -1,0 +1,3 @@
+New: Copy as Markdown, in the menu, copies the whole article, to paste it in a note, a message or an AI app. Select a passage in reading mode to copy only that. Links and bold text stay.
+The menu opens in full, with every entry in view.
+Fixes: in reading mode an article keeps its table of contents, and the line that follows a post's title.

@@ -1,0 +1,3 @@
+Novità: Copia in Markdown, nel menu, copia tutto l'articolo, per incollarlo in una nota, in un messaggio o in un'app di intelligenza artificiale. Seleziona un brano in modalità lettura per copiare solo quello. Link e grassetti restano.
+Il menu si apre per intero, con tutte le voci in vista.
+Correzioni: in modalità lettura un articolo conserva il suo indice e la riga che segue il titolo di un post.
