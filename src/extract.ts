@@ -2,7 +2,7 @@ import { imageUrls, openGraphImage } from './images.ts';
 import { toMarkdown } from './markdown.ts';
 import { declared, note as noteOf, noteFileName, type NoteInput } from './note.ts';
 import { selectedMarkdown } from './selection.ts';
-import { ampCanonical, extractArticle, fullTitle, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
 // null means: show the original page (not an article, a consent wall to answer there, or a subscribers' preview).
@@ -14,7 +14,7 @@ export function extract(readAmp = false) {
   if (isStillLoading(document)) return 'loading';
   const canonical = readAmp ? null : ampCanonical(document);
   if (canonical) return { canonical };
-  if (!mayBeArticle(document) || isConsentWall(document)) return null;
+  if (!mayBeArticle(document) || isConsentWall(document) || isApplication(document)) return null;
   const article = extractArticle(document);
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
   if (isCollection(document, article.content, article.textContent ?? '')) return null;

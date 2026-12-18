@@ -78,7 +78,7 @@ The insets listener stays. With the bar at the bottom, the padding for `ime()` l
 
 Also set the `selected`/`activated` state for accessibility services (equivalent to `aria-pressed`). Remove the comment about the "faces" in `update()`.
 
-**Tap when reading is not available** (#206): the extraction runs again on the page already loaded, without reloading it, because some pages add their text after reporting themselves loaded. If it finds the article, the reading view opens; otherwise a snackbar says why: a consent wall to answer on the page (`reader_consent_wall`), an article for subscribers (`reader_paywalled`), or a page that is not an article (`reader_not_article`).
+**Tap when reading is not available** (#206): the extraction runs again on the page already loaded, without reloading it, because some pages add their text after reporting themselves loaded. If it finds the article, the reading view opens; otherwise a snackbar says why: a consent wall to answer on the page (`reader_consent_wall`), an article for subscribers (`reader_paywalled`), or a page that is not an article (`reader_not_article`): a home page, a list, search results, a web application such as a webmail. How each is recognised is in [Hard sites](../docs/hard-sites.md).
 
 **Switching view keeps the place.** Each view opens again where it was left: the original page stays loaded underneath, and the reading view, drawn again, returns to the paragraph that was at the top of the screen (`lettura.keep()` in `main.ts`), not to a pixel position, which images still to load would move. The two views do not follow each other: the place in one is not looked for in the other.
 

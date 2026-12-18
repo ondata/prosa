@@ -123,5 +123,10 @@
     "url": "https://geodati.gov.it/geoportale/notizie",
     "expect": "not-article",
     "why": "A list of ten news items, under the 30 linked headings of a home page: Readability took the first one and the others were lost (issue #404)."
+  },
+  {
+    "url": "https://geodati.gov.it/geoportale/visualizzazione-metadati?keyword=INSPIRETheme_s:(%22Copertura%20del%20suolo%22%20OR%20%22Land%20cover%22)",
+    "expect": "not-article",
+    "why": "Fifteen search results with long descriptions, whose titles are not headings: they read as one long article (issue #407)."
   }
 ]
