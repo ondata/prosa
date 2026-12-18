@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 * **Update**: [Extension](../design/EXTENSION.md): a **Share** button in the reader's header, with the system's share window or, where there is none, a copy of the address.
+* **Update**: [Workflow](workflow.md): the desktop extension is released ready to load, as zips on a pre-release of its own; its [README](../extension/README.md) is now a guide for those who want to try it, also [in Italian](../extension/README_it.md).
 * **Update**: [Hard sites](hard-sites.md), [SPEC](../design/SPEC.md), [Extension](../design/EXTENSION.md): search results and web applications, such as a webmail, stay the original page (#407).
 * **Update**: [Hard sites](hard-sites.md): `npm run sites` reads a page as soon as its text stops changing, and why not more tabs.
 * **Update**: [Hard sites](hard-sites.md): a list of news, or an app, of which one item or a leftover can be extracted stays the original page (geodati.gov.it, #404), and how the rule was measured.

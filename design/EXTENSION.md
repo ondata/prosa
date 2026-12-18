@@ -44,7 +44,7 @@ One build gives two folders with the same files: `extension/dist` for Chrome, `e
 | Background | Service worker | Event page (`background.scripts`) |
 | Identity | Given by Chrome to the unpacked folder | `prosa@ondata.github.io` in `browser_specific_settings.gecko`; Firefox 147 or later, the first with the Navigation API, which notices address changes within a page |
 | Data collection statement | — | `data_collection_permissions: none`, required by addons.mozilla.org |
-| Installation | **Load unpacked** in `chrome://extensions` | An unlisted build signed by addons.mozilla.org, installed from the `.xpi` file; for a quick try, **Load Temporary Add-on** in `about:debugging`, gone at the next restart |
+| Installation | The zip of a release, extracted: **Load unpacked** in `chrome://extensions` | An unlisted build signed by addons.mozilla.org, installed from the `.xpi` file; for a quick try, the zip of a release with **Load Temporary Add-on** in `about:debugging`, gone at the next restart |
 | Toolbar button | On the toolbar's extension menu until pinned | `action.default_area: navbar`: on the toolbar from installation; an existing install keeps its place |
 | Site access | Granted with the extension | Optional under Manifest V3: granted when the install prompt is accepted; an install that skips the prompt (a file in the profile's `extensions` folder) starts without it, to be turned on in `about:addons` › Prosa › Permissions |
 | After an update | Open tabs keep the old script until they are reloaded; it lets the page go on its next event | The new version runs at once in open tabs; it first removes the reader and scroll lock the old one left |
