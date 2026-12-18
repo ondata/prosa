@@ -1,5 +1,10 @@
 # Docs Update Log
 
+## 2026-12-18
+* **Update**: [Extension](../design/EXTENSION.md): email and phone links work in the reader, and Back keeps the place also where the address changes without loading a page.
+* **Update**: privacy pages ([English](../site/privacy.html#extension), [Italian](../site/it/privacy.html#estensione)): what the extension can access, what it keeps and how to clear it.
+* **Update**: the home page and the guide's table of contents do not point to the extension while it is being debugged; its section of the guide stays.
+
 ## 2026-12-17
 * **Update**: [Extension](../design/EXTENSION.md) and guides: in Firefox, an install without the prompt has no site access until it is turned on in about:addons.
 * **Update**: [Extension](../design/EXTENSION.md): Back or Forward to an article opens the reader where the reading stopped, as on Android.

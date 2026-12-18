@@ -8,10 +8,13 @@ const pictures = '<figure><img src="https://example.invalid/carta.jpg" width="60
   '<figcaption>La carta del fiume</figcaption></figure><img src="https://example.invalid/pixel.gif" width="1" height="1">' +
   '<img src="http://example.invalid/vecchia.jpg" width="600" height="400" alt="Una carta vecchia">' +
   '<p>Continua con <a href="/article">un altro articolo</a>.</p>';
+// The browser opens the first three; a page cannot send the reader to another program or an extension's page.
+const links = '<p>Continua con <a href="/article">un altro articolo</a>, <a href="mailto:carte@example.invalid">scrivi</a> o ' +
+  '<a href="tel:+390236020068">chiama</a>, <a href="whatsapp://send?text=ciao">condividi</a> o <a href="chrome-extension://abc/popup.html">apri</a>.</p>';
 export const server = createServer(({ url }, res) => {
   const consent = url === '/consent' ? '<div id="didomi-host"><button>Abbonati</button></div>' : '';
   const meta = url === '/paywall' ? '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false}</script>' : '';
-  const body = url === '/paywall' ? story().split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story()) + ', 400)</script>' : story(url === '/article' ? 60 : 12) + (url === '/links' ? '<p>Continua con <a href="/article">un altro articolo</a>.</p>' : '') + (url === '/pictures' ? pictures : '');
+  const body = url === '/paywall' ? story().split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story()) + ', 400)</script>' : story(url === '/article' ? 60 : 12) + (url === '/links' ? links : '') + (url === '/pictures' ? pictures : '');
   // A site that allows no frames must not keep its readers out of the reader.
   const csp = url === '/no-frames' ? { 'Content-Security-Policy': "frame-src 'none'" } : {};
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...csp });

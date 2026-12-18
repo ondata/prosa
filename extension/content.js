@@ -13,8 +13,7 @@ const siteKey = 'manual:' + site;
 const page = () => location.href.split('#')[0];
 let current = page();
 // Back or Forward to this page: the reader returns to where the person stopped reading.
-const landing = current;
-const returned = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+let returned = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
 let dismissed = false;
 let active;
 let revision = 0;
@@ -113,7 +112,7 @@ function show(article, settings) {
   active = { dialog, host, port, timeout, observer, lock };
   // Only this frame receives the private port. No window messages from the site can change preferences.
   frame.addEventListener('load', () => {
-    frame.contentWindow.postMessage({ article, prefs: settings.appearance, auto: !settings[siteKey], back: returned && current === landing },
+    frame.contentWindow.postMessage({ article, prefs: settings.appearance, auto: !settings[siteKey], back: returned },
       new URL(readerUrl).origin, [port2]);
   }, { once: true });
   port.onmessage = ({ data }) => {
@@ -205,10 +204,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 });
 
 // Same-document navigation can replace the article without reloading the tab. Ignore note fragments.
-function navigate() {
+function navigate(event) {
   if (!connected() || page() === current) return;
   close();
   current = page();
+  returned = event.navigationType === 'traverse' || event.type === 'popstate';
   dismissed = false;
   retry = setTimeout(() => read(), 400);
 }

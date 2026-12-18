@@ -8,7 +8,7 @@ timestamp: 2026-12-17
 
 # Prosa desktop extension — specification
 
-The extension brings Prosa's reading view to Chrome and Firefox on a computer. It shares the extraction (`src/extract.ts`), the sanitiser and the reading view (`src/main.ts`, `src/styles.css`) with the Android app, and is built from `extension/` by `npm run extension`. For what the Android app does, see [design/SPEC.md](SPEC.md). For colours, type and sizes, see the "Chrome extension experiment" section of [DESIGN.md](../DESIGN.md). It is an experiment: it is not in any store.
+The extension brings Prosa's reading view to Chrome and Firefox on a computer. It shares the extraction (`src/extract.ts`), the sanitiser and the reading view (`src/main.ts`, `src/styles.css`) with the Android app, and is built from `extension/` by `npm run extension`. For what the Android app does, see [design/SPEC.md](SPEC.md). For colours, type and sizes, see the "Chrome extension experiment" section of [DESIGN.md](../DESIGN.md). It is an experiment: it is not in any store. While it is being debugged, the home page and the guide's table of contents do not point to its section of the guide.
 
 # Where it differs from the app
 
@@ -20,7 +20,7 @@ The extension brings Prosa's reading view to Chrome and Firefox on a computer. I
 | Back to the original | Reading/original button | **Original**, **Esc**, or the menu |
 | Preferred view per site | Touch and hold the button, or the menu; listed in History › Choices per site | **Always read…** / **Always show the original…** in the menu, and the **Automatic reading on this site** checkbox in **Aa**; no list |
 | Images | Off by default, a button in the bar and a choice in Reading appearance (phase 8); every address checked against Prosa's filter lists | Off by default, a button in the reader's header and a choice in **Aa**; every https image of the article, with no lists of Prosa's own: the browser blocks what it blocks |
-| Links in the article | Open in the site view | Open in the same tab, like any link; notes scroll in the reader |
+| Links in the article | Open in the site view; links to other apps go to Android | Web, email and phone links open as in any tab; links to other programs are left as text; notes scroll in the reader |
 | Blocking trackers and ads | Yes | No: the browser does it, or doesn't |
 | History, search, quote card, Share text, Save as Markdown, find in page, downloads | Yes | No: the browser's own, where it has them |
 | Reading-mode indicator | The button's state | An **ON** badge on the toolbar icon, for each tab |
@@ -53,7 +53,7 @@ The toolbar and extension list use the app icon. On HTTP and HTTPS pages with si
 
 Reading covers the same tab with a separate local document. Keep the original running and lock its scroll only while the reader is open. The toolbar icon opens a menu and carries an **ON** badge only while the reader is visible in that tab, including after a manual toggle. Closing the reader clears the badge. **Original** or **Esc** returns to the page without reopening reading until the next navigation or explicit toggle. Article links open in the tab and notes scroll in the reader.
 
-As on Android (`readerScroll`), the background keeps how far each article was read, in CSS pixels by address, in `storage.session`: in memory, gone when the browser closes. The reader sends its position at the end of each scroll. Reaching the page with Back or Forward (navigation type `back_forward`) opens the reader at that position once it shows and its fonts have loaded; any other visit starts at the top. The reader asks the background because Firefox gives its frame no `storage.session`.
+As on Android (`readerScroll`), the background keeps how far each article was read, in CSS pixels by address, in `storage.session`: in memory, gone when the browser closes. The reader sends its position at the end of each scroll. Reaching the page with Back or Forward (navigation type `back_forward`, or `traverse` when the address changes within one document) opens the reader at that position once it shows and its fonts have loaded; any other visit starts at the top. The reader asks the background because Firefox gives its frame no `storage.session`.
 
 When a new version starts in a tab, it removes any reader and scroll lock an earlier version left there, so one reader is open at most and **Esc** always gives the page back.
 

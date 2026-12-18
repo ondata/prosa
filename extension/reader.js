@@ -99,10 +99,11 @@ window.addEventListener('message', async (event) => {
     chrome.runtime.sendMessage({ place: article.url, scroll: Math.round(scrollY) }).catch(() => {});
   });
   readingProgress();
-  // Turning images on or off draws the article again: its links need this each time.
+  // Turning images on or off draws the article again: its links need this each time. The browser opens web, email and
+  // phone links; a link to another program, which Android would hand over, is left as text.
   function links() {
     for (const link of document.querySelectorAll('main a[href]')) {
-      if (!webUrl(link.href)) link.removeAttribute('href');
+      if (!webUrl(link.href) && !['mailto:', 'tel:'].includes(link.protocol)) link.removeAttribute('href');
       else {
         link.target = '_top';
         link.rel = 'noopener noreferrer';

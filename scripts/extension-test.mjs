@@ -161,6 +161,10 @@ try {
   await visit('/no-frames');
   await reading();
   console.log('OK a page that allows no frames still opens in reading mode');
+  await visit('/links');
+  assert.equal(await evaluate(await reading(13), '[...document.querySelectorAll("main a[href]")].map(a => a.target + " " + a.href).join()'),
+    '_top ' + origin + '/article,_top mailto:carte@example.invalid,_top tel:+390236020068');
+  console.log('OK email and phone links stay, other programs are left out');
   await visit('/article');
   const long = await reading(60);
   await evaluate(long, 'new Promise(done => { scrollTo(0, 3000); requestAnimationFrame(() => done(true)) })');
@@ -175,6 +179,20 @@ try {
   const anew = await reading(60);
   await sleep(300);
   assert.equal(await evaluate(anew, 'scrollY'), 0);
+  // The same within one document, where the address changes without loading a page.
+  const place = await evaluate(anew, 'new Promise(done => { addEventListener("scrollend", () => done(scrollY), { once: true }); scrollTo(0, 2000) })');
+  await evaluate(tab, 'history.pushState(null, "", "/article?next"); true');
+  await reading(60);
+  await evaluate(tab, 'history.back(); true');
+  await waitFor(() => evaluate(tab, 'location.search === ""'));
+  const back = await reading(60);
+  await waitFor(async () => Math.abs(await evaluate(back, 'scrollY') - place) < 2);
+  await evaluate(tab, 'history.pushState(null, "", "/article?next"); true');
+  await reading(60);
+  await evaluate(tab, 'history.pushState(null, "", "/article"); true');
+  const pushed = await reading(60);
+  await sleep(300);
+  assert.equal(await evaluate(pushed, 'scrollY'), 0);
   console.log('OK Back returns to where reading stopped, a new visit starts at the top');
   await visit('/pictures');
   const pictured = await reading(13);
