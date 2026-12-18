@@ -2,7 +2,7 @@ import { imageUrls, openGraphImage } from './images.ts';
 import { toMarkdown } from './markdown.ts';
 import { declared, note as noteOf, noteFileName, type NoteInput } from './note.ts';
 import { selectedMarkdown } from './selection.ts';
-import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
 // null means: show the original page (not an article, a consent wall to answer there, or a subscribers' preview).
@@ -17,6 +17,7 @@ export function extract(readAmp = false) {
   if (!mayBeArticle(document) || isConsentWall(document)) return null;
   const article = extractArticle(document);
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
+  if (isCollection(document, article.content, article.textContent ?? '')) return null;
   const lead = openGraphImage(document, location.href);
   const urls = images(article.content);
   return { images: lead && !urls.includes(lead.src) ? [...urls, lead.src] : urls, lead, title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '', siteName: article.siteName ?? '', ...declared(document) };

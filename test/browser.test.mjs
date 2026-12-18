@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { ampCanonical, extractArticle, fullTitle, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
 import { toMarkdown } from '../src/markdown.ts';
 import { placeIn } from '../src/places.ts';
@@ -693,6 +693,55 @@ test('a page that declares itself an article is not a list, however many linked 
   assert.equal(mayBeArticle(doc('<meta property="og:type" content="article">')), true, 'og:type article');
   assert.equal(mayBeArticle(doc('<script type="application/ld+json">{"@type":"NewsArticle"}</script>')), true, 'a JSON-LD article');
   assert.equal(mayBeArticle(doc('<meta property="og:type" content="website">')), false, 'a website with 43 linked headings is still a list');
+});
+
+test('a list of news, or an app, is not an article though one item can be extracted (geodati.gov.it, issue #404)', () => {
+  const text = 'La Regione ha lanciato la nuova infrastruttura per i dati geografici, che consente di condividerli e di usarli in tutto il territorio. ';
+  const item = (n) => `<div class="item"><h2><a href="/notizie/${n}">Notizia ${n}</a></h2><p>${text.repeat(2)}</p><a href="/notizie/${n}">Leggi tutto</a></div>`;
+  const doc = (body, head = '', shown = 0) => {
+    const { document } = new JSDOM(`<html><head><title>Notizie</title>${head}</head><body><main>${body}</main></body></html>`, { url: 'https://example.test/notizie' }).window;
+    document.body.innerText = 'a'.repeat(shown); // jsdom does not lay the page out
+    return document;
+  };
+  const collection = (page, content, words = 'a'.repeat(1500)) => isCollection(page, content, words);
+  const ld = (data) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+  const story = `<p>${text.repeat(2)}</p>`.repeat(6);
+
+  assert.equal(collection(doc(''), item(1)), true, 'one item, whose heading leads to its page');
+  assert.equal(collection(doc(''), item(1) + '<h3>Filtri</h3><h3>Argomenti</h3>'), true, 'one heading in three');
+  assert.equal(collection(doc(''), item(1) + '<h3>Filtri</h3><h3>Argomenti</h3><h3>Date</h3>'), false, 'one heading in four');
+  assert.equal(collection(doc(''), `<h2><a href="#uno">Uno</a></h2>${story}`), false, 'a heading that links to itself');
+  assert.equal(collection(doc(''), `<h2><a href="https://[">Uno</a></h2>${story}`), false, 'a broken address');
+  assert.equal(collection(doc(''), `${story}<h3><a href="/autori/rossi">Rossi</a></h3>`, 'a'.repeat(6800)), false, 'one linked heading, as the author, in a long text');
+
+  const type = (...types) => ld({ '@graph': types.map((name) => ({ '@type': name })) });
+  assert.equal(collection(doc('', type('CollectionPage')), story), true, 'it says it is a collection');
+  assert.equal(collection(doc('', ld([{ '@type': ['WebPage', 'CollectionPage'] }])), story), true, 'among other types');
+  assert.equal(collection(doc('', type('CollectionPage', 'NewsArticle')), story), false, 'and an article too');
+  assert.equal(collection(doc('', ld({ '@type': 'WebPage', isPartOf: { '@type': 'CollectionPage' } })), story), false, 'a part of a collection');
+  assert.equal(collection(doc('', '<script type="application/ld+json">{broken</script>'), story), false, 'JSON-LD that cannot be read');
+
+  assert.equal(collection(doc('', '', 5000), '<p>Cookie</p>', 'a'.repeat(300)), true, 'a notice, out of a whole page');
+  assert.equal(collection(doc('', '', 1100), '<p>Avviso</p>', 'a'.repeat(300)), false, 'a short page');
+  assert.equal(collection(doc('', type('NewsArticle'), 5000), '<p>Avviso</p>', 'a'.repeat(300)), false, 'a short article that says so');
+  assert.equal(collection(doc('', '', 9000), story, 'a'.repeat(1200)), false, 'enough text');
+});
+
+test('the extraction leaves a list of news as it is (issue #404)', async () => {
+  const run = async (body) => {
+    const { window } = new JSDOM(`<html><head><title>Notizie</title></head><body><main>${body}</main></body></html>`, { url: 'https://example.test/notizie' });
+    await new Promise((resolve) => window.addEventListener('load', resolve));
+    const before = { document: globalThis.document, location: globalThis.location, DOMParser: globalThis.DOMParser };
+    Object.assign(globalThis, { document: window.document, location: window.location, DOMParser: window.DOMParser });
+    try {
+      return extract();
+    } finally {
+      Object.assign(globalThis, before);
+    }
+  };
+  const text = '<p>La Regione ha lanciato la nuova infrastruttura per i dati geografici, che consente di condividerli, di aggiornarli e di usarli in tutto il territorio, con regole comuni.</p>';
+  assert.equal(await run(`<div><h2><a href="/notizie/1">Il nuovo portale</a></h2>${text.repeat(5)}</div>`), null);
+  assert.match((await run(`<div><h2>Il nuovo portale</h2>${text.repeat(5)}</div>`)).content, /infrastruttura/);
 });
 
 test('an AMP page names its regular page, to be read instead (issue #283)', () => {
