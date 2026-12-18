@@ -6,11 +6,26 @@ async function save({ text, name }) {
   const url = URL.createObjectURL ? URL.createObjectURL(new Blob([text], { type: 'text/markdown' }))
     : 'data:text/markdown;charset=utf-8,' + encodeURIComponent(text);
   try {
-    await chrome.downloads.download({ url, filename: name, saveAs: true });
+    const id = await chrome.downloads.download({ url, filename: name, saveAs: true });
+    if (url.startsWith('blob:')) void release(id, url);
     return true;
   } catch (error) {
+    if (url.startsWith('blob:')) URL.revokeObjectURL(url);
     return /cancel/i.test(error.message);
   }
+}
+
+// The browser reads a blob until its file is written: let go of the article only then.
+async function release(id, url) {
+  const done = (change) => {
+    if (change.id !== id || !change.state || change.state.current === 'in_progress') return;
+    chrome.downloads.onChanged.removeListener(done);
+    URL.revokeObjectURL(url);
+  };
+  chrome.downloads.onChanged.addListener(done);
+  // A short file can be finished before anyone listens.
+  const [download] = await chrome.downloads.search({ id });
+  done({ id, state: { current: download?.state ?? 'complete' } });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {

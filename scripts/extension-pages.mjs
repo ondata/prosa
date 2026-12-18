@@ -37,7 +37,8 @@ export async function markdown(view, { evaluate, click, waitFor, background, out
   assert.ok(copied.includes('[un altro articolo](' + origin + '/article)'));
   assert.notEqual(await evaluate(view, 'document.querySelector("#said").textContent'), '');
   await evaluate(outside, '(() => { const { downloads } = ' + background + '.chrome; const real = downloads.download.bind(downloads); ' +
-    'downloads.download = (options) => { ' + background + '.asked = { name: options.filename, saveAs: options.saveAs }; return real({ ...options, saveAs: false }); }; return true; })()');
+    'downloads.download = (options) => { ' + background + '.asked = { name: options.filename, saveAs: options.saveAs }; return real({ ...options, saveAs: false }); }; ' +
+    'const { URL } = ' + background + '; const revoke = URL.revokeObjectURL; if (revoke) URL.revokeObjectURL = (url) => { ' + background + '.released = url; revoke.call(URL, url); }; return true; })()');
   await click(view, '#save');
   const asked = JSON.parse(await waitFor(() => evaluate(outside, 'JSON.stringify(' + background + '.asked)')));
   assert.equal(asked.saveAs, true);
@@ -49,5 +50,11 @@ export async function markdown(view, { evaluate, click, waitFor, background, out
   assert.equal(saved.split('\n---\n\n')[1].trim(), copied.replace(origin + '/links\n\n', '').trim());
   assert.ok(saved.includes('è il nome dei luoghi'));
   assert.equal(await evaluate(view, 'document.querySelector("#said").textContent'), '');
+  // Firefox saves from a blob, to be released once the file is written. Chrome's worker has none.
+  await waitFor(() => evaluate(outside, '!' + background + '.URL.revokeObjectURL || ' + background + '.released?.startsWith("blob:") === true'));
+  // After a refused copy, the next one is the person's own.
+  await evaluate(view, 'document.execCommand = () => false; true');
+  await click(view, '#copy');
+  assert.equal(await evaluate(view, 'document.dispatchEvent(new ClipboardEvent("copy", { cancelable: true, clipboardData: new DataTransfer() }))'), true);
   console.log('OK the article is copied as Markdown, and saved with its frontmatter through the save window');
 }

@@ -34,12 +34,18 @@ for (const [value, name] of Object.entries(it
 // The copy event needs no permission, and unlike navigator.clipboard a site's own policy cannot turn it off in this frame.
 function copy(text) {
   let copied = false;
-  document.addEventListener('copy', (event) => {
+  const fill = (event) => {
     event.clipboardData.setData('text/plain', text);
     event.preventDefault();
     copied = true;
-  }, { once: true });
-  return document.execCommand('copy') && copied;
+  };
+  document.addEventListener('copy', fill);
+  try {
+    return document.execCommand('copy') && copied;
+  } finally {
+    // A refused command fires no event: the next copy must be the person's own.
+    document.removeEventListener('copy', fill);
+  }
 }
 
 function readingProgress() {
