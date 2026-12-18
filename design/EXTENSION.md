@@ -16,12 +16,13 @@ The extension brings Prosa's reading view to Chrome and Firefox on a computer. I
 | --- | --- | --- |
 | What it is | A browser, with its own site view | A reader on top of the browser's own tab |
 | Reading view | Replaces the site view in the app | Covers the same tab with a separate local document; the original keeps running underneath |
-| Controls | Bottom bar, menu as a bottom sheet | Sticky header in the reader (**Aa**, **Original**) and a menu from the toolbar icon |
+| Controls | Bottom bar, menu as a bottom sheet | Sticky header in the reader (**Share**, **Images**, **Aa**, **Original**) and a menu from the toolbar icon |
 | Back to the original | Reading/original button | **Original**, **Esc**, or the menu |
 | Preferred view per site | Touch and hold the button, or the menu; listed in History › Choices per site | **Always read…** / **Always show the original…** in the menu, and the **Automatic reading on this site** checkbox in **Aa**; no list |
 | Images | Off by default, a button in the bar and a choice in Reading appearance (phase 8); every address checked against Prosa's filter lists | Off by default, a button in the reader's header and a choice in **Aa**; every https image of the article, with no lists of Prosa's own: the browser blocks what it blocks |
 | Links in the article | Open in the site view; links to other apps go to Android | Web, email and phone links open as in any tab; links to other programs are left as text; notes scroll in the reader |
 | Blocking trackers and ads | Yes | No: the browser does it, or doesn't |
+| Share | In the menu: the address, to Android's share sheet | A button in the reader's header: title and address, to the system's share window; where there is none, as in Firefox 156, it copies the address |
 | Copy as Markdown | In the menu, and on selected text | In **Aa**, the whole article only |
 | Save as Markdown | In the folder chosen the first time | In **Aa**; the browser's **Save as** window asks for folder and name each time |
 | History, search, quote card, Share text, find in page, downloads | Yes | No: the browser's own, where it has them |
@@ -64,6 +65,8 @@ In the desktop reader, the progress line spans the bottom edge of the viewport i
 **Ctrl+P** (**Cmd+P** on a Mac) in the reader prints the reader's own document: the article on as many pages as it needs, without the header. The browser's own Print, from its menu, prints the tab: the reader is left out of it, so the original page prints as it would without Prosa. Printing the tab with the reader in it gave one screen of the article and blank pages.
 
 The menu shows the current view, the host and the saved preference. **Prosa website** opens the home page in the menu language in a new tab, even when reading is unavailable. **Show original** and **Open in reading mode** apply to this page alone. Offer **Always read articles on this site** in reading mode or **Always show the original on this site** on the original. Hide that action when already saved. **Clear preference** removes an explicit choice. With no preference, future visits use automatic reading. A site preference never forces a non-article (a list, search results, a web application such as a webmail: the same rules as the app, in [Hard sites](../docs/hard-sites.md)) into reading mode or switches other open tabs.
+
+The **Share** button, left of **Images**, is round, with the app's share icon. It calls `navigator.share` with the title and the address; the reader's frame has `allow="web-share"`. When the browser has no share window (Firefox 156 on a computer; Firefox Nightly has it, December 2026) or the site's Permissions-Policy turns it off, it copies the address and **Link copied** shows under the header for four seconds, announced by screen readers. Closing the window without choosing does nothing.
 
 The **Images** button, left of **Aa**, shows or hides the article's images for every site, like the app's (phase 8): one global choice, off at first. Hidden: the image icon with a diagonal line, `aria-pressed="false"`. Shown: a solid teal circle without the line, `aria-pressed="true"`. Changing it draws the article again at the same paragraph. Shown images are the article's own https addresses and the page's Open Graph image, with the app's rules (phase 8.4): no tracking pixels under 2×2 px, `referrerpolicy="no-referrer"`, captions only with their image. The reader's CSP allows `img-src 'self' https:`. The original page has already loaded these images, so showing them changes what is shown, not what is downloaded.
 

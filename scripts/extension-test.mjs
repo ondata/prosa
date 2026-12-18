@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { markdown, origin, server } from './extension-pages.mjs';
+import { markdown, origin, server, share } from './extension-pages.mjs';
 
 const profile = mkdtempSync(join(tmpdir(), 'prosa-extension-'));
 // DevTools' own download folder would ignore the name the extension asks for.
@@ -217,6 +217,7 @@ try {
   console.log('OK images on and off, from the header and from Aa, for every page');
   await visit('/links');
   const click = (view, button) => evaluate(view, 'document.querySelector("' + button + '").click(); true', true);
+  await share(await reading(13), '/links', { evaluate, click, waitFor });
   await markdown(await reading(13), { evaluate, click, waitFor, background: 'globalThis', outside: worker, downloads: profile });
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);

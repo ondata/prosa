@@ -27,6 +27,27 @@ export const server = createServer(({ url }, res) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 export const origin = 'http://127.0.0.1:' + server.address().port;
 
+// The share window cannot open here: check what it is asked for, and the copy when the browser or the site has none.
+export async function share(view, path, { evaluate, click, waitFor }) {
+  await evaluate(view, 'addEventListener("copy", (event) => { window.sharedLink = event.clipboardData.getData("text/plain"); }); ' +
+    'window.answer = null; Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => { window.asked = data; if (window.answer) throw new DOMException("", window.answer); } }); true');
+  const said = () => evaluate(view, 'document.querySelector("#shared").textContent');
+  await click(view, '#share');
+  assert.deepEqual(JSON.parse(await evaluate(view, 'JSON.stringify(window.asked)')), { title: 'Leggere il paesaggio', url: origin + path });
+  await evaluate(view, 'window.answer = "AbortError"; true');
+  await click(view, '#share');
+  await evaluate(view, 'new Promise((done) => setTimeout(() => done(true), 100))');
+  assert.equal(await evaluate(view, 'window.sharedLink ?? ""'), '', 'closing the window copies nothing');
+  assert.equal(await said(), '');
+  for (const none of ['window.answer = "NotAllowedError"', 'Object.defineProperty(navigator, "share", { value: undefined })']) {
+    await evaluate(view, 'window.sharedLink = ""; document.querySelector("#shared").textContent = ""; ' + none + '; true');
+    await click(view, '#share');
+    await waitFor(async () => await said() !== '');
+    assert.equal(await evaluate(view, 'window.sharedLink'), origin + path, none);
+  }
+  console.log('OK Share asks for the system window with title and address, or copies the address');
+}
+
 // "Copy as Markdown" and "Save as Markdown" on /links. The save window cannot open here: check that it is asked for,
 // then let the browser write the file. `background` is the expression that reaches the background's globals.
 export async function markdown(view, { evaluate, click, waitFor, background, outside, downloads }) {

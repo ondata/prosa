@@ -2,9 +2,11 @@ html { overscroll-behavior: contain; scroll-padding-top: 5rem; }
 header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--border); font: 16px/1.4 var(--font-ui); }
 .bar, #settings:not([hidden]) { display: flex; align-items: center; gap: 8px; max-width: 38rem; margin: auto; padding: 8px 1.5rem; }
 .bar .brand { margin: 0 auto 0 0; font-size: 24px; }
+#shared:not(:empty) { position: absolute; top: calc(100% + 8px); right: max(1.5rem, 50% - 19rem); padding: 8px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 24px; }
+.bar { flex-wrap: wrap; justify-content: end; }
 #settings { flex-wrap: wrap; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
-#images { display: grid; place-items: center; padding: 0; width: 48px; }
+#images, #share { display: grid; place-items: center; padding: 0; width: 48px; }
 #images[aria-pressed=true], #images[aria-pressed=true]:hover { color: var(--bg); background: var(--accent); }
 #images[aria-pressed=true] .off { display: none; }
 button, select { font: inherit; color: var(--text); background: var(--code-bg); border: none; border-radius: 24px; padding: 0 16px; min-height: 48px; min-width: 48px; cursor: pointer; }

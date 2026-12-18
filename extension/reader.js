@@ -17,6 +17,7 @@ label('smaller', it ? 'Riduci il testo' : 'Smaller text');
 label('larger', it ? 'Ingrandisci il testo' : 'Larger text');
 label('font', it ? 'Carattere' : 'Typeface');
 label('theme', it ? 'Tema' : 'Theme');
+label('share', it ? 'Condividi' : 'Share');
 label('images', it ? 'Immagini' : 'Images');
 label('pictures', it ? 'Immagini nell’articolo' : 'Images in the article');
 byId('original').textContent = it ? 'Originale' : 'Original';
@@ -184,6 +185,22 @@ window.addEventListener('message', async (event) => {
       save: { text: note({ ...article, created }), name: noteFileName(article.title, created) },
     }).catch(() => false);
     if (!saved) byId('said').textContent = it ? 'Non è stato possibile salvare l’articolo' : 'The article could not be saved';
+  };
+  // The system's share window, with the title and the address as in the app. Some browsers have none (Firefox 156 on a
+  // computer), and a site's own policy can turn it off in this frame: then the address is copied.
+  let notice;
+  byId('share').onclick = async () => {
+    if (navigator.share) {
+      try {
+        return await navigator.share({ title: article.title, url: article.url });
+      } catch (error) {
+        if (error.name !== 'NotAllowedError') return; // closed without choosing
+      }
+    }
+    byId('shared').textContent = copy(article.url) ? (it ? 'Link copiato' : 'Link copied')
+      : (it ? 'Non è stato possibile copiare il link' : 'The link could not be copied');
+    clearTimeout(notice);
+    notice = setTimeout(() => { byId('shared').textContent = ''; }, 4000);
   };
   byId('original').onclick = () => port.postMessage('close');
   document.addEventListener('keydown', (event) => {
