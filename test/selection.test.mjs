@@ -12,7 +12,7 @@ const article = document.querySelector('article');
 renderArticle(`<h2>Il faro</h2><p id="a">Un faro guida le <strong>navi in porto</strong>, dice <a href="https://altro.example/x">la guida</a>.<a href="#nota">[1]</a></p>
   <p id="b">La sua luce si vede da lontano.</p><ul><li>torre</li><li>lanterna</li><li>lente</li></ul>
   <pre><code>accendi()\nruota()</code></pre><table><tr><td>Altezza</td><td>77 m</td></tr><tr><td>Anno</td><td>1543</td></tr></table>
-  <p id="nota">Nota.</p>`, URL, article, 'altro sito');
+  <blockquote><p>Chi naviga guarda la luce.</p><p>Chi resta la accende.</p></blockquote><p id="nota">Nota.</p>`, URL, article, 'altro sito');
 
 const find = (text) => {
   const walker = document.createTreeWalker(article, 4);
@@ -41,6 +41,11 @@ test('words inside one element keep its link or emphasis, not its heading or bul
   assert.equal(select('la guid'), '[la guid](https://altro.example/x)');
   assert.equal(select('faro'), 'faro');
   assert.equal(select('lanterna'), 'lanterna');
+});
+
+test('a passage inside a quotation stays a quotation', () => {
+  assert.equal(select('Chi naviga guarda la luce.'), '> Chi naviga guarda la luce.');
+  assert.equal(select('Chi naviga', 'la accende.'), '> Chi naviga guarda la luce.\n> \n> Chi resta la accende.');
 });
 
 test('several list items, lines of code and table rows keep their shape', () => {

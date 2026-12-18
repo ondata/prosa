@@ -898,7 +898,7 @@ For a site with an app verified by Android, Prosa asks once: "This link can open
 
 In Prosa's selection menu, **Quote card** (phase 4) and **Web search** are in the first row, after Share. Web search searches the selected text with DuckDuckGo in Prosa, as from the bar (phase 7), instead of the phone's search app (#122, #205).
 
-In the reading view, **Copy as Markdown** comes after them, under the three dots when there is no room: it copies the selected text alone, without title or address, with its headings, links, emphasis, lists and code. Words inside a heading or a list item are copied as plain words. Not on the original page.
+In the reading view, **Copy as Markdown** comes after them, under the three dots when there is no room: it copies the selected text alone, without title or address, with its headings, links, emphasis, quotations, lists and code. Words inside a heading or a list item are copied as plain words. Not on the original page.
 
 ### Sharing to Prosa
 

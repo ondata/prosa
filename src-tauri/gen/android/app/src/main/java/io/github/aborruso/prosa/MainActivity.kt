@@ -502,7 +502,9 @@ class MainActivity : TauriActivity() {
     /** The selected text of the article as Markdown, on the clipboard. Closing the menu clears the selection: only after. */
     private fun copySelection(mode: ActionMode) {
         val url = nav.url ?: return
+        val revision = nav.revision
         reader?.evaluateJavascript("(function(){$extractBundle\nreturn LetturaExtract.selection(${JSONObject.quote(url)});})()") { result ->
+            if (nav.revision != revision) return@evaluateJavascript
             copyMarkdown(pageTitle(), jsString(result), R.string.copied_selection, R.string.copy_selection_failed)
             mode.finish()
         }

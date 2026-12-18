@@ -5,8 +5,8 @@ const CONTAINERS = 'ul, ol, table, thead, tbody, tfoot, tr';
 
 /**
  * The text selected in the reading view as Markdown, or null when nothing is. A range leaves out the elements around
- * it: put back the link, the emphasis or the code block it sits in, and the list or table when it spans several of
- * their parts. A few words of a list item or of a heading stay plain words.
+ * it: put back the link, the emphasis, the code block or the quotation it sits in, and the list or table when it spans
+ * several of their parts. A few words of a list item or of a heading stay plain words.
  */
 export function selectedMarkdown(selection: Selection | null, pageUrl: string): string | null {
   if (!selection?.rangeCount || selection.isCollapsed) return null;
@@ -17,7 +17,7 @@ export function selectedMarkdown(selection: Selection | null, pageUrl: string): 
   let spansParts = true;
   for (let element = around.nodeType === 1 ? around as Element : around.parentElement; element; element = element.parentElement) {
     if (element.matches('li, td, th')) spansParts = false;
-    if (!element.matches(`${INLINE}, pre`) && !(spansParts && element.matches(CONTAINERS))) continue;
+    if (!element.matches(`${INLINE}, pre, blockquote`) && !(spansParts && element.matches(CONTAINERS))) continue;
     const shell = element.cloneNode(false) as Element;
     shell.append(...holder.childNodes);
     holder.append(shell);
