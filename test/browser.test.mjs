@@ -700,6 +700,9 @@ test('text in a closed dialog does not make a page an article (macchinazero.com,
   const tried = (body) => mayBeArticle(new JSDOM(`<html><head><title>Submit</title></head><body><main>${body}</main></body></html>`, { url: 'https://example.test/submit' }).window.document);
   const help = p(199) + p(155);
   assert.equal(tried(`${p(251)}<form><textarea></textarea></form><dialog>${help}</dialog>`), false, 'a form, with its help in a closed dialog');
+  // Readability also counts the text of an article as a whole, with what is inside it.
+  assert.equal(tried(`<article>${p(200)}</article>`), false, 'a short text in an article');
+  assert.equal(tried(`<article>${p(200)}<dialog>${help}</dialog></article>`), false, 'the same, with a closed dialog in the article');
   assert.equal(tried(`${p(251)}<dialog open>${help}</dialog>`), true, 'an open dialog shows its text');
   assert.equal(tried(p(251) + help), true, 'the same text on the page');
   assert.equal(tried(`${p(600)}${p(400)}<dialog>${help}</dialog>`), true, 'an article with a closed dialog');

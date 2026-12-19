@@ -337,10 +337,9 @@ export function mayBeArticle(page: Document) {
   if ([...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
     /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''))) return true;
   if (isListOfArticles(page)) return false;
-  // This takes the place of Readability's own check, which knows only what an element says of itself: the first line.
-  const shown = (node: Element) => (node as HTMLElement).style?.display !== 'none' && !node.hasAttribute('hidden') && node.getAttribute('aria-hidden') !== 'true'
-    && !node.closest('dialog:not([open])');
-  return isProbablyReaderable(page, { visibilityChecker: shown as (node: Node) => boolean });
+  const copy = page.cloneNode(true) as Document;
+  copy.querySelectorAll('dialog:not([open])').forEach((dialog) => dialog.remove());
+  return isProbablyReaderable(copy);
 }
 
 /**
