@@ -90,9 +90,10 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "$APK" --title "Prosa ${GITHUB_REF_NAME#v}" "$@"
 
       # A version with new features (v0.18.0, not v0.18.1) is also announced in the discussions, with the same notes.
-      # After the release, on its own: if it fails, the APK is out all the same.
+      # If it fails, the APK is out all the same, and the workflow still succeeds: the Website workflow waits for that.
       - name: Announcement
         if: endsWith(github.ref_name, '.0')
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release edit "$GITHUB_REF_NAME" --discussion-category Announcements
