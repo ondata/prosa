@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-19
+* **Update**: [Workflow](workflow.md): a version of the app with new features is also announced in the discussions on GitHub.
 * **Update**: [Workflow](workflow.md): a release of the desktop extension has notes of its own, in `release-notes/extension-v<version>.md`.
 * **Update**: [Hard sites](hard-sites.md): a page with a customizable select is read, and nothing in it is taken for something else (#413).
 * **Update**: [Hard sites](hard-sites.md): text in a closed dialog does not make a page an article (#412).
