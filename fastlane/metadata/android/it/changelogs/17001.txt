@@ -1,0 +1,2 @@
+Correzioni: un articolo che non si apriva in modalità lettura, o che poteva perdere un paragrafo, nelle pagine con un nuovo tipo di menu a tendina.
+Elenchi di notizie, risultati di ricerca, applicazioni web come la webmail e alcune pagine con un modulo da compilare ora restano come sono, invece di aprirsi in modalità lettura con solo una parte del contenuto.

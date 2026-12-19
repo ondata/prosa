@@ -1,0 +1,2 @@
+Fixes: an article that could not open in reading mode, or could lose a paragraph, on pages with a new kind of drop-down menu.
+Lists of news, search results, web apps such as webmail, and some pages with a form to fill in now stay as they are, instead of opening in reading mode with only a part of them.
