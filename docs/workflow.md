@@ -4,7 +4,7 @@ title: Workflow
 description: From a report to a release - issue, branch, pull request, tag.
 resource: https://github.com/ondata/prosa
 tags: [github, release]
-timestamp: 2026-12-16
+timestamp: 2026-12-19
 ---
 
 # Steps
@@ -44,8 +44,9 @@ These steps are the app's. The desktop extension has its own, below.
 When asked, on its own and with its own version:
 
 1. Raise `version` in `extension/manifest.json`, if the last release already has it. After building, `npm run extension:test` and `npm run extension:test:firefox`, one at a time: the workflow does not run them.
+   Write what changed in `release-notes/extension-v<version>.md`, in plain words, as for the app: the workflow adds how to install it, and stops if the file is missing.
 2. On `main`, tag it `extension-v<version>` and push the tag.
-3. The [Extension workflow](../.github/workflows/extension.yml) builds it and attaches `prosa-chrome-<version>.zip` and `prosa-firefox-<version>.zip`, ready to load, to a GitHub pre-release. It stays a pre-release: the app's update check, the site and Obtainium look for the APK in the latest release.
+3. The [Extension workflow](../.github/workflows/extension.yml) builds it and attaches `prosa-chrome-<version>.zip` and `prosa-firefox-<version>.zip`, ready to load, to a GitHub pre-release, with those notes. It stays a pre-release: the app's update check, the site and Obtainium look for the APK in the latest release.
 
 # Refresh the filter lists
 

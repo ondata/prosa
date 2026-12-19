@@ -45,5 +45,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           guide="https://github.com/ondata/prosa/blob/$GITHUB_REF_NAME/extension"
-          gh release create "$GITHUB_REF_NAME" prosa-*.zip --prerelease --title "Prosa extension ${GITHUB_REF_NAME#extension-v}" \
-            --notes "For Chrome and Firefox on a computer, to try. How to install it: [English]($guide/README.md), [italiano]($guide/README_it.md)."
+          # What changed, written for this version and committed before the tag, then how to install it.
+          notes="release-notes/$GITHUB_REF_NAME.md"
+          test -f "$notes" || { echo "$notes is missing"; exit 1; }
+          { cat "$notes"; printf '\n%s\n' "For Chrome and Firefox on a computer, to try. How to install or update it: [English]($guide/README.md), [italiano]($guide/README_it.md)."; } > notes.md
+          gh release create "$GITHUB_REF_NAME" prosa-*.zip --prerelease --title "Prosa extension ${GITHUB_REF_NAME#extension-v}" --notes-file notes.md
