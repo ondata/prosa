@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-18
+timestamp: 2026-12-19
 ---
 
 # What it is
@@ -65,6 +65,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | Fewer linked headings, but what Readability takes shows that the page is a collection (geodati.gov.it, ten news items, one shown). Any of: JSON-LD gives the page itself the type CollectionPage and no Article or BlogPosting; at least a third of the headings in the text lead to other pages, with under 2,000 characters of text for each; the text is under 900 characters and a quarter of what the page shows, consent banners and menus aside, and JSON-LD does not say it is an article | The original page. A list whose headings Readability drops, leaving long summaries, still opens in the reading view: a known limit | #404 |
 | Five or more blocks one after the other, each with a link to a page of its own on this site and none with a heading that leads nowhere, that hold at least half of what Readability takes (search results on geodati.gov.it, whose titles are not headings) | Search results or a catalogue: the original page | #407 |
 | The page itself does not scroll, only its panes, and it shows a `toolbar` or a `tree` (ARIA roles), as a webmail does | A web application: the original page | #407 |
+| Long paragraphs in a closed `<dialog>`, as the help of a form (macchinazero.com's page to submit a story) | Not counted when deciding whether to try the page: the original page, unless the text it shows is enough | #412 |
 | The site's root address (path `/`, no query), even when the page declares itself an article | A home page: not tried, the original page (rivista.nessundogma.it, `og:type` article) | #261 |
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |

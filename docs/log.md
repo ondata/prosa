@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-19
+* **Update**: [Hard sites](hard-sites.md): text in a closed dialog does not make a page an article (#412).
+
 ## 2026-12-18
 * **Update**: [Extension](../design/EXTENSION.md): a **Share** button in the reader's header, with the system's share window or, where there is none, a copy of the address.
 * **Update**: [Workflow](workflow.md): the desktop extension is released ready to load, as zips on a pre-release of its own; its [README](../extension/README.md) is now a guide for those who want to try it, also [in Italian](../extension/README_it.md).

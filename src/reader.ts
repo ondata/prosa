@@ -328,6 +328,7 @@ function isListOfArticles(page: Document) {
  * then its many linked headings are related stories around it (neowin.net, issue #235). A site's root address is
  * its home page, whatever it declares (rivista.nessundogma.it, issue #261); with a query it may be an article
  * (WordPress's /?p=123). If Readability then finds nothing, the original page is shown.
+ * Paragraphs in a closed dialog, as the help of a form, do not count: the page does not show them (issue #412).
  */
 export function mayBeArticle(page: Document) {
   const url = new URL(page.URL);
@@ -336,7 +337,9 @@ export function mayBeArticle(page: Document) {
   if ([...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
     /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''))) return true;
   if (isListOfArticles(page)) return false;
-  return isProbablyReaderable(page);
+  const copy = page.cloneNode(true) as Document;
+  copy.querySelectorAll('dialog:not([open])').forEach((dialog) => dialog.remove());
+  return isProbablyReaderable(copy);
 }
 
 /**

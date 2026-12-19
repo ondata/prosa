@@ -695,6 +695,23 @@ test('a page that declares itself an article is not a list, however many linked 
   assert.equal(mayBeArticle(doc('<meta property="og:type" content="website">')), false, 'a website with 43 linked headings is still a list');
 });
 
+test('text in a closed dialog does not make a page an article (macchinazero.com, issue #412)', () => {
+  const p = (chars) => `<p>${'a'.repeat(chars)}</p>`;
+  const tried = (body) => mayBeArticle(new JSDOM(`<html><head><title>Submit</title></head><body><main>${body}</main></body></html>`, { url: 'https://example.test/submit' }).window.document);
+  const help = p(199) + p(155);
+  assert.equal(tried(`${p(251)}<form><textarea></textarea></form><dialog>${help}</dialog>`), false, 'a form, with its help in a closed dialog');
+  // Readability also counts the text of an article as a whole, with what is inside it.
+  assert.equal(tried(`<article>${p(200)}</article>`), false, 'a short text in an article');
+  assert.equal(tried(`<article>${p(200)}<dialog>${help}</dialog></article>`), false, 'the same, with a closed dialog in the article');
+  assert.equal(tried(`${p(251)}<dialog open>${help}</dialog>`), true, 'an open dialog shows its text');
+  assert.equal(tried(p(251) + help), true, 'the same text on the page');
+  assert.equal(tried(`${p(600)}${p(400)}<dialog>${help}</dialog>`), true, 'an article with a closed dialog');
+  // What Readability's own check leaves out stays out.
+  for (const attribute of ['hidden', 'aria-hidden="true"', 'style="display: none"']) {
+    assert.equal(tried(p(251) + help.replaceAll('<p>', `<p ${attribute}>`)), false, attribute);
+  }
+});
+
 test('a list of news, or an app, is not an article though one item can be extracted (geodati.gov.it, issue #404)', () => {
   const text = 'La Regione ha lanciato la nuova infrastruttura per i dati geografici, che consente di condividerli e di usarli in tutto il territorio. ';
   const item = (n) => `<div class="item"><h2><a href="/notizie/${n}">Notizia ${n}</a></h2><p>${text.repeat(2)}</p><a href="/notizie/${n}">Leggi tutto</a></div>`;
