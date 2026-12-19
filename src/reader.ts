@@ -238,6 +238,15 @@ function dropTitleTaglines(copy: Document) {
 }
 
 /**
+ * The elements of the page and those of its copy, in the same order, to find one from the other by its place. Not what
+ * is inside <selectedcontent>: the browser fills it with the chosen option of a <select>, and a copy of the page has it
+ * empty, so every place after it would be another element's (nd.edu, issue #413).
+ */
+function pairable(page: Document) {
+  return page.body ? [...page.body.querySelectorAll(':not(selectedcontent *)')] : [];
+}
+
+/**
  * Text the page hides (display: none, visibility: hidden) is not what it shows: an offer the site withdraws
  * once consent is given, the later steps of a quiz. Readability works on a copy and cannot see the site's
  * styles, so the live page is asked; the copy has the same elements in the same order. Collapsed sections are
@@ -251,7 +260,7 @@ function hiddenText(page: Document) {
   const heading = 'h1, h2, h3, h4, h5, h6';
   const isHeading = (element: Element | null) => !!element && (element.matches(heading) ||
     (!!element.querySelector(':scope > :is(h1, h2, h3, h4, h5, h6)') && (element.textContent?.trim().length ?? 0) < 200));
-  return [...page.body.querySelectorAll('*')].flatMap((element, index) => {
+  return pairable(page).flatMap((element, index) => {
     if (element.matches('script, style, noscript, template') || !element.textContent?.trim()) return [];
     if (!element.matches(heading) && isHeading(element.previousElementSibling)) return [];
     const style = view.getComputedStyle(element);
@@ -483,7 +492,7 @@ const NOTE_MARKER = /^[[(]?(\d{1,3}|[a-z])[\])]?$|^[*†‡§]{1,3}$/i;
  */
 function hiddenNotes(page: Document, hidden: number[], elements: Element[]) {
   const view = page.defaultView;
-  const live = page.body ? [...page.body.querySelectorAll('*')] : [];
+  const live = pairable(page);
   // Shown, and in no part of the page hidden as a whole, as a later step of a quiz (#75).
   const shows = (element: Element) => {
     if (view!.getComputedStyle(element).visibility === 'hidden') return false;
@@ -564,7 +573,7 @@ function listHiddenNotes(copy: Document, notes: HiddenNote[]) {
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
-  const elements = copy.body ? [...copy.body.querySelectorAll('*')] : [];
+  const elements = pairable(copy);
   const found = hiddenNotes(page, hidden, elements);
   // Before the hidden text goes: the MathML of a formula is often hidden, next to the drawn one. A formula is kept or
   // left out whole: what is hidden inside it, as mphantom, holds a space.
@@ -578,7 +587,7 @@ export function extractArticle(page: Document) {
     return false;
   };
   // In a note hidden by its visibility, its words inherit it: only what the page hides on its own goes.
-  const live = page.body ? [...page.body.querySelectorAll('*')] : [];
+  const live = pairable(page);
   const hiddenOnItsOwn = (index: number) => {
     const style = (element: Element) => page.defaultView!.getComputedStyle(element);
     return style(live[index]).display === 'none' || style(live[index].parentElement!).visibility !== 'hidden';
@@ -614,7 +623,7 @@ export function extractArticle(page: Document) {
   // is gone by now, asked of the page itself; text for screen readers only is not, so there the name stays. Elsewhere it
   // says nothing: with Tailwind, overflow-hidden only clips a box's rounded corners.
   const view = page.defaultView;
-  (page.body ? [...page.body.querySelectorAll('*')] : []).forEach((live, index) => {
+  pairable(page).forEach((live, index) => {
     if (!/hidden/i.test(live.getAttribute('class') ?? '') || !view || forScreenReaders(view.getComputedStyle(live))) return;
     // A long paragraph has lost its class already, above.
     const names = elements[index].getAttribute('class');

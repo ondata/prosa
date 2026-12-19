@@ -771,6 +771,31 @@ test('blocks that each lead to a page of their own are search results, not an ar
   assert.equal(isCollection(document, article, document.querySelector('main').textContent.replaceAll('numero 0', 'zero')), false, 'cards beside an article');
 });
 
+test('a customizable select, whose chosen option is not in a copy of the page, does not shift what is hidden (nd.edu, issue #413)', () => {
+  const text = (words) => `${words} ${'The essay is where the people who read an application first hear the voice of the student. '.repeat(3)}`;
+  const read = (end) => {
+    const page = new JSDOM(`<html><head><title>Five tips</title></head><body><div id="menu"></div><article><h1>Five tips</h1>
+      <p>${text('First tip.')}</p><p style="display: none">${text('Withdrawn offer.')}</p><p>${text('Second tip.')}</p><p>${text('Third tip.')}</p>${end}</article></body></html>`, { url: 'https://example.test/tips' }).window.document;
+    // Built by hand: jsdom's parser drops what a <select> could not hold before.
+    const chosen = page.createElement('selectedcontent');
+    chosen.innerHTML = '<span>Select a language</span>';
+    page.getElementById('menu').append(chosen);
+    // As Chrome: the browser fills <selectedcontent>, and a copy of the page has it empty.
+    const clone = page.cloneNode.bind(page);
+    page.cloneNode = (deep) => {
+      const copy = clone(deep);
+      copy.querySelector('selectedcontent').replaceChildren();
+      return copy;
+    };
+    return extractArticle(page).textContent;
+  };
+  const shown = read('');
+  for (const tip of ['First', 'Second', 'Third']) assert.match(shown, new RegExp(`${tip} tip`));
+  assert.doesNotMatch(shown, /Withdrawn offer/);
+  // Hidden text at the end of the page: its place is past the end of the copy.
+  assert.doesNotMatch(read(`<p style="display: none">${text('Last offer.')}</p>`), /Last offer/);
+});
+
 test('a webmail stays as it is: the page does not scroll and has a toolbar', () => {
   const app = (html, { height = 700, shown = true } = {}) => {
     const { window } = new JSDOM(`<html><body>${html}</body></html>`, { url: 'https://mail.example.test/posta/1' });
