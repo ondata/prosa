@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, framedArticle, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
 import { toMarkdown } from '../src/markdown.ts';
 import { placeIn } from '../src/places.ts';
@@ -858,6 +858,26 @@ test('an AMP page names its regular page, to be read instead (issue #283)', () =
   assert.equal(ampCanonical(doc('<html amp><head><link rel="canonical" href="javascript:alert(1)"></head></html>', amp)), null);
   // A relative canonical is resolved against the page's <base>, as the browser would.
   assert.equal(ampCanonical(doc('<html amp><head><base href="https://news.test/articles/"><link rel="canonical" href="story"></head></html>', 'https://news.test/amp/story')), 'https://news.test/articles/story');
+});
+
+test('a page that only frames its article at the same site names the framed page, to be read instead (OJS, issue #422)', () => {
+  const view = 'https://journal.test/index.php/j/article/view/2154/2646';
+  const galley = 'https://journal.test/index.php/j/article/download/2154/2646?inline=1';
+  const prose = '<p>Greetings, and welcome to the third and final issue of the year. Much of the annual meeting was about how the journal will handle new tools.</p>'.repeat(5);
+  const page = (frames, own = '', article = `<head><meta property="og:type" content="article"></head><body><h1>Letter</h1>${prose}</body>`) => {
+    const { document } = new JSDOM(`<html><head><title>View of Letter</title></head><body><header><a href="/back">Return to Article Details</a> ${own}</header>${frames}</body></html>`, { url: view }).window;
+    const frame = document.querySelector('iframe');
+    // jsdom does not load frames: the framed document is given, as the browser would load it.
+    if (frame) Object.defineProperty(frame, 'contentDocument', { value: new JSDOM(`<html>${article}</html>`, { url: galley }).window.document });
+    return document;
+  };
+  assert.equal(framedArticle(page(`<iframe src="${galley}"></iframe>`)), galley);
+  assert.equal(framedArticle(page('<iframe src="../../download/2154/2646?inline=1"></iframe>')), galley, 'a relative address');
+  assert.equal(framedArticle(page('<iframe src="https://video.test/embed/1"></iframe>')), null, 'another site');
+  assert.equal(framedArticle(page(`<iframe src="${galley}"></iframe>`, '', '<body><form><input name="q"></form></body>')), null, 'a frame that is not an article');
+  assert.equal(framedArticle(page(`<iframe src="${galley}"></iframe><iframe src="${galley}&n=2"></iframe>`)), null, 'two frames');
+  assert.equal(framedArticle(page(`<iframe src="${galley}"></iframe>`, prose)), null, 'text of its own beside the frame');
+  assert.equal(framedArticle(page('')), null, 'no frame');
 });
 
 test('an AMP page already left once is read itself, not sent to its regular page again', async () => {
