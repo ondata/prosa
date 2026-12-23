@@ -1,0 +1,2 @@
+Novità: la modalità lettura apre gli articoli mostrati dentro un riquadro, come fanno molte riviste scientifiche.
+Correzioni: nei siti che caricano un altro articolo mentre scorri, il testo è quello giusto. I titoli con i due punti restano interi e il nome dell'autore non si attacca più alle parole che seguono. Alcuni articoli con riquadri "leggi anche" si aprono di nuovo. Pagine come le mappe restano come sono.

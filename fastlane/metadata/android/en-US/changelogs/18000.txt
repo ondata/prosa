@@ -1,0 +1,2 @@
+New: reading mode opens articles shown inside a frame, as many scholarly journals do.
+Fixes: on sites that load another article as you scroll, the text is the right one. Titles with a colon stay whole, and the author's name no longer runs into the words after it. Some news articles with "see also" boxes open again. Pages such as maps stay as they are.
