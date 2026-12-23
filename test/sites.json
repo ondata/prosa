@@ -143,5 +143,10 @@
     "url": "https://admissions.nd.edu/visit-engage/stories-news/five-tips-for-writing-your-college-essays/",
     "expect": "reader",
     "why": "A customizable select: the page has the chosen option inside <selectedcontent>, a copy of the page does not, and the extraction stopped with an error (#413)."
+  },
+  {
+    "url": "https://www.dovevannoinostrisoldi.com/comuni/mappa?vista=3d",
+    "expect": "not-article",
+    "why": "A map that fills the window: its only long paragraphs are its sources and limits, in a closed <details> (issue #428)."
   }
 ]

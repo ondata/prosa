@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-23
+* **Update**: [Hard sites](hard-sites.md): text in a closed `<details>` does not make a page an article (dovevannoinostrisoldi.com, #428).
 * **Update**: [Hard sites](hard-sites.md): a title escaped twice as JSON in the structured data (`\"`) shows without the backslashes (tuttosport.com, #420).
 * **Update**: [Hard sites](hard-sites.md), [SPEC](../design/SPEC.md), [Extension](../design/EXTENSION.md): a page that only frames its article at the same site, as Open Journal Systems does, opens the framed page and reads it; the extension shows it as it is (cartographicperspectives.org, #422).
 * **Update**: [Hard sites](hard-sites.md): an article with "see also" boxes, whose heading and title lead to the same story, is not taken for a list of news (tg24.sky.it, #421).

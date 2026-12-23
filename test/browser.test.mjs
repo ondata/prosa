@@ -755,6 +755,15 @@ test('text in a closed dialog does not make a page an article (macchinazero.com,
   }
 });
 
+test('text in a closed <details> does not make a page an article (dovevannoinostrisoldi.com, issue #428)', () => {
+  const p = (chars) => `<p>${'a'.repeat(chars)}</p>`;
+  const tried = (body) => mayBeArticle(new JSDOM(`<html><head><title>Map</title></head><body><main>${body}</main></body></html>`, { url: 'https://example.test/map' }).window.document);
+  const sources = `<summary>Sources and limits</summary>${p(225)}${p(212)}${p(308)}`;
+  assert.equal(tried(`<canvas></canvas><details>${sources}</details>`), false, 'a map, with its sources in a closed panel');
+  assert.equal(tried(`<canvas></canvas><details open>${sources}</details>`), true, 'an open panel shows its text');
+  assert.equal(tried(`${p(600)}${p(400)}<details>${sources}</details>`), true, 'an article with a closed panel');
+});
+
 test('a list of news, or an app, is not an article though one item can be extracted (geodati.gov.it, issue #404)', () => {
   const text = 'La Regione ha lanciato la nuova infrastruttura per i dati geografici, che consente di condividerli e di usarli in tutto il territorio. ';
   const item = (n) => `<div class="item"><h2><a href="/notizie/${n}">Notizia ${n}</a></h2><p>${text.repeat(2)}</p><a href="/notizie/${n}">Leggi tutto</a></div>`;
