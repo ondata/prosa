@@ -78,8 +78,12 @@ export function fullTitle(title: string, page: Document) {
   return title;
 }
 
-/** Some sites escape the title in their structured data twice, and Readability takes it from there: "&quot;" would show. */
+/**
+ * Some sites escape the title in their structured data twice, and Readability takes it from there: "&quot;" would show,
+ * or, escaped twice as JSON, \" (tuttosport.com, issue #420). A title never means a backslash before a quote or a slash.
+ */
 export function plainTitle(title: string, page: Document) {
+  title = title.replace(/\\(["'/])/g, '$1');
   if (!/&(#\d+|#x[\da-f]+|[a-z]+);/i.test(title)) return title;
   return new page.defaultView!.DOMParser().parseFromString(title, 'text/html').documentElement.textContent ?? title;
 }
