@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-23
+* **Update**: [SPEC](../design/SPEC.md): an AMP page, or one that frames its article, opened again from outside leads to its article again (#436).
 * **Update**: [Hard sites](hard-sites.md): the lines of the author, under the title, no longer run together (cartographicperspectives.org, #434).
 * **Update**: [Hard sites](hard-sites.md): a title with a colon keeps its first part when the heading has it too (cartographicperspectives.org, #431).
 * **Update**: [Hard sites](hard-sites.md), [Extension](../design/EXTENSION.md): the extension reads an article shown in a frame of the same site where it is, without opening its address (cartographicperspectives.org, #430).

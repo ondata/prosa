@@ -1265,6 +1265,7 @@ class MainActivity : TauriActivity() {
         if (origin == Origin.EXTERNAL) {
             newHistory = true
             readerScroll.clear()
+            ampLeft.clear() // opened anew, not come back to: its article is read again (issue #436)
         }
         urlBar.clearFocus() // the focus given on an empty start must not stay once a page opens
         leavePage(url)

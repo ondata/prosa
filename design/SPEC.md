@@ -917,11 +917,11 @@ Alerts, confirmations and questions from a page are shown as dialogs, headed "<s
 
 ### AMP pages (#283)
 
-In reading mode, a page that declares itself AMP (`amp` or `⚡` on `<html>`) and names another page with `rel="canonical"` is not read: Prosa loads that regular page and reads it, since the AMP version often holds only the start of the article. The address bar shows the regular page. An AMP page is left only once: coming back to it, by Back or because the regular page sends back to it (marktechpost.com does so on a phone), Prosa reads the AMP page itself, so it does not lead to the regular page again.
+In reading mode, a page that declares itself AMP (`amp` or `⚡` on `<html>`) and names another page with `rel="canonical"` is not read: Prosa loads that regular page and reads it, since the AMP version often holds only the start of the article. The address bar shows the regular page. An AMP page is left only once: coming back to it, by Back or because the regular page sends back to it (marktechpost.com does so on a phone), Prosa reads the AMP page itself, so it does not lead to the regular page again. A link opened from outside starts anew: the regular page is read again (#436).
 
 ### Pages that frame their article (#422)
 
-In reading mode, a page that is not an article itself, has one `<iframe>` and no more than 300 characters of text of its own (a title, a link back), and whose frame shows a page of the same origin that may be an article (`mayBeArticle()`), is not read: Prosa loads the framed page and reads it, as for AMP pages and through the same path, left only once. Open Journal Systems shows a journal's HTML this way. The address bar shows the framed page; Back returns to the page with the frame, shown as it is. A frame from another site is never followed. The desktop extension does not do this, as it never follows an address a page gives.
+In reading mode, a page that is not an article itself, has one `<iframe>` and no more than 300 characters of text of its own (a title, a link back), and whose frame shows a page of the same origin that may be an article (`mayBeArticle()`), is not read: Prosa loads the framed page and reads it, as for AMP pages and through the same path, left only once. Open Journal Systems shows a journal's HTML this way. The address bar shows the framed page; Back returns to the page with the frame, shown as it is. A frame from another site is never followed. The desktop extension reads the framed document in place instead, as it never follows an address a page gives.
 
 ### When a page does not open
 
