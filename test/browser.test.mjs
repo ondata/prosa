@@ -216,6 +216,19 @@ test('a title cut short in the structured data is taken whole from the heading (
   assert.equal(fullTitle(whole, doc), whole);
 });
 
+test('a title with a colon keeps its first part when the heading has it too (cartographicperspectives.org, issue #431)', () => {
+  const prose = '<p>Many cartography programs are pressed for space in the curriculum, which constrains the breadth and depth that can be covered in class.</p>'.repeat(5);
+  const title = (tab, h1) => {
+    const doc = new JSDOM(`<html><head><title>${tab}</title></head><body><h1>${h1}</h1>${prose}</body></html>`, { url: 'https://example.test/a' }).window.document;
+    return fullTitle(extractArticle(doc).title, doc);
+  };
+  const whole = 'Teaching Cartography: Reflections on Courses and Resources';
+  assert.equal(title(whole, whole), whole);
+  assert.equal(title(`The Journal: ${whole}`, whole), whole, 'the site before a title that has a colon of its own');
+  assert.equal(title('The Journal: Reflections on Courses and Resources', 'Reflections on Courses and Resources'), 'Reflections on Courses and Resources', 'the name of the site stays out');
+  assert.equal(title('The Journal: Reflections on Courses and Resources', 'The Journal'), 'Reflections on Courses and Resources', 'a heading with the site alone');
+});
+
 test('a standfirst set apart from the body, under the title, comes first (artribune.com, issue #143)', () => {
   const prose = '<p>Da oltre mezzo secolo, con l’arte generativa e la net art, artisti e teorici riconoscono nel codice un medium espressivo e una forma di scrittura.</p>'.repeat(4);
   const doc = (after) => new JSDOM(`<html><head><title>L’estetica del software</title></head><body><article>

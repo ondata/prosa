@@ -87,6 +87,8 @@ export function isConsentWall(page: Document) {
  * Some sites cut the headline in their structured data, and Readability takes it from there (startupitalia.eu, issue
  * #140). A heading that begins with that title and goes on is the whole title, if the tab title or og:title has it too.
  * Apostrophes and quotes count as equal: the cut title may have ' where the heading has ’.
+ * Of a title with a colon, Readability keeps what follows it unless a heading has the whole title, and that heading is
+ * out of its copy (dropTitleHeadings): a heading that ends with the title, after a colon, is the whole one too (issue #431).
  */
 export function fullTitle(title: string, page: Document) {
   const key = (text: string) => text.replace(/[‘’`´]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim();
@@ -95,7 +97,9 @@ export function fullTitle(title: string, page: Document) {
   for (const heading of page.querySelectorAll('h1')) {
     const text = (heading.textContent ?? '').replace(/\s+/g, ' ').trim();
     const whole = key(text);
-    if (whole.length > start.length && whole.startsWith(start) && titles.some((tab) => tab.startsWith(whole))) return text;
+    if (whole.length <= start.length) continue;
+    if (whole.startsWith(start) && titles.some((tab) => tab.startsWith(whole))) return text;
+    if (whole.endsWith(start) && /:\s*$/.test(whole.slice(0, -start.length)) && titles.some((tab) => tab.includes(whole))) return text;
   }
   return title;
 }

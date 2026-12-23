@@ -55,6 +55,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | An `h1` equal to the page's title, or to its start before a separator | Left out: the reading view shows the title above the text | #85 |
 | A short phrase next to the title, text-to-speech players | Left out | #56, #55 |
 | The structured data cuts the title, and an `h1` begins with it and goes on, as the tab title or `og:title` does | The whole title, from the `h1` (startupitalia.eu) | #140 |
+| The title has a colon, and Readability keeps only what follows it; an `h1` has the whole title, as the tab title or `og:title` does | The whole title, from the `h1` (cartographicperspectives.org). When the `h1` is only the part after the colon, what comes before is the site's name and stays out | #431 |
 | The structured data escapes the title twice (`&quot;`) | Decoded | #68 |
 | The structured data escapes the title twice as JSON (`\"`) | Without the backslashes (tuttosport.com) | #420 |
 | A paragraph of 60+ characters right under the `h1`, set apart from the body | Put back in front of the text (artribune.com) | #143 |
