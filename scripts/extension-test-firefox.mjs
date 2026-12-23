@@ -227,6 +227,9 @@ try {
   const click = (view, button) => evaluate(view, 'document.querySelector("' + button + '").click(); true', true);
   await share(await reading(13), '/links', { evaluate, click, waitFor });
   await markdown(await reading(13), { evaluate, click, waitFor, background: 'chrome.extension.getBackgroundPage()', outside: tool, downloads: profile });
+  await visit('/framed');
+  await share(await reading(), '/framed', { evaluate, click, waitFor });
+  console.log('OK an article in a frame of the same site is read, with the address of the page that shows it');
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);

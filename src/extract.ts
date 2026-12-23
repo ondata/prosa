@@ -11,18 +11,20 @@ import { ampCanonical, extractArticle, framedArticle, fullTitle, isApplication, 
 // (issue #422); the native side reads that one.
 // readAmp: the page itself, when the native side already left it once and came back (Back, or a site that sends
 // its regular page back to the AMP one).
-export function extract(readAmp = false) {
-  if (isStillLoading(document)) return 'loading';
-  const readable = mayBeArticle(document);
-  const canonical = readAmp ? null : ampCanonical(document) ?? (readable ? null : framedArticle(document));
+// page: the document to read. The desktop extension also reads the one a page frames, where it is (issue #430); the
+// address stays the one of the page in the tab.
+export function extract(readAmp = false, page = document) {
+  if (isStillLoading(page)) return 'loading';
+  const readable = mayBeArticle(page);
+  const canonical = readAmp ? null : ampCanonical(page) ?? (readable ? null : framedArticle(page));
   if (canonical) return { canonical };
-  if (!readable || isConsentWall(document) || isApplication(document)) return null;
-  const article = extractArticle(document);
-  if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
-  if (isCollection(document, article.content, article.textContent ?? '')) return null;
-  const lead = openGraphImage(document, location.href);
+  if (!readable || isConsentWall(page) || isApplication(page)) return null;
+  const article = extractArticle(page);
+  if (!article?.content || isSubscriberPreview(page, article.textContent ?? '')) return null;
+  if (isCollection(page, article.content, article.textContent ?? '')) return null;
+  const lead = openGraphImage(page, page.URL);
   const urls = images(article.content);
-  return { images: lead && !urls.includes(lead.src) ? [...urls, lead.src] : urls, lead, title: fullTitle(plainTitle(article.title ?? document.title, document), document), content: article.content, url: location.href, lang: document.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '', siteName: article.siteName ?? '', ...declared(document) };
+  return { images: lead && !urls.includes(lead.src) ? [...urls, lead.src] : urls, lead, title: fullTitle(plainTitle(article.title ?? page.title, page), page), content: article.content, url: location.href, lang: page.documentElement.lang, dir: article.dir ?? '', byline: article.byline ?? '', published: article.publishedTime ?? '', siteName: article.siteName ?? '', ...declared(page) };
 }
 
 // The image addresses, for the native side to check before the reading view may load them (issue #189). A document of

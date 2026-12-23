@@ -28,7 +28,7 @@ The extension brings Prosa's reading view to Chrome and Firefox on a computer. I
 | History, search, quote card, Share text, find in page, downloads | Yes | No: the browser's own, where it has them |
 | Reading-mode indicator | The button's state | An **ON** badge on the toolbar icon, for each tab |
 | AMP pages | Loads the regular page named by `rel="canonical"` and reads that | Reads the AMP page itself; never follows an address the site gives |
-| Pages that frame their article (#422) | Loads the framed page, at the same site, and reads that | Shows the page as it is; never follows an address the site gives |
+| Pages that frame their article (#422) | Loads the framed page, at the same site, and reads that | Reads the framed document where it is, already loaded (#430); never follows an address the site gives. Share and Markdown give the address of the page in the tab |
 | Theme | Applies to the whole app | Applies to the reader only |
 | Progress line | On the top edge of the bottom bar | On the bottom edge of the window |
 | Print | **Print** in the menu: Android's print dialog, also to save a PDF | **Ctrl+P** (**Cmd+P** on a Mac) in the reader prints the article; the browser's own Print prints the original page |

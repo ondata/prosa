@@ -225,6 +225,9 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, tab);
   console.log('OK in a narrow window the header wraps, and a jump in the article stops below it');
   await markdown(linked, { evaluate, click, waitFor, background: 'globalThis', outside: worker, downloads: profile });
+  await visit('/framed');
+  await share(await reading(), '/framed', { evaluate, click, waitFor });
+  console.log('OK an article in a frame of the same site is read, with the address of the page that shows it');
   for (const path of ['/', '/consent', '/paywall']) {
     await visit(path);
     await sleep(1200);
