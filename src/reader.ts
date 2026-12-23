@@ -44,7 +44,11 @@ export function framedArticle(page: Document): string | null {
   return url.href === page.URL.split('#')[0] ? null : url.href;
 }
 
-/** What a page that frames its article may say beside the frame: a title, a link back. */
+/**
+ * What a page that frames its article may say beside the frame: a title, a link back. Measured in December 2026 on the
+ * 11 HTML articles of an issue of cartographicperspectives.org (#422): 48 to 147 characters, the article's title being
+ * most of it. Its PDF views, a viewer in a frame with a toolbar, have 592 to 641 and stay out.
+ */
 const FRAME_PAGE_CHARS = 300;
 
 /** A link to an app (tel:, mailto:, geo:, intent:...): Prosa hands it to Android. Never page code, files or inline data. */
