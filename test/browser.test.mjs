@@ -245,6 +245,43 @@ test('of several articles on a page, the one titled as the page is read, not the
   assert.match(read('Annibale e la politica generativa', 'Annibale e la politica generativa'), /Andrés Montero/, 'two articles titled as the page');
 });
 
+test('of the articles an endless scroll adds in blocks of its own, not <article>, the one titled as the page is read (mondosanita.it, issue #419)', () => {
+  const asked = '<p>Per decenni la medicina ha considerato il declino cognitivo una malattia legata quasi soltanto alla vecchiaia avanzata, ma nuove ricerche cambiano prospettiva.</p>'.repeat(3);
+  const next = '<p>C’è chi da decenni non rinuncia alle parole crociate del mattino e chi preferisce un sudoku prima di andare a dormire, convinto che alleni la mente.</p>'.repeat(5);
+  const block = (classes, title, text) => `<div class="${classes}"><div class="header"><h1>${title}</h1></div><div class="testo">${text}</div></div>`;
+  const read = (first, second) => extractArticle(new JSDOM(`<html><head><title>La demenza non inizia a settant’anni - Mondosanità</title></head><body>
+    <div id="scroll">${block('wrapper', first, asked)}${block('wrapper appended-article', second, next)}</div></body></html>`,
+  { url: 'https://example.test/news/119693/demenza.html' }).window.document).textContent;
+  const text = read('La demenza non inizia a settant’anni', 'Cruciverba o sudoku: quale allena meglio il cervello?');
+  assert.match(text, /Per decenni la medicina/);
+  assert.doesNotMatch(text, /parole crociate/);
+  // With no block titled as the page, or more than one, none is taken out: Readability chooses, as before.
+  assert.match(read('Un altro titolo', 'Cruciverba o sudoku: quale allena meglio il cervello?'), /parole crociate/, 'no block titled as the page');
+  assert.match(read('La demenza non inizia a settant’anni', 'La demenza non inizia a settant’anni'), /parole crociate/, 'two blocks titled as the page');
+});
+
+test('a block with only the title, next to the block with the text and its own h1, is not an article of its own (issue #419)', () => {
+  // As on WCXB page 4668: the title in a hero block, the text in a sibling with a shared class and an h1 of its own.
+  const text = '<p>I have been producing this podcast for over five years now, and it has become one of my favourite parts of the business, with listeners all over the world.</p>'.repeat(4);
+  const doc = new JSDOM(`<html><head><title>Podcast Equipment Guide</title></head><body>
+    <div class="sb post-title-hero"><h1>Podcast Equipment Guide</h1><p>Starting a podcast does not have to be expensive, and the tech is way less confusing than you would think it is.</p></div>
+    <div class="sb post-contents"><h1>Listen to this episode now:</h1>${text}</div></body></html>`,
+  { url: 'https://example.test/podcast-equipment' }).window.document;
+  assert.match(extractArticle(doc).textContent, /over five years now/);
+});
+
+test('the sections of one article, blocks of the same kind with a heading each, all stay when the first is titled as the page (issue #419)', () => {
+  const section = (title, text) => `<div class="section"><h2>${title}</h2>${`<p>${text} Il resto del capitolo racconta come il progetto è cambiato negli anni successivi.</p>`.repeat(2)}</div>`;
+  const doc = new JSDOM(`<html><head><title>Storia del progetto</title></head><body><main>
+    ${section('Storia del progetto', 'Il progetto nasce nel 2010 da un piccolo gruppo di volontari.')}
+    ${section('Gli anni della crescita', 'Nel 2015 il gruppo apre una sede e assume i primi collaboratori.')}
+    ${section('Oggi', 'Oggi il progetto conta centinaia di partecipanti in tutta Italia.')}</main></body></html>`,
+  { url: 'https://example.test/storia' }).window.document;
+  const text = extractArticle(doc).textContent;
+  assert.match(text, /primi collaboratori/);
+  assert.match(text, /centinaia di partecipanti/);
+});
+
 test('a card in a list of stories that repeats the page title does not replace the article, titled outside it (tomshw.it, issue #356)', () => {
   const asked = '<p>Circa 1,01 TB di scritture in dieci minuti, attribuite da macOS ai processi di Google Antigravity, secondo alcuni utenti.</p>'.repeat(3);
   const card = (title) => `<article><img alt="${title}"><h2>${title}</h2><span>2 ore fa</span></article>`;

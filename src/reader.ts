@@ -328,19 +328,47 @@ const { unlikelyCandidates: UNLIKELY, okMaybeItsACandidate: MAYBE } =
  * A heading titled as the page outside every article means the title does not tell them apart: a card in a list of
  * stories can repeat it, while the article sits under the heading without it (tomshw.it, issue #356). Then no article
  * goes; the names around the titled one still do.
+ * Without such an article, an endless scroll can put each article in a block of its own (mondosanita.it, issue #419):
+ * those blocks stand for articles (articleBlocks).
  */
 function keepTitledArticle(copy: Document) {
-  const articles = [...copy.querySelectorAll('article')].filter((article) => !article.parentElement?.closest('article'));
   const isTitle = pageTitle(copy);
-  const titled = articles.filter((article) => [...article.querySelectorAll('h1, h2, h3')].some(isTitle));
+  const titledIn = (blocks: Element[]) => blocks.filter((block) => [...block.querySelectorAll('h1, h2, h3')].some(isTitle));
+  let articles: Element[] = [...copy.querySelectorAll('article')].filter((article) => !article.parentElement?.closest('article'));
+  let titled = titledIn(articles);
+  if (titled.length !== 1) {
+    articles = articleBlocks(copy, isTitle);
+    titled = titledIn(articles);
+  }
   if (titled.length !== 1) return;
-  const titledOutside = [...copy.querySelectorAll('h1, h2, h3')].some((heading) => isTitle(heading) && !heading.closest('article'));
+  const titledOutside = [...copy.querySelectorAll('h1, h2, h3')].some((heading) => isTitle(heading) && !articles.some((article) => article.contains(heading)));
   if (!titledOutside) articles.forEach((article) => article !== titled[0] && article.remove());
   for (let up = titled[0].parentElement; up && up !== copy.body; up = up.parentElement) {
     if (UNLIKELY.test(up.id)) up.removeAttribute('id');
     const names = up.getAttribute('class');
     if (names) up.setAttribute('class', names.split(/\s+/).filter((name) => !UNLIKELY.test(name)).join(' '));
   }
+}
+
+/**
+ * Articles that are not <article> elements: from an h1 titled as the page up, the first block with siblings of the same
+ * tag that share a class with it and hold an h1 of their own, as an endless scroll adds the next article (mondosanita.it,
+ * issue #419). An h1 each: the sections of one article have h2 and h3, and stay. And a whole article each, with at least
+ * three long paragraphs: a block with only the title, next to the one with the text, is not an article of its own, even
+ * when the text has an h1 too: utility classes such as "flex" are shared by any two blocks (five WCXB pages of 1,497).
+ */
+function articleBlocks(copy: Document, isTitle: (heading: Element) => boolean) {
+  const whole = (block: Element) =>
+    [...block.querySelectorAll('p')].filter((paragraph) => (paragraph.textContent ?? '').trim().length >= PARAGRAPH_CHARS).length >= 3;
+  for (const heading of [...copy.querySelectorAll('h1')].filter(isTitle)) {
+    for (let block = heading.parentElement; block?.parentElement && block !== copy.body; block = block.parentElement) {
+      const names = [...block.classList];
+      const kin = [...block.parentElement.children].filter((other) => other.tagName === block!.tagName
+        && [...other.classList].some((name) => names.includes(name)) && other.querySelector('h1'));
+      if (kin.length > 1 && kin.every(whole)) return kin;
+    }
+  }
+  return [];
 }
 
 /**
