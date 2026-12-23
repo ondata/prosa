@@ -6,9 +6,9 @@ Every page opens with just its text. A browser for Android.
 
 Free and open source · No account · No tracking
 
-[Download for Android](https://github.com/ondata/prosa/releases/latest) · [How to install it](install.html)
+[Get it on Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa) · [Other ways to install it](install.html)
 
-Android 10 or later · from GitHub, soon on F-Droid
+Android 10 or later · on Google Play and GitHub, soon on F-Droid
 
 ## The difference
 
@@ -60,15 +60,13 @@ No account, no advertising, no usage statistics, no server of its own: whoever d
 
 ## Download
 
-Prosa is brand new. It is not in the Play Store: you install it from GitHub, and we are working on publishing it on F-Droid, the catalogue of free software apps for Android.
+Prosa is on [Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa): it is the simplest way to install it, and new versions arrive by themselves. It works on Android 10 or later.
 
-For now you install it by hand from GitHub, the site where its code lives. It takes a few steps, and works on Android 10 or later.
+If you prefer, you can install it by hand from [GitHub](https://github.com/ondata/prosa/releases/latest), the site where its code lives. It takes a few steps, and new versions are there first: on Google Play they arrive some days later, after Google's review, and not all of them. We are also working on publishing it on F-Droid, the catalogue of free software apps for Android.
 
-Along the way Android asks you to allow installs from this source (“unknown apps”): it is the normal step for any app that does not come from the Play Store.
+To get the versions on GitHub by themselves, you can use [Obtainium](https://obtainium.imranr.dev), a free and open source app that checks Prosa's releases on GitHub and updates it.
 
-To get new versions by themselves, while F-Droid is on its way, you can use [Obtainium](https://obtainium.imranr.dev), a free and open source app that checks Prosa's releases on GitHub and updates it.
-
-[Download for Android](https://github.com/ondata/prosa/releases/latest) · [How to install it, step by step](install.html)
+[Get it on Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa) · [How to install it from GitHub, step by step](install.html)
 
 ---
 

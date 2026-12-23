@@ -39,7 +39,14 @@ Prosa has no account, no advertising and no tracking, and it has no server of it
 
 ## Getting it
 
-Prosa runs on Android 10 or later. It is not on the Play Store: the app file (APK) is attached to each version on the [Releases](https://github.com/ondata/prosa/releases) page. To install it, open the file on your phone and allow installation from that source when Android asks. Then, in Android's settings, you can choose Prosa as your default browser.
+Prosa runs on Android 10 or later. There are two ways to get it:
+
+- **[Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa)**, the simplest: Google Play keeps it up to date. A new version arrives there after Google's review, so some days later than on GitHub, and not every version goes there.
+- **GitHub**: the app file (APK) is attached to each version on the [Releases](https://github.com/ondata/prosa/releases) page, as soon as it is out. To install it, open the file on your phone and allow installation from that source when Android asks.
+
+It is the same app, signed with the same key: Google Play can update a Prosa installed from GitHub, and history and settings stay. We are working on publishing it on F-Droid too.
+
+Then, in Android's settings, you can choose Prosa as your default browser.
 
 ### Checking the file
 
