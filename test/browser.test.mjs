@@ -777,6 +777,10 @@ test('a list of news, or an app, is not an article though one item can be extrac
   const box = (n) => `<h2><a href="/notizie/${n}">Vedi anche</a></h2><h3><a href="/notizie/${n}">Notizia ${n}</a></h3>`;
   const boxed = `<h2>Uno</h2>${story}${box(1)}<h2>Due</h2>${story}<h2>Tre</h2>${box(2)}<h2>Quattro</h2>`;
   assert.equal(collection(doc(''), boxed, 'a'.repeat(5900)), false, 'two boxes in an article, each with two headings that lead to its story');
+  // A short article whose only heading is a "read also" card (palermotoday.it, issue #418): it says it is an article.
+  const card = `<p>${text.repeat(4)}</p><h3><a href="/cronaca/altra">Lagalla firma la candidatura</a></h3><p>${text.repeat(4)}</p>`;
+  assert.equal(collection(doc(''), card, 'a'.repeat(1700)), true, 'one heading, linked, in a short text');
+  assert.equal(collection(doc('', ld({ '@type': 'NewsArticle' })), card, 'a'.repeat(1700)), false, 'the same, on a page that says it is an article');
 
   const type = (...types) => ld({ '@graph': types.map((name) => ({ '@type': name })) });
   assert.equal(collection(doc('', type('CollectionPage')), story), true, 'it says it is a collection');

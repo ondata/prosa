@@ -5,6 +5,7 @@
 * **Update**: [Hard sites](hard-sites.md), [SPEC](../design/SPEC.md), [Extension](../design/EXTENSION.md): a page that only frames its article at the same site, as Open Journal Systems does, opens the framed page and reads it; the extension shows it as it is (cartographicperspectives.org, #422).
 * **Update**: [Hard sites](hard-sites.md): an article with "see also" boxes, whose heading and title lead to the same story, is not taken for a list of news (tg24.sky.it, #421).
 * **Update**: [Hard sites](hard-sites.md): of an endless scroll's articles in blocks that are not `<article>`, the one titled as the page is read (mondosanita.it, #419).
+* **Update**: [Hard sites](hard-sites.md): a page that says in JSON-LD it is an article is not taken for a list because of the headings that link to other stories, as a short article with one "read also" card (palermotoday.it, #418).
 
 ## 2026-12-19
 * **Update**: [Workflow](workflow.md): a version of the app with new features is also announced in the discussions on GitHub.

@@ -502,8 +502,9 @@ export function isApplication(page: Document) {
  * Whether what was extracted shows that the page is not one article but a collection: a list of news, a section, an
  * app (issue #404). Readability takes one item of it, or a notice, and the rest would be lost without a word. Any of:
  * the page says it is a collection, and not an article too; the headings in the text lead to other pages, as many as a
- * third of them, each with little text; the text is a fragment of the page, and the page does not say it is an article. og:type is not
- * asked: many sites say "article" on every page. Measured on 350 pages in December 2026 (docs/hard-sites.md).
+ * third of them, each with little text, and the page does not say it is an article (a short one with a "read also" card,
+ * palermotoday.it, issue #418); the text is a fragment of the page, and the page does not say it is an article. og:type is
+ * not asked: many sites say "article" on every page. Measured on 350 pages in December 2026 (docs/hard-sites.md).
  */
 export function isCollection(page: Document, content: string, text: string) {
   if (isRepeated(page, text)) return true;
@@ -522,6 +523,7 @@ export function isCollection(page: Document, content: string, text: string) {
   const shown = [...page.body.querySelectorAll<HTMLElement>(left)].filter((part) => !part.parentElement?.closest(left) && rendered(part))
     .reduce((sum, part) => sum - length(part), length(page.body));
   if (!article && chars < FRAGMENT_CHARS && chars * 4 < shown) return true;
+  if (article) return false;
   let body: HTMLElement;
   try {
     body = new page.defaultView!.DOMParser().parseFromString(content, 'text/html').body;
