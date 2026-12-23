@@ -23,3 +23,5 @@ Prosa reads only what a site already shows to everyone. It does not get around p
 No account, no advertising, no usage statistics, and no server of its own: articles are prepared on your phone, and whoever develops Prosa receives no data from the people who use it. Searches, typed in the address bar or on text you select, go to DuckDuckGo.
 
 Prosa is free and open source, under the MIT licence, and is developed by onData, an Italian non-profit association.
+
+Website and guide: https://ondata.github.io/prosa/

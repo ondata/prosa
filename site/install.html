@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>How to install Prosa | Prosa</title>
-  <meta name="description" content="Install Prosa on your Android phone in a few steps, from its page on GitHub. Prosa is brand new and on its way to F-Droid.">
+  <meta name="description" content="Install Prosa on your Android phone from Google Play, or by hand from its page on GitHub.">
   <link rel="canonical" href="https://ondata.github.io/prosa/install.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Prosa">
   <meta property="og:url" content="https://ondata.github.io/prosa/install.html">
   <meta property="og:title" content="How to install Prosa | Prosa">
-  <meta property="og:description" content="Install Prosa on your Android phone in a few steps, from its page on GitHub. Prosa is brand new and on its way to F-Droid.">
+  <meta property="og:description" content="Install Prosa on your Android phone from Google Play, or by hand from its page on GitHub.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="it_IT">
   <meta property="og:image" content="https://ondata.github.io/prosa/social-preview-en.png">
@@ -37,12 +37,18 @@
 
   <main id="content">
     <h1>How to install Prosa</h1>
-    <p class="note">Prosa is brand new. It is not in the Play Store, and we are working on publishing it on F-Droid, the catalogue of free software apps for Android. For now you install it by hand. It takes a couple of minutes, on any phone with Android 10 or later.</p>
-    <p>Prosa comes as a file ending in <code>.apk</code>: that is what an Android app looks like before it is installed. You download it from GitHub, the site where Prosa's code is kept in the open.</p>
-    <p data-release-line hidden>The latest version is <span data-release="version"></span>, released on <span data-release="date"></span>; the file weighs <span data-release="size"></span>.</p>
-    <p>Along the way Android asks you to allow installs from this source (“unknown apps”): it is the normal step for any app that does not come from the Play Store, and you do it only the first time.</p>
+    <p>Prosa works on any phone with Android 10 or later. You can install it from Google Play, the simplest way, or by hand from GitHub.</p>
 
-    <h2 id="steps"><a href="#steps">Steps</a></h2>
+    <h2 id="google-play"><a href="#google-play">From Google Play</a></h2>
+    <p>On your phone, open Prosa's page on Google Play and tap <strong>Install</strong>. Google Play then keeps it up to date.</p>
+    <p class="actions"><a class="button" href="https://play.google.com/store/apps/details?id=io.github.aborruso.prosa">Get it on Google Play</a></p>
+    <p>A new version arrives on Google Play after Google's review, so some days later than on GitHub, and not every version goes there.</p>
+
+    <h2 id="steps"><a href="#steps">From GitHub</a></h2>
+    <p>It takes a couple of minutes. We are also working on publishing Prosa on F-Droid, the catalogue of free software apps for Android.</p>
+    <p>Prosa comes as a file ending in <code>.apk</code>: that is what an Android app looks like before it is installed. You download it from GitHub, the site where Prosa's code is kept in the open.</p>
+    <p data-release-line hidden>The latest version on GitHub is <span data-release="version"></span>, released on <span data-release="date"></span>; the file weighs <span data-release="size"></span>.</p>
+    <p>Along the way Android asks you to allow installs from this source (“unknown apps”): it is the normal step for any app that does not come from the Play Store, and you do it only the first time.</p>
     <ol>
       <li>On your phone, open <a href="https://github.com/ondata/prosa/releases/latest">Prosa's latest version on GitHub</a>.</li>
       <li>The page starts with the notes about what is new. Scroll down to the end, to the box called <strong>Assets</strong>.</li>
@@ -66,9 +72,11 @@
     <p>For everything else, from reading mode to quote cards, there is the <a href="guide.html">Prosa guide</a>.</p>
 
     <h2 id="updates"><a href="#updates">Updates</a></h2>
-    <p>For a new version, repeat the same steps. Android installs it over the previous one: your history and settings stay.</p>
-    <p>Prosa can also look for it: in the menu, open <strong>About Prosa</strong> and tap <strong>Check for updates</strong>, below the version. If a new version is out, Prosa downloads it; open it from Downloads, in the Files app, to install it. Prosa checks only when you tap.</p>
-    <p>To get new versions by themselves, while F-Droid is on its way, you can use <a href="https://obtainium.imranr.dev">Obtainium</a>, a free and open source app that checks Prosa's releases on GitHub and updates it. In Obtainium, open the screen to add an app, type the address <code>https://github.com/ondata/prosa</code> and tap <strong>+</strong> next to it: leave the other options as they are. Then tap <strong>Install</strong>.</p>
+    <p>If you installed Prosa from Google Play, there is nothing to do: Google Play updates it.</p>
+    <p>If you installed it from GitHub, repeat the same steps for a new version. Android installs it over the previous one: your history and settings stay.</p>
+    <p>Prosa installed from GitHub can also look for it: in the menu, open <strong>About Prosa</strong> and tap <strong>Check for updates</strong>, below the version. If a new version is out, Prosa downloads it; open it from Downloads, in the Files app, to install it. Prosa checks only when you tap.</p>
+    <p>To get the versions on GitHub by themselves, you can use <a href="https://obtainium.imranr.dev">Obtainium</a>, a free and open source app that checks Prosa's releases on GitHub and updates it. In Obtainium, open the screen to add an app, type the address <code>https://github.com/ondata/prosa</code> and tap <strong>+</strong> next to it: leave the other options as they are. Then tap <strong>Install</strong>.</p>
+    <p>You can move from GitHub to Google Play without uninstalling: it is the same app, signed with the same key. On Prosa's page on Google Play, tap <strong>Update</strong> when it is offered: your history and settings stay.</p>
 
     <h2 id="check"><a href="#check">Check that it is really Prosa</a></h2>
     <p>This step is optional. Every version of Prosa is signed with the same key, and Android installs an update only when its signature matches the app already on your phone. So the first install is the one worth checking. Prosa's signing certificate has this SHA-256 fingerprint:</p>

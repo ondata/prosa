@@ -6,9 +6,9 @@ Ogni pagina si apre con il solo testo. Un browser per Android.
 
 Libera e open source · Nessun account · Nessun tracciamento
 
-[Scarica per Android](https://github.com/ondata/prosa/releases/latest) · [Come installarla](install.html)
+[Scarica da Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa) · [Altri modi per installarla](install.html)
 
-Android 10 o successivo · da GitHub, presto su F-Droid
+Android 10 o successivo · su Google Play e GitHub, presto su F-Droid
 
 ## La differenza
 
@@ -60,15 +60,13 @@ Nessun account, nessuna pubblicità, nessuna statistica d'uso, nessun server pro
 
 ## Scarica
 
-Prosa è nuovissima. Non è nel Play Store: si installa da GitHub, e stiamo lavorando per pubblicarla su F-Droid, il catalogo di app libere per Android.
+Prosa è su [Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa): è il modo più semplice per installarla, e le nuove versioni arrivano da sole. Funziona su Android 10 o successivo.
 
-Per ora la installi a mano da GitHub, il sito dove si trova il suo codice. Bastano pochi passaggi, su Android 10 o successivo.
+Se preferisci, puoi installarla a mano da [GitHub](https://github.com/ondata/prosa/releases/latest), il sito dove si trova il suo codice. Bastano pochi passaggi, e le nuove versioni escono prima lì: su Google Play arrivano qualche giorno dopo, finita la revisione di Google, e non tutte. Stiamo anche lavorando per pubblicarla su F-Droid, il catalogo di app libere per Android.
 
-Durante l'installazione Android ti chiede di consentire le installazioni da questa fonte («app sconosciute»): è il passaggio normale per ogni app che non arriva dal Play Store.
+Per ricevere in automatico le versioni di GitHub puoi usare [Obtainium](https://obtainium.imranr.dev), un'app libera e open source che controlla le versioni di Prosa su GitHub e la aggiorna.
 
-Per ricevere da sola le nuove versioni, in attesa di F-Droid, puoi usare [Obtainium](https://obtainium.imranr.dev), un'app libera e open source che controlla le versioni di Prosa su GitHub e la aggiorna.
-
-[Scarica per Android](https://github.com/ondata/prosa/releases/latest) · [Come si installa, passo per passo](install.html)
+[Scarica da Google Play](https://play.google.com/store/apps/details?id=io.github.aborruso.prosa) · [Come si installa da GitHub, passo per passo](install.html)
 
 ---
 
