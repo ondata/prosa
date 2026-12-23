@@ -58,6 +58,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The title has a colon, and Readability keeps only what follows it; an `h1` has the whole title, as the tab title or `og:title` does | The whole title, from the `h1` (cartographicperspectives.org). When the `h1` is only the part after the colon, what comes before is the site's name and stays out | #431 |
 | The structured data escapes the title twice (`&quot;`) | Decoded | #68 |
 | The structured data escapes the title twice as JSON (`\"`) | Without the backslashes (tuttosport.com) | #420 |
+| The author's name, university and email on lines of their own, split by `<br>` or in blocks with no space between them (cartographicperspectives.org) | A space where each line ends, before Readability makes one line of them | #434 |
 | A paragraph of 60+ characters right under the `h1`, set apart from the body | Put back in front of the text (artribune.com) | #143 |
 | A short line (200 characters or fewer, not a heading, not in a list) that begins with the title and goes on: a label, the linked title, what the subject is | What follows the title (20+ characters) put back in front of the text, when Readability leaves it out for its links (simonwillison.net's release posts) | #398 |
 | A block whose class or id says `comment`, though the post itself is a comment | Left out, by Readability, which takes it for readers' comments: a known limit (simonwillison.net's comment posts lose "My comment on … — Hacker News") | #398 |

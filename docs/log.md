@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-23
+* **Update**: [Hard sites](hard-sites.md): the lines of the author, under the title, no longer run together (cartographicperspectives.org, #434).
 * **Update**: [Hard sites](hard-sites.md): a title with a colon keeps its first part when the heading has it too (cartographicperspectives.org, #431).
 * **Update**: [Hard sites](hard-sites.md), [Extension](../design/EXTENSION.md): the extension reads an article shown in a frame of the same site where it is, without opening its address (cartographicperspectives.org, #430).
 * **Update**: [Hard sites](hard-sites.md): text in a closed `<details>` does not make a page an article (dovevannoinostrisoldi.com, #428).
