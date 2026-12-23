@@ -195,6 +195,12 @@ test('a title escaped twice by the site shows plain characters (balarm.it)', () 
   assert.equal(plainTitle('Tom & Jerry <3', doc), 'Tom & Jerry <3');
 });
 
+test('a title escaped twice as JSON by the site shows no backslashes (tuttosport.com, issue #420)', () => {
+  const doc = page('');
+  assert.equal(plainTitle('Braghin: \\"L’Italia al Mondiale\\" e l\\\'Europa 1\\/2', doc), 'Braghin: "L’Italia al Mondiale" e l\'Europa 1/2');
+  assert.equal(plainTitle('C:\\Windows', doc), 'C:\\Windows');
+});
+
 test('a title cut short in the structured data is taken whole from the heading (startupitalia.eu, issue #140)', () => {
   const whole = 'L’ex di OpenAI aiuta i ricercatori con l’Intelligenza artificiale. «Sam Altman non è l’Anticristo»';
   const prose = '<p>Entrato nel colosso tech poco prima del licenziamento del Ceo, ha lavorato nell’azienda che ha dato il via alla rivoluzione dell’AI.</p>'.repeat(4);

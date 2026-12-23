@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-23
+* **Update**: [Hard sites](hard-sites.md): a title escaped twice as JSON in the structured data (`\"`) shows without the backslashes (tuttosport.com, #420).
+
 ## 2026-12-19
 * **Update**: [Workflow](workflow.md): a version of the app with new features is also announced in the discussions on GitHub.
 * **Update**: [Workflow](workflow.md): a release of the desktop extension has notes of its own, in `release-notes/extension-v<version>.md`.

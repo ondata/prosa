@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-19
+timestamp: 2026-12-23
 ---
 
 # What it is
@@ -56,6 +56,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | A short phrase next to the title, text-to-speech players | Left out | #56, #55 |
 | The structured data cuts the title, and an `h1` begins with it and goes on, as the tab title or `og:title` does | The whole title, from the `h1` (startupitalia.eu) | #140 |
 | The structured data escapes the title twice (`&quot;`) | Decoded | #68 |
+| The structured data escapes the title twice as JSON (`\"`) | Without the backslashes (tuttosport.com) | #420 |
 | A paragraph of 60+ characters right under the `h1`, set apart from the body | Put back in front of the text (artribune.com) | #143 |
 | A short line (200 characters or fewer, not a heading, not in a list) that begins with the title and goes on: a label, the linked title, what the subject is | What follows the title (20+ characters) put back in front of the text, when Readability leaves it out for its links (simonwillison.net's release posts) | #398 |
 | A block whose class or id says `comment`, though the post itself is a comment | Left out, by Readability, which takes it for readers' comments: a known limit (simonwillison.net's comment posts lose "My comment on … — Hacker News") | #398 |
