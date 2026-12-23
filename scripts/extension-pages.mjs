@@ -18,6 +18,11 @@ export const server = createServer(({ url }, res) => {
   const consent = url === '/consent' ? '<div id="didomi-host"><button>Abbonati</button></div>' : '';
   const meta = url === '/paywall' ? '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false}</script>' : '';
   const body = url === '/paywall' ? story().split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story()) + ', 400)</script>' : story(url === '/article' ? 60 : 12) + (url === '/links' ? links : '') + (url === '/pictures' ? pictures : '');
+  // A page that only frames its article, as Open Journal Systems does.
+  if (url === '/framed') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end('<!doctype html><html lang="it"><title>Vista</title><body><a href="/">Indietro</a><iframe src="/galley"></iframe></body></html>');
+  }
   // A site that allows no frames must not keep its readers out of the reader.
   const csp = url === '/no-frames' ? { 'Content-Security-Policy': "frame-src 'none'" } : {};
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...csp });

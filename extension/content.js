@@ -1,4 +1,5 @@
 import { extract, wall } from '../src/extract.ts';
+import { framedArticle, mayBeArticle } from '../src/reader.ts';
 
 // Top frame only. Keep the site and its scroll position intact under a native modal dialog.
 // The closed shadow root protects the controls from the site's CSS. The article itself lives
@@ -147,6 +148,12 @@ function show(article, settings) {
   checkWall = setTimeout(check, 500);
 }
 
+// A page that only frames its article, at the same site: read the framed document where it is, already loaded.
+function framed() {
+  if (mayBeArticle(document) || wall() || !framedArticle(document)) return null;
+  return extract(true, document.querySelector('iframe').contentDocument);
+}
+
 async function read(manual = false, attempt = 0) {
   const token = ++revision;
   const settings = await withExtension(() => chrome.storage.local.get([siteKey, 'appearance']));
@@ -154,7 +161,7 @@ async function read(manual = false, attempt = 0) {
   if (token !== revision || active || current !== page()) return;
   if (!manual && (dismissed || settings[siteKey] || document.querySelector('dialog:modal, :focus:is(input, textarea, select, [contenteditable])'))) return;
   // Read the current document, including on AMP. Never follow a canonical URL supplied by a site.
-  const article = extract(true);
+  const article = extract(true) ?? framed();
   if (article && article !== 'loading' && article.content) {
     show(article, settings);
     return true;
