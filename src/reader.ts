@@ -29,6 +29,28 @@ export function ampCanonical(page: Document): string | null {
   return url.href === page.URL.split('#')[0] ? null : url.href;
 }
 
+/**
+ * A page that only frames its article, at the same site, as Open Journal Systems shows a journal's HTML (issue #422):
+ * the framed page's address, to be read instead, when its document may be an article. Asked only of a page that is not
+ * an article itself. A frame from another site is never followed, nor one beside text of the page's own.
+ */
+export function framedArticle(page: Document): string | null {
+  const frames = page.querySelectorAll('iframe');
+  if (frames.length !== 1 || (page.body.textContent ?? '').replace(/\s+/g, ' ').trim().length > FRAME_PAGE_CHARS) return null;
+  const url = webUrl(frames[0].getAttribute('src')?.trim() ?? '', page.baseURI);
+  const framed = frames[0].contentDocument;
+  if (!url || url.origin !== new URL(page.URL).origin || !framed?.body || !mayBeArticle(framed)) return null;
+  url.hash = '';
+  return url.href === page.URL.split('#')[0] ? null : url.href;
+}
+
+/**
+ * What a page that frames its article may say beside the frame: a title, a link back. Measured in December 2026 on the
+ * 11 HTML articles of an issue of cartographicperspectives.org (#422): 48 to 147 characters, the article's title being
+ * most of it. Its PDF views, a viewer in a frame with a toolbar, have 592 to 641 and stay out.
+ */
+const FRAME_PAGE_CHARS = 300;
+
 /** A link to an app (tel:, mailto:, geo:, intent:...): Prosa hands it to Android. Never page code, files or inline data. */
 export function appLink(value: string): string | null {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value.trim())?.[1].toLowerCase();

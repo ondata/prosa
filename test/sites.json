@@ -85,6 +85,11 @@
     "why": "On a phone the regular page sends back to its AMP page (?amp=1), so extract() names the regular page again; Prosa then reads the AMP page itself, which holds the whole article."
   },
   {
+    "url": "https://cartographicperspectives.org/index.php/journal/article/view/2154/2646",
+    "expect": "canonical",
+    "why": "Open Journal Systems' view of an HTML article: a title, a link back and one frame with the article, at the same site; Prosa reads the framed page instead (issue #422)."
+  },
+  {
     "url": "https://browser.geekbench.com/ai-benchmarks",
     "expect": "reader",
     "why": "Three data tables of about 400 rows, cells of 25 characters or more: Readability scored them like paragraphs and took the table's rows, without the table, for the article, so the reading view showed loose numbers (issue #288, mozilla/readability#1048). Patched in patches/: the whole table of the open tab."

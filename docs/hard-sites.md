@@ -72,6 +72,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The page requires Trusted Types and allows no policy, so a string assigned to `innerHTML` throws (lemonde.fr) | Readability, patched in `patches/`, restores the page from a copy of its nodes and leaves `<noscript>` images alone; proposed upstream as mozilla/readability#1046 | #200 |
 | The page declares itself for subscribers and adds the article's text seconds after reporting itself loaded (wsj.com) | First taken for a preview; tapping the grey book extracts again from the loaded page and opens the reading view | #206 |
 | An AMP page (`amp` or `⚡` on `<html>`) whose `rel="canonical"` names another page: often only the start of the article (larena.it, 329 characters) | In reading mode, the regular page is loaded and read; coming back to the AMP page, with Back or because the regular page sends back to it (marktechpost.com on a phone), the AMP page is read itself | #283 |
+| A page that is not an article, with one frame of a page at the same site and under 300 characters of its own, as Open Journal Systems shows a journal's HTML (cartographicperspectives.org) | In reading mode, the framed page is loaded and read, if it may be an article, as for AMP; coming back, the framing page is shown as it is | #422 |
 | A data table with cells of 25 characters or more: Readability scores them like paragraphs and takes a row, or the table's body, for the article, without the `<table>` around it, so only loose text was left (browser.geekbench.com, about 400 rows) | Readability, patched in `patches/`, puts the whole table in place of a row or a table body chosen as the article; proposed upstream in mozilla/readability#1048 | #288 |
 | Several articles on a page, only one with a heading equal to the page's title: the next one of a magazine added under the one asked for (theitalianreview.com) | That one is read, the others are left out | #347 |
 | …but a heading equal to the page's title is outside every article: the article sits under it, and a card in a list of stories repeats the title (tomshw.it) | None is left out: Readability chooses | #356 |
@@ -87,7 +88,7 @@ The two rules of #407 were written on the pages of those groups that still opene
 | Field    | Meaning |
 |----------|---------|
 | `url`    | The page. |
-| `expect` | `reader` (the article is shown in reading view), `not-article`, `consent-wall` (an "accept or subscribe" choice the person must make on the original page), `paywall` or `canonical` (an AMP page: Prosa reads its regular page instead). |
+| `expect` | `reader` (the article is shown in reading view), `not-article`, `consent-wall` (an "accept or subscribe" choice the person must make on the original page), `paywall` or `canonical` (an AMP page, or a page that frames its article: Prosa reads the other page instead). |
 | `why`    | What made the page hard, with the issue if there is one. |
 
 # Examples

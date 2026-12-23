@@ -2,19 +2,21 @@ import { imageUrls, openGraphImage } from './images.ts';
 import { toMarkdown } from './markdown.ts';
 import { declared, note as noteOf, noteFileName, type NoteInput } from './note.ts';
 import { selectedMarkdown } from './selection.ts';
-import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
+import { ampCanonical, extractArticle, framedArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
 // null means: show the original page (not an article, a consent wall to answer there, or a subscribers' preview).
 // 'loading': the WebView said the page had finished before its document was there (no body yet); ask again later.
-// { canonical }: an AMP page whose regular page is elsewhere; the native side reads that one (issue #283).
-// readAmp: the AMP page itself, when the native side already left it once and came back (Back, or a site that sends
+// { canonical }: an AMP page whose regular page is elsewhere (issue #283), or a page that only frames its article
+// (issue #422); the native side reads that one.
+// readAmp: the page itself, when the native side already left it once and came back (Back, or a site that sends
 // its regular page back to the AMP one).
 export function extract(readAmp = false) {
   if (isStillLoading(document)) return 'loading';
-  const canonical = readAmp ? null : ampCanonical(document);
+  const readable = mayBeArticle(document);
+  const canonical = readAmp ? null : ampCanonical(document) ?? (readable ? null : framedArticle(document));
   if (canonical) return { canonical };
-  if (!mayBeArticle(document) || isConsentWall(document) || isApplication(document)) return null;
+  if (!readable || isConsentWall(document) || isApplication(document)) return null;
   const article = extractArticle(document);
   if (!article?.content || isSubscriberPreview(document, article.textContent ?? '')) return null;
   if (isCollection(document, article.content, article.textContent ?? '')) return null;
