@@ -229,6 +229,16 @@ test('a title with a colon keeps its first part when the heading has it too (car
   assert.equal(title('The Journal: Reflections on Courses and Resources', 'The Journal'), 'Reflections on Courses and Resources', 'a heading with the site alone');
 });
 
+test('the lines of the author stay apart when they become one (cartographicperspectives.org, issue #434)', () => {
+  const prose = '<p>Many cartography programs are pressed for space in the curriculum, which constrains the breadth and depth that can be covered in class.</p>'.repeat(5);
+  const byline = (author) => extractArticle(new JSDOM(`<html><head><title>Teaching with maps</title></head><body><h1>Teaching with maps</h1>${author}${prose}</body></html>`, { url: 'https://example.test/a' }).window.document).byline?.replace(/\s+/g, ' ');
+  assert.equal(byline('<div class="Authors"><p class="Article-Author"><span>Amy Rock</span><br><span>Humboldt</span><br><a href="mailto:amy@example.test">amy@example.test</a></p></div>'), 'Amy Rock Humboldt amy@example.test');
+  assert.equal(byline('<div class="byline"><div>Amy Rock</div><div>Humboldt</div></div>'), 'Amy Rock Humboldt', 'blocks with no space between them');
+  assert.equal(byline('<p class="author">Amy <b>R</b>ock</p>'), 'Amy Rock', 'a word is not split');
+  const long = 'a'.repeat(97);
+  assert.equal(byline(`<div class="author"><p>${long}</p><p>b</p></div>`), `${long}b`, 'still the author when the spaces would make it too long');
+});
+
 test('a standfirst set apart from the body, under the title, comes first (artribune.com, issue #143)', () => {
   const prose = '<p>Da oltre mezzo secolo, con l’arte generativa e la net art, artisti e teorici riconoscono nel codice un medium espressivo e una forma di scrittura.</p>'.repeat(4);
   const doc = (after) => new JSDOM(`<html><head><title>L’estetica del software</title></head><body><article>

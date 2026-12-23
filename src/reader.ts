@@ -637,6 +637,28 @@ function listHiddenNotes(copy: Document, notes: HiddenNote[]) {
   (block.matches('li') ? block.parentElement!.parentElement : block.parentElement)?.append(box);
 }
 
+/**
+ * Readability takes the author's line as bare text, where a line break or the edge of a block leaves nothing: name,
+ * university and email would run together (cartographicperspectives.org, issue #434). The elements are the ones it looks
+ * at, under 100 characters (_isValidByline): one that the spaces would take past them stays as it is.
+ */
+function spaceAuthorLines(copy: Document) {
+  const names = ['byline', 'author', 'dateline', 'writtenby'].flatMap((name) => [`[class*="${name}" i]`, `[id*="${name}" i]`]);
+  const fits = (author: Element) => (author.textContent ?? '').trim().length < 100;
+  let done: Element | undefined;
+  for (const author of copy.querySelectorAll(['[rel="author"]', '[itemprop*="author"]', ...names].join())) {
+    if (done?.contains(author) || !fits(author)) continue;
+    done = author;
+    const spaces = [...author.querySelectorAll('br, div, p, li')].flatMap((part) => {
+      const around = [copy.createTextNode(' '), copy.createTextNode(' ')];
+      part.before(around[0]);
+      part.after(around[1]);
+      return around;
+    });
+    if (!fits(author)) spaces.forEach((space) => space.remove());
+  }
+}
+
 export function extractArticle(page: Document) {
   const hidden = hiddenText(page);
   const copy = page.cloneNode(true) as Document;
@@ -704,6 +726,7 @@ export function extractArticle(page: Document) {
   const standfirst = titleStandfirst(copy);
   const lines = shortLines(copy);
   dropTitleHeadings(copy);
+  spaceAuthorLines(copy);
   const article = new Readability(copy, { maxElemsToParse: 30_000 }).parse();
   for (const text of [standfirst, article?.title ? titleTagline(lines, article.title) : '']) {
     if (!article?.content || !text || article.textContent?.replace(/\s+/g, ' ').includes(text)) continue;
