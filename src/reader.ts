@@ -409,11 +409,16 @@ const EXCERPT_CHARS = 2000;
 
 // Whether a heading links to another page: not to a place in this one, as a section's own permalink does.
 function leadsAway(heading: Element, page: Document) {
+  return pageLedTo(heading, page) !== undefined;
+}
+
+// The other page a heading links to, if any.
+function pageLedTo(heading: Element, page: Document) {
   const here = page.URL.split('#')[0];
-  return [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')].some((link) => {
-    const url = link && webUrl(link.getAttribute('href')!, page.URL);
-    return url && url.href.split('#')[0] !== here;
-  });
+  for (const link of [heading.closest('a[href]'), ...heading.querySelectorAll('a[href]')]) {
+    const address = link && webUrl(link.getAttribute('href')!, page.URL)?.href.split('#')[0];
+    if (address && address !== here) return address;
+  }
 }
 
 const REPEATED_BLOCKS = 5;
@@ -468,8 +473,8 @@ export function isApplication(page: Document) {
 /**
  * Whether what was extracted shows that the page is not one article but a collection: a list of news, a section, an
  * app (issue #404). Readability takes one item of it, or a notice, and the rest would be lost without a word. Any of:
- * the page says it is a collection, and not an article too; a third of the headings in the text lead to other pages,
- * each with little text; the text is a fragment of the page, and the page does not say it is an article. og:type is not
+ * the page says it is a collection, and not an article too; the headings in the text lead to other pages, as many as a
+ * third of them, each with little text; the text is a fragment of the page, and the page does not say it is an article. og:type is not
  * asked: many sites say "article" on every page. Measured on 350 pages in December 2026 (docs/hard-sites.md).
  */
 export function isCollection(page: Document, content: string, text: string) {
@@ -496,7 +501,8 @@ export function isCollection(page: Document, content: string, text: string) {
     return false; // Trusted Types: the page allows no parsing
   }
   const headings = [...body.querySelectorAll('h1, h2, h3, h4')];
-  const linked = headings.filter((heading) => leadsAway(heading, page)).length;
+  // Pages, not headings: a box's heading and the title in it can both lead to the same story (tg24.sky.it, issue #421).
+  const linked = new Set(headings.map((heading) => pageLedTo(heading, page)).filter(Boolean)).size;
   return linked > 0 && linked * 3 >= headings.length && chars < linked * EXCERPT_CHARS;
 }
 
