@@ -736,6 +736,10 @@ test('a list of news, or an app, is not an article though one item can be extrac
   assert.equal(collection(doc(''), `<h2><a href="#uno">Uno</a></h2>${story}`), false, 'a heading that links to itself');
   assert.equal(collection(doc(''), `<h2><a href="https://[">Uno</a></h2>${story}`), false, 'a broken address');
   assert.equal(collection(doc(''), `${story}<h3><a href="/autori/rossi">Rossi</a></h3>`, 'a'.repeat(6800)), false, 'one linked heading, as the author, in a long text');
+  // A box's heading and the title in it can both lead to the story (tg24.sky.it, issue #421): one excerpt, not two.
+  const box = (n) => `<h2><a href="/notizie/${n}">Vedi anche</a></h2><h3><a href="/notizie/${n}">Notizia ${n}</a></h3>`;
+  const boxed = `<h2>Uno</h2>${story}${box(1)}<h2>Due</h2>${story}<h2>Tre</h2>${box(2)}<h2>Quattro</h2>`;
+  assert.equal(collection(doc(''), boxed, 'a'.repeat(5900)), false, 'two boxes in an article, each with two headings that lead to its story');
 
   const type = (...types) => ld({ '@graph': types.map((name) => ({ '@type': name })) });
   assert.equal(collection(doc('', type('CollectionPage')), story), true, 'it says it is a collection');
