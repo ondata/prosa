@@ -125,6 +125,11 @@
     "why": "The article in an <article> without its h1, which is above it, and a card in the list of latest news, also an <article>, with an h2 equal to the page title: Prosa kept the card, the only article titled as the page, and the reading view showed the footer (issue #356)."
   },
   {
+    "url": "https://www.mondosanita.it/news/salute/119693/la-demenza-non-inizia-a-settantanni-le-radici-nascoste-tra-infanzia-e-giovinezza.html",
+    "expect": "reader",
+    "why": "An endless scroll adds the next article, longer, in a block of the same kind, not an <article>, each with its own h1: the reading view showed this title with the next article's text (\"C'è chi da decenni non rinuncia alle parole crociate…\"). The text is checked by test/browser.test.mjs (issue #419)."
+  },
+  {
     "url": "https://geodati.gov.it/geoportale/notizie",
     "expect": "not-article",
     "why": "A list of ten news items, under the 30 linked headings of a home page: Readability took the first one and the others were lost (issue #404)."
