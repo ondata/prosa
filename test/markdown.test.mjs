@@ -32,3 +32,9 @@ test('a link to a place in the page keeps only its text, as a note number (issue
   const full = toMarkdown('<p>Prose<a href="https://example.test/prose#cite_note-4">[4]</a>, <a href="https://example.test/other#x">other</a>.</p>', 'https://example.test/prose');
   assert.match(full, /Prose\\\[4\\\], \[other\]\(https:\/\/example\.test\/other#x\)/, 'the article\'s own address with a place counts too');
 });
+
+test('struck text and quotations keep their marks (issue #440)', () => {
+  const md = toMarkdown('<p>Di <del>trenta</del> <ins>sessanta</ins> giorni, <s>30</s> <strike>20</strike> euro. Disse <q>vengo <q>forse</q> domani</q>, il "<q>paradosso</q>".</p>');
+  assert.equal(md, 'Di ~~trenta~~ sessanta giorni, ~~30~~ ~~20~~ euro. Disse “vengo ‘forse’ domani”, il "paradosso".');
+  assert.equal(toMarkdown('<del><p>Primo <s>paragrafo</s>.</p><p>Secondo.</p></del>'), '~~Primo paragrafo.~~\n\n~~Secondo.~~');
+});

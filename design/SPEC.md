@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-23
+timestamp: 2026-12-24
 ---
 
 # Prosa — interface design specification
@@ -382,6 +382,15 @@ Each marker links to its note, and the note's marker links back to it (#336).
 ### 2.9 Links to a place in the article (#336)
 
 A link to a place in the article itself, such as a note's number on Wikipedia (`#cite_note-3`, or the article's own address with that fragment), scrolls the reading view to that place; it is not sent to the native side, so the article is not loaded again. The sanitiser keeps the `id` attributes, with DOMPurify's `user-content-` prefix (`SANITIZE_NAMED_PROPS`), so a page's `id` can never be one of the view's own nor a property of the document; `renderArticle` removes every `id` that no such link points to. The link keeps the article's address with its fragment, so a long press copies, shares or opens that address as before; on a tap, `main.ts` finds the prefixed `id` (`placeIn`, `src/places.ts`) and scrolls there. A link whose place is not in the reading view (a section that was left out, `#top`) loses its address, and a tap on it does nothing. The Android Back button is unchanged: it leaves the article. Share text and Save as Markdown keep only the text of these links, as `[3]`, whether the page writes `#cite_note-3` or the article's whole address with it.
+
+### 2.10 Text whose meaning is in its tags (#440)
+
+- **Struck text** (`del`, `s`, `strike`) stays struck, with a `<span class="sr-only"> (deleted text)</span>` (IT: "(testo cancellato)") at its end, because many screen readers do not say it is struck. **Inserted text** (`ins`) looks like the rest: an underline means a link.
+- **Quotations in a sentence** (`q`) keep the quotation marks the browser draws, in the article's language. Where the page writes its own, right before the `q` or inside it, no others are added (`src/quotes.ts`).
+- **Numbered lists** keep `start`, `reversed` and `type` on `ol`, and `value` on `li`: "letter b" of a law stays b.
+- **In Markdown** struck text is between `~~` and quotations between “ ”. Markdown has no letters, no countdown and no jumps in the numbers of a list: only its first number stays.
+
+`test/edits.html` is a sample page with all of these.
 
 ## Phase 3 — Menu as a bottom sheet (to be done together with phases 5 and 6)
 

@@ -1,6 +1,6 @@
 import { toMarkdown } from './markdown.ts';
 
-const INLINE = 'a, strong, b, em, i, code, del, s, sup, sub, math';
+const INLINE = 'a, strong, b, em, i, code, del, s, strike, q, sup, sub, math';
 const CONTAINERS = 'ul, ol, table, thead, tbody, tfoot, tr';
 
 /**

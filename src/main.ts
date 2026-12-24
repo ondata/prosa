@@ -12,8 +12,8 @@ const main = document.querySelector('main')!;
 // The few words of this view follow the system language: Italian, or English for any other.
 const italian = navigator.language.toLowerCase().startsWith('it');
 const text = italian
-  ? { minutes: 'min di lettura', otherSite: ' (altro sito)', loading: 'Caricamento dell’articolo…', tagline: 'Il web, da leggere.', help: 'Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un’altra app.', limits: 'Prosa legge solo ciò che il sito mostra a tutti: non aggira i paywall. Per gli articoli riservati agli abbonati, e per le pagine che non sono articoli, mostra la pagina originale.' }
-  : { minutes: 'min read', otherSite: ' (other site)', loading: 'Loading the article…', tagline: 'The web, for reading.', help: 'Search for something or type an address below, or open a link from another app.', limits: 'Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.' };
+  ? { minutes: 'min di lettura', otherSite: ' (altro sito)', deleted: ' (testo cancellato)', loading: 'Caricamento dell’articolo…', tagline: 'Il web, da leggere.', help: 'Cerca qualcosa o scrivi un indirizzo qui sotto, oppure apri un link da un’altra app.', limits: 'Prosa legge solo ciò che il sito mostra a tutti: non aggira i paywall. Per gli articoli riservati agli abbonati, e per le pagine che non sono articoli, mostra la pagina originale.' }
+  : { minutes: 'min read', otherSite: ' (other site)', deleted: ' (deleted text)', loading: 'Loading the article…', tagline: 'The web, for reading.', help: 'Search for something or type an address below, or open a link from another app.', limits: 'Prosa reads only what a site shows to everyone: it does not get around paywalls. For subscriber-only articles, and for pages that are not articles, it shows the original page.' };
 document.documentElement.lang = italian ? 'it' : 'en';
 if (main.classList.contains('start')) {
   main.querySelector('.tagline')!.textContent = text.tagline;
@@ -104,7 +104,7 @@ export const lettura = {
     const title = document.createElement('h1');
     title.textContent = article.title;
     const body = document.createElement('article');
-    renderArticle(article.content, article.url, body, text.otherSite, prefs.images ? article.allowedImages ?? [] : undefined, article.lead ?? undefined);
+    renderArticle(article.content, article.url, body, text.otherSite, prefs.images ? article.allowedImages ?? [] : undefined, article.lead ?? undefined, text.deleted);
     // The article's own language and direction, for hyphenation, screen readers and right-to-left scripts; the meta
     // line stays in the interface language.
     for (const element of [title, body]) {

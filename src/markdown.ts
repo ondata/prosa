@@ -1,6 +1,7 @@
 import TurndownService from 'turndown';
 import { isImageCaption } from './captions.ts';
 import { placeIn } from './places.ts';
+import { hasOwnQuotes } from './quotes.ts';
 
 // The article as Markdown, for sharing its text (to an AI app, a notes app): headings, lists and links stay;
 // pictures and embedded media go, since only text is shared, and so do the captions of pictures.
@@ -16,6 +17,15 @@ export function toMarkdown(html: string, pageUrl?: string) {
       return !!href && (href.startsWith('#') || (!!pageUrl && !!placeIn(href, pageUrl)));
     },
     replacement: (content) => content,
+  });
+  // Struck text, paragraph by paragraph: the mark does not hold across a blank line (issue #440).
+  service.addRule('struck', {
+    filter: ['del', 's', 'strike' as keyof HTMLElementTagNameMap],
+    replacement: (content, node) => node.parentElement?.closest('del, s, strike') ? content : content.replace(/\S(?:.|\n(?!\s*\n))*/g, (part) => `~~${part.trimEnd()}~~`),
+  });
+  service.addRule('quote', {
+    filter: 'q',
+    replacement: (content, node) => hasOwnQuotes(node as Element) ? content : node.parentElement?.closest('q') ? `‘${content}’` : `“${content}”`,
   });
   // A formula as TeX between dollars, as notes apps read it; as MathML, which Markdown allows, when the page gives no TeX.
   service.addRule('formula', {

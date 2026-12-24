@@ -4,6 +4,7 @@ import { getDomain } from 'tldts';
 import { keepFormulas, MATH_ATTRS, MATH_SIZES, MATH_SPACES, MATH_TAGS, setsOutEquations } from './formulas.ts';
 import { addLeadImage, keepAllowedImages, type Lead } from './images.ts';
 import { placeIn } from './places.ts';
+import { hasOwnQuotes } from './quotes.ts';
 
 export function webUrl(value: string, base?: string): URL | null {
   try {
@@ -885,10 +886,15 @@ function markOtherSite(link: Element, label: string) {
   } else {
     link.append(svg);
   }
-  const hidden = doc.createElement('span');
+  addSpokenLabel(link, label);
+}
+
+/** Words for screen readers only, at the end of an element. */
+function addSpokenLabel(element: Element, label: string) {
+  const hidden = element.ownerDocument.createElement('span');
   hidden.className = 'sr-only';
   hidden.textContent = label;
-  link.append(hidden);
+  element.append(hidden);
 }
 
 // A number in a table cell: sign, currency, digits with their separators, percent.
@@ -923,12 +929,12 @@ function markTableColumns(fragment: DocumentFragment) {
 
 // `images`: the image addresses the native side allowed, when images are shown (issue #189); without it, no image.
 // `lead`: the page's Open Graph image, put first when images are shown (issue #201).
-export function renderArticle(html: string, pageUrl: string, target: HTMLElement, otherSite = ' (altro sito)', images?: string[], lead?: Lead) {
+export function renderArticle(html: string, pageUrl: string, target: HTMLElement, otherSite = ' (altro sito)', images?: string[], lead?: Lead, deleted = ' (testo cancellato)') {
   const pictures = images ? ['img', 'picture', 'source'] : [];
   const purifier = createDOMPurify(target.ownerDocument.defaultView!);
   const fragment = purifier.sanitize(html, {
-    ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'li', 'ol', 'p', 'pre', 's', 'section', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', ...MATH_TAGS, ...pictures],
-    ALLOWED_ATTR: ['href', 'id', 'lang', 'dir', 'colspan', 'rowspan', ...MATH_ATTRS, ...MATH_SIZES, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt'] : [])],
+    ALLOWED_TAGS: ['a', 'abbr', 'article', 'b', 'blockquote', 'br', 'caption', 'code', 'dd', 'del', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'ins', 'li', 'ol', 'p', 'pre', 'q', 's', 'section', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', ...MATH_TAGS, ...pictures],
+    ALLOWED_ATTR: ['href', 'id', 'lang', 'dir', 'colspan', 'rowspan', 'start', 'reversed', 'type', 'value', ...MATH_ATTRS, ...MATH_SIZES, ...(images ? ['src', 'srcset', 'sizes', 'media', 'alt'] : [])],
     // Any address but page code, files and inline data: links to apps (geo:, intent:...) stay.
     ALLOWED_URI_REGEXP: new RegExp(`^(?!(?:${UNSAFE_SCHEMES.join('|')}):)`, 'i'),
     ALLOW_DATA_ATTR: false,
@@ -941,6 +947,12 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
   for (const element of fragment.querySelectorAll(`:is(${MATH_SIZES.map((name) => `[${name}]`)}):not(${MATH_SPACES}, img, source)`)) {
     MATH_SIZES.forEach((name) => element.removeAttribute(name));
   }
+  // The numbers of a list are part of its text, as "letter b" of a law (issue #440); elsewhere these say nothing here.
+  for (const element of fragment.querySelectorAll('[start], [reversed], [type]')) {
+    if (element.tagName !== 'OL') ['start', 'reversed', 'type'].forEach((name) => element.removeAttribute(name));
+  }
+  for (const element of fragment.querySelectorAll('[value]:not(li)')) element.removeAttribute('value');
+  for (const quote of fragment.querySelectorAll('q')) if (hasOwnQuotes(quote)) quote.replaceWith(...quote.childNodes);
   // Before the links get their hidden "(other site)", which is not part of the cell's text.
   markTableColumns(fragment);
 
@@ -973,6 +985,10 @@ export function renderArticle(html: string, pageUrl: string, target: HTMLElement
     link.setAttribute('href', url.href);
     const text = link.textContent?.trim();
     if (text && page && !href.startsWith('#') && site(url) !== site(page)) markOtherSite(link, otherSite);
+  }
+  // Many screen readers do not say that a text is struck through.
+  for (const struck of fragment.querySelectorAll('del, s, strike')) {
+    if (struck.textContent?.trim() && !struck.parentElement?.closest('del, s, strike')) addSpokenLabel(struck, deleted);
   }
   for (const element of withId) if (!targets.has(element)) element.removeAttribute('id');
   if (images) keepAllowedImages(fragment, pageUrl, images);

@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-24
+* **Update**: [SPEC](../design/SPEC.md): deleted text, quotations in a sentence and the numbers of lists keep their meaning in the reading view (#440).
+
 ## 2026-12-23
 * **Update**: [SPEC](../design/SPEC.md): an AMP page, or one that frames its article, opened again from outside leads to its article again (#436).
 * **Update**: [Hard sites](hard-sites.md): the lines of the author, under the title, no longer run together (cartographicperspectives.org, #434).
