@@ -1,0 +1,2 @@
+Correzioni: in modalità lettura le parole cancellate sono di nuovo barrate, le citazioni hanno le loro virgolette e gli elenchi tengono lettere e numeri, come nel testo di una legge.
+Parole barrate e virgolette restano anche quando copi o salvi un articolo in Markdown.

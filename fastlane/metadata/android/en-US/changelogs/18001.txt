@@ -1,0 +1,2 @@
+Fixes: in reading mode, deleted words are struck through again, quotations keep their quotation marks, and lists keep their letters and numbers, as in the text of a law.
+Struck-through words and quotation marks also stay when you copy or save an article as Markdown.
