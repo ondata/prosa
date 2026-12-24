@@ -392,6 +392,12 @@ A link to a place in the article itself, such as a note's number on Wikipedia (`
 
 `test/edits.html` is a sample page with all of these.
 
+### 2.11 Where a screen reader starts (#442)
+
+A new article takes the focus: on its title, or on the first paragraph on screen when Back opens it where it was left. TalkBack then reads from there. A WebView, unlike Chrome, does not move the focus to a page that has loaded: without this it could stay on the bar, and TalkBack's continuous reading went through its buttons and ended, without a word of the article. The focus has no visible outline.
+
+When the book brings back the article just read, the focus stays on the book. The original page and the desktop extension are left as they are: in the extension, the browser starts reading the page by itself.
+
 ## Phase 3 — Menu as a bottom sheet (to be done together with phases 5 and 6)
 
 Reference: in the canvas, the screens "Tap on ⋮ · base menu" and "Menu › Text appearance" (they are linked: try it with Play from "Reading · dark").

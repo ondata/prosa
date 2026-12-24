@@ -24,7 +24,7 @@ const send = (message: string) => typeof letturaNative !== 'undefined' && lettur
 
 let shown: { article: Article; prefs: Prefs } | null = null; // the article on screen
 let kept: { url: string; block: number; top: number } | null = null; // where the reader was, for the next show() of that article
-const blocks = () => [...main.querySelectorAll('h1, h2, h3, h4, p, li, pre, table')];
+const blocks = () => [...main.querySelectorAll<HTMLElement>('h1, h2, h3, h4, p, li, pre, table')];
 
 /** Text size, typeface and forced theme, through CSSOM and a class on <html> (no style attribute in the HTML). */
 function style(prefs: Prefs) {
@@ -97,7 +97,7 @@ export const lettura = {
     const block = all.findIndex((element) => element.getBoundingClientRect().bottom > 0);
     kept = shown && block >= 0 ? { url: shown.article.url, block, top: all[block].getBoundingClientRect().top } : null;
   },
-  show(article: Article, prefs: Prefs, scrollY = 0) {
+  show(article: Article, prefs: Prefs, scrollY = 0, focus = false) {
     shown = null;
     style(prefs);
     shown = { article, prefs };
@@ -141,6 +141,13 @@ export const lettura = {
     const again = kept?.url === article.url ? blocks()[kept.block] : undefined;
     if (kept && again) scrollTo(0, window.scrollY + again.getBoundingClientRect().top - kept.top);
     kept = null;
+    // A screen reader starts from a new article, at its title or where the reader left it: a WebView leaves it on the
+    // bar, and it never reads the text (issue #442).
+    if (focus) {
+      const start = blocks().find((element) => element.getBoundingClientRect().bottom > 0) ?? title;
+      start.tabIndex = -1;
+      start.focus({ preventScroll: true });
+    }
   },
   loading() {
     shown = null;
