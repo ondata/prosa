@@ -1249,3 +1249,39 @@ test('of two elements with the same id, the link leads to the first and the othe
   const body = rendered('<p><a href="#n1">[1]</a></p><p id="n1">First.</p><p id="n1">Second.</p>');
   assert.deepEqual([...body.querySelectorAll('[id]')].map((element) => element.textContent), ['First.']);
 });
+
+// Text whose meaning is in its tags (issue #440).
+const asShown = (html) => {
+  const target = new JSDOM('<main></main>', { url: 'https://example.test/' }).window.document.querySelector('main');
+  renderArticle(html, 'https://example.test/a', target);
+  return target;
+};
+
+test('deleted text stays struck, with a label for screen readers; inserted text is kept (issue #440)', () => {
+  const target = asShown('<p>Il termine è di <del>trenta</del> <ins>sessanta</ins> giorni.</p><p><s>30</s> <strike>20</strike> 10 euro <del> </del></p><del><p>Tutto <s>via</s>.</p></del>');
+  assert.equal(target.querySelector('del').textContent, 'trenta (testo cancellato)');
+  assert.equal(target.querySelector('del .sr-only').textContent, ' (testo cancellato)');
+  assert.equal(target.querySelector('ins').textContent, 'sessanta');
+  assert.equal(target.querySelector('strike').firstChild.data, '20');
+  assert.equal(target.querySelectorAll('.sr-only').length, 4, 'once each: not for empty text, nor again inside struck text');
+});
+
+test('a <q> keeps its quotation marks, unless the page writes its own (issue #440)', () => {
+  assert.equal(asShown('<p>Disse <q>vengo domani</q>.</p>').querySelectorAll('q').length, 1);
+  assert.equal(asShown('<p>La forza dell’<q>amico</q> e “poi” <q>basta</q>.</p>').querySelectorAll('q').length, 2, 'an apostrophe or a quotation before is not its mark');
+  for (const own of ['the "<q>exploitation paradox</q>"', '« <q>oui</q> »', '<q>“vengo domani”</q>']) {
+    const target = asShown(`<p>${own}</p>`);
+    assert.equal(target.querySelector('q'), null, own);
+    assert.match(target.textContent, /paradox|oui|vengo/);
+  }
+});
+
+test('lists keep their numbers and letters (issue #440)', () => {
+  const target = asShown('<ol start="5"><li>quinto</li><li value="9">nono</li></ol><ol type="a"><li>uno</li></ol><ol reversed><li>due</li></ol><ul type="square"><li type="a">x</li></ul>');
+  const [numbers, letters, reversed] = target.querySelectorAll('ol');
+  assert.equal(numbers.getAttribute('start'), '5');
+  assert.equal(numbers.lastElementChild.getAttribute('value'), '9');
+  assert.equal(letters.getAttribute('type'), 'a');
+  assert.ok(reversed.hasAttribute('reversed'));
+  assert.equal(target.querySelectorAll('ul[type], li[type]').length, 0);
+});
