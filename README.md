@@ -22,6 +22,7 @@ Prosa works best as your **default browser**, for people who open mostly one kin
 - **Trackers and ads blocked.** Trackers are blocked on every page; ads too, unless you allow them for a site you want to support. The menu shows how many were blocked. Requests wait for the filter lists to load; should they fail to load, or take more than five seconds, Prosa lets requests through unchecked rather than leave pages blank.
 - **Images, if you want them.** The reading view is text only by default; a button next to the book shows the article's images, checked against the same lists.
 - **Search what you select.** Select some text and tap *Web search*: Prosa searches it with DuckDuckGo, in place of the page.
+- **Read aloud.** Your phone's voice reads the article, with the screen off too.
 - **Quote cards.** Select a sentence you like and turn it into an image to share, with the article's title and site underneath, ready for a chat or a social post.
 - **A history that stays with you.** The pages you read stay on your phone, searchable, and older entries delete themselves after 90 days.
 

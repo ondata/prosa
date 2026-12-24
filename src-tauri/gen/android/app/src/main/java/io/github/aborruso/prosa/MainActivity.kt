@@ -244,6 +244,12 @@ class MainActivity : TauriActivity() {
     /** The view being searched with Find in page, or null when the find bar is closed. */
     private var finding: WebView? = null
     private lateinit var bar: LinearLayout
+    private lateinit var player: LinearLayout // "Read aloud", above the bar while it reads (issue #358)
+    private lateinit var playButton: ImageButton
+    private lateinit var speedButton: TextView
+    private var spokenRevision = -1 // the page being read aloud
+    private var spokenAt = -1 // the paragraph marked in the page
+    private var toSpoken = false // the page goes back to that paragraph, even if the person scrolled away
     private lateinit var toTop: ImageButton
     private lateinit var progress: View
     private lateinit var line: View
@@ -596,6 +602,29 @@ class MainActivity : TauriActivity() {
             addView(findButton(R.drawable.ic_close, R.string.close_find) { closeFind() }, LinearLayout.LayoutParams(control, control))
         }
         bar.addView(findRow, LinearLayout.LayoutParams(0, control, 1f))
+        playButton = findButton(R.drawable.ic_pause, R.string.pause) { ReadAloudService.running?.toggle() }
+        speedButton = TextView(this).apply {
+            textSize = 16f
+            typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+            gravity = Gravity.CENTER
+            minWidth = control
+            setPadding(gap, 0, gap, 0)
+            val ripple = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+            setBackgroundResource(ripple.resourceId)
+            setOnClickListener { ReadAloudService.running?.changeSpeed() }
+        }
+        player = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+            setPadding(dp(12).toInt(), dp(4).toInt(), dp(12).toInt(), 0)
+            addView(findButton(R.drawable.ic_skip_previous, R.string.previous_paragraph) { toSpoken = true; ReadAloudService.running?.previous() }, LinearLayout.LayoutParams(control, control))
+            addView(playButton, LinearLayout.LayoutParams(control, control))
+            addView(findButton(R.drawable.ic_skip_next, R.string.next_paragraph) { toSpoken = true; ReadAloudService.running?.next() }, LinearLayout.LayoutParams(control, control))
+            addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
+            addView(speedButton, LinearLayout.LayoutParams(WRAP_CONTENT, control))
+            addView(findButton(R.drawable.ic_close, R.string.stop_reading) { ReadAloudService.stop() }, LinearLayout.LayoutParams(control, control))
+        }
         toTop = ImageButton(this).apply {
             setImageResource(R.drawable.ic_arrow_up)
             elevation = dp(4)
@@ -628,6 +657,7 @@ class MainActivity : TauriActivity() {
             orientation = LinearLayout.VERTICAL
             addView(views, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             addView(line, LinearLayout.LayoutParams(MATCH_PARENT, dp(1).toInt()))
+            addView(player, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
         // The bottom inset (gesture bar, or keyboard while typing) goes inside the bar, so its colour fills it.
@@ -663,6 +693,8 @@ class MainActivity : TauriActivity() {
         findButtons.forEach { it.imageTintList = ColorStateList.valueOf(getColor(R.color.text)) }
         clearButton.imageTintList = ColorStateList.valueOf(getColor(R.color.textMuted))
         cancelButton.setTextColor(getColor(R.color.accent))
+        player.setBackgroundColor(getColor(R.color.bar))
+        speedButton.setTextColor(getColor(R.color.text))
         toTop.imageTintList = ColorStateList.valueOf(getColor(R.color.text))
         toTop.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -841,6 +873,10 @@ class MainActivity : TauriActivity() {
         action(box, R.drawable.ic_share, R.string.share, url != null) {
             dialog.dismiss()
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, page), null))
+        }
+        action(box, R.drawable.ic_volume_up, R.string.read_aloud, nav.view == PageView.READER && article != null) {
+            dialog.dismiss()
+            readAloud()
         }
         action(box, R.drawable.ic_notes, R.string.share_text, nav.view == PageView.READER && article != null) {
             dialog.dismiss()
@@ -1305,6 +1341,44 @@ class MainActivity : TauriActivity() {
     /** The string a script returned, or null when it returned none or failed. */
     private fun jsString(result: String?) = result?.takeIf { it != "null" }?.let { runCatching { JSONArray("[$it]").getString(0) }.getOrNull() }
 
+    /** "Read aloud" (#358): the article on screen, from the paragraph at the top of it. */
+    private fun readAloud() {
+        val extracted = JSONObject(article ?: return)
+        val site = siteOf(nav.url ?: return) ?: return
+        val revision = nav.revision
+        reader?.evaluateJavascript("lettura.speech()") { result ->
+            if (nav.revision != revision || nav.view != PageView.READER || result == null || result == "null") return@evaluateJavascript
+            val spoken = JSONObject(result)
+            val blocks = spoken.getJSONArray("blocks")
+            spokenRevision = revision
+            spokenAt = -1
+            ReadAloudService.start(this, SpokenArticle(extracted.optString("title"), site, extracted.optString("lang"),
+                List(blocks.length()) { blocks.getString(it) }, spoken.getInt("at")))
+        }
+    }
+
+    /** The player and the marked paragraph, as the reading aloud is now. */
+    private fun showReading(failed: Boolean = false) {
+        if (!::player.isInitialized) return
+        val reading = ReadAloudService.running
+        player.visibility = if (reading == null) View.GONE else View.VISIBLE
+        if (failed) Snackbar.make(bar, R.string.no_voice, EXPLAIN_MS).setAnchorView(bar).setAction(R.string.voice_settings) {
+            runCatching { startActivity(Intent("com.android.settings.TTS_SETTINGS")) }
+        }.show()
+        if (reading != null) {
+            playButton.setImageResource(if (reading.playing) R.drawable.ic_pause else R.drawable.ic_play)
+            playButton.contentDescription = getString(if (reading.playing) R.string.pause else R.string.play)
+            val speed = java.text.NumberFormat.getInstance().format(prefs.voiceSpeed)
+            speedButton.text = "$speed×"
+            speedButton.contentDescription = getString(R.string.voice_speed, speed)
+        }
+        val at = reading?.at ?: -1
+        if (at == spokenAt || spokenRevision != nav.revision) return
+        spokenAt = at
+        reader?.evaluateJavascript(if (toSpoken) "lettura.mark($at, true)" else "lettura.mark($at)", null)
+        toSpoken = false
+    }
+
     private fun shareText() = articleText { title, text ->
         if (text != null) startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
             .putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text), null))
@@ -1437,6 +1511,7 @@ class MainActivity : TauriActivity() {
         resetScrollState()
         if (!urlBar.hasFocus()) showAddress()
         syncReader()
+        if (nav.revision != spokenRevision || nav.view != PageView.READER) ReadAloudService.stop() // the page read aloud was left
     }
 
     private fun dp(value: Int) = value * resources.displayMetrics.density
@@ -1445,6 +1520,9 @@ class MainActivity : TauriActivity() {
     override fun onStart() {
         super.onStart()
         registerReceiver(downloadDone, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), RECEIVER_EXPORTED)
+        ReadAloudService.onChange = ::showReading
+        spokenAt = -2 // it may have gone on, or ended, meanwhile: mark again, or no more
+        showReading()
         // An APK that ended while Prosa was away has no notification: say it now (#329).
         val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
         for (id in apks.toList()) {
@@ -1457,6 +1535,7 @@ class MainActivity : TauriActivity() {
 
     override fun onStop() {
         unregisterReceiver(downloadDone)
+        ReadAloudService.onChange = null
         super.onStop()
     }
 

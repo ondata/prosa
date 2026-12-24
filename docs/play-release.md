@@ -3,7 +3,7 @@ type: Playbook
 title: Publishing a release on Google Play, by hand
 description: After the GitHub release, build the app bundle, sign it with the upload key and send it through Play Console, internal testing first and then production.
 tags: [google-play, release]
-timestamp: 2026-12-16
+timestamp: 2026-12-24
 ---
 
 # What this is
@@ -69,6 +69,8 @@ It was done this way for 0.16.5 and 0.16.6 on 2026-12-16.
 4. **Check on the phone**, from the account in the tester list: the Play Store offers the update; after it, Prosa keeps history and settings and About shows the new version.
 
 5. **Production.** Test and release → Production → Create new release → Add from library → the bundle just tested. Same release notes as step 3. Next, then Save: the release waits in Publishing overview.
+
+   **The first version with Read aloud (#358) only**: it has a foreground service of type `mediaPlayback`, and Play asks to [declare it](https://support.google.com/googleplay/android-developer/answer/13392821) in App content before the release can go out: use case *Media playback*, what it does, and a link to a video that shows a person starting the reading from the menu and the voice going on with Prosa in the background.
 
 6. **Send for review.** Publishing overview → Send changes for review. Managed publishing is off, so the version goes out as soon as Google approves it. This step is the maintainer's.
 

@@ -36,7 +36,7 @@ Seleziona una frase e trasformala in un'immagine, con il titolo e il sito sotto:
 
 Se hai aperto un link per leggerlo, il browser dovrebbe mostrarti qualcosa da leggere. Per questo Prosa dà il meglio come **browser predefinito**: i link che tocchi in una chat, in una mail o in un'altra app si aprono come testo.
 
-Tiene anche una cronologia sul telefono, con la ricerca, che cancella da sola le voci più vecchie di 90 giorni. Un testo che selezioni puoi cercarlo con DuckDuckGo senza uscire da Prosa. E Prosa legge solo quello che un sito mostra già a tutti: non aggira mai un paywall o un login.
+Tiene anche una cronologia sul telefono, con la ricerca, che cancella da sola le voci più vecchie di 90 giorni. Un testo che selezioni puoi cercarlo con DuckDuckGo senza uscire da Prosa. Un articolo puoi anche [ascoltarlo](guida.html#alta-voce), letto dalla voce del telefono, pure a schermo spento. E Prosa legge solo quello che un sito mostra già a tutti: non aggira mai un paywall o un login.
 
 [Perché ho fatto Prosa →](perche.html)
 

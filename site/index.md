@@ -36,7 +36,7 @@ Select a sentence and turn it into an image, with the title and the site underne
 
 If you opened a link to read it, the browser should show you something to read. That is why Prosa works best as your **default browser**: the links you tap in a chat, an email or another app open as text.
 
-It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. Select some text and you can search it with DuckDuckGo without leaving Prosa. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.
+It also keeps a history on your phone, with search, that deletes entries older than 90 days by itself. Select some text and you can search it with DuckDuckGo without leaving Prosa. An article can also be [read aloud](guide.html#read-aloud) by your phone's voice, with the screen off too. And Prosa reads only what a site already shows to everyone: it never gets around a paywall or a login.
 
 [Why I made Prosa →](why.html)
 

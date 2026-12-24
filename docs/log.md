@@ -1,6 +1,8 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [Google Play release](play-release.md): the foreground service of Read aloud is to be declared, with a video (#358).
+* **Update**: [SPEC](../design/SPEC.md), [DESIGN](../DESIGN.md): **Read aloud** in the menu, with its player and the mark of the paragraph being read (#358).
 * **Update**: [SPEC](../design/SPEC.md): a new article takes the focus, so TalkBack reads from its title (#442).
 * **Update**: [SPEC](../design/SPEC.md): deleted text, quotations in a sentence and the numbers of lists keep their meaning in the reading view (#440).
 
