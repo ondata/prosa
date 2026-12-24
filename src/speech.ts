@@ -1,5 +1,6 @@
-/** A paragraph to read aloud (issue #358): its words, and the element to mark while they are read. */
-export type Spoken = { element: Element; text: string };
+/** A paragraph to read aloud (issue #358): its words, the element to mark while they are read, and the node they end
+ * in: an item of a list with a list inside goes on well after its own words. */
+export type Spoken = { element: Element; text: string; last: Node };
 
 const BLOCKS = 'article, blockquote, dd, div, dl, dt, figcaption, figure, h1, h2, h3, h4, h5, h6, hr, li, ol, p, pre, section, table, ul';
 
@@ -18,20 +19,24 @@ export function spokenBlocks(root: Element, table: string, code: string): Spoken
   const found: Spoken[] = [];
   const read = (element: Element) => {
     let text = '';
+    let last: Node = element;
     const flush = () => {
       const words = text.replace(/\s+/g, ' ').trim();
-      if (/[\p{L}\p{N}]/u.test(words)) found.push({ element, text: words });
+      if (/[\p{L}\p{N}]/u.test(words)) found.push({ element, text: words, last });
       text = '';
     };
     const collect = (node: Node) => {
-      if (node.nodeType === 3 /* text */) text += node.nodeValue;
+      if (node.nodeType === 3 /* text */) {
+        text += node.nodeValue;
+        if (node.nodeValue!.trim()) last = node;
+      }
       if (node.nodeType !== 1 /* element */) return;
       const child = node as Element;
       if (child.matches(SILENT)) return;
       if (child.matches('br')) text += ' ';
       else if (child.matches('table, pre')) {
         flush();
-        found.push({ element: child, text: child.matches('table') ? table : code });
+        found.push({ element: child, text: child.matches('table') ? table : code, last: child });
       } else if (child.matches(BLOCKS)) {
         flush();
         if (!child.matches('figcaption') || child.closest('figure')?.querySelector('table, pre, code')) read(child);

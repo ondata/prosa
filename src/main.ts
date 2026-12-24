@@ -2,7 +2,7 @@ import './styles.css';
 import type { Lead } from './images';
 import { placeIn } from './places';
 import { renderArticle } from './reader';
-import { spokenBlocks } from './speech';
+import { spokenBlocks, type Spoken } from './speech';
 
 type Article = { title: string; content: string; url: string; allowedImages?: string[]; lead?: Lead | null; lang?: string; dir?: string; byline?: string; published?: string };
 type Prefs = { size: number; font: string; theme: string; images: boolean };
@@ -169,7 +169,12 @@ export const lettura = {
   speech() {
     if (!shown) return null;
     const all = spoken();
-    return { at: Math.max(0, all.findIndex(({ element }) => element.getBoundingClientRect().bottom > 0)), blocks: all.map(({ text }) => text) };
+    const range = document.createRange();
+    const onScreen = ({ last }: Spoken) => {
+      range.selectNode(last);
+      return range.getBoundingClientRect().bottom > 0;
+    };
+    return { at: Math.max(0, all.findIndex(onScreen)), blocks: all.map(({ text }) => text) };
   },
   /** Marks the paragraph being read aloud, or none (-1), and keeps it in view, unless the reader scrolled away from the last one. */
   mark(at: number, follow = markInView()) {

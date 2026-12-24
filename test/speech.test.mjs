@@ -22,6 +22,12 @@ test('lists and quotations: every text once, also when it is not in a paragraph'
     ['Il titolo', 'a uno', 'b due', 'c tre', 'Citazione', 'seconda', 'coda', 'voce', 'senso']);
 });
 
+test('an item with a list inside ends with its own words, not with the list', () => {
+  const [, outer, inner] = spoken('<ul><li>Fuori <b>uno</b><ul><li>dentro</li></ul></li></ul>');
+  assert.equal(outer.last.nodeValue, 'uno');
+  assert.equal(inner.last.nodeValue, 'dentro');
+});
+
 test('a table and a block of code are one word each', () => {
   const blocks = spoken('<p>Prima.</p><table><tr><td><p>1</p></td><td>2</td></tr></table><pre><code>let x = 1</code></pre><p>Dopo.</p>');
   assert.deepEqual(blocks.map((block) => block.text), ['Il titolo', 'Prima.', 'Tabella', 'Codice', 'Dopo.']);

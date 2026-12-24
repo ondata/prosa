@@ -166,12 +166,14 @@ class ReadAloudService : Service() {
     }
 
     /**
-     * The voice for the article's language, or the phone's own when the page does not say it. Never one that sends the
-     * text to a server.
+     * The phone's own voice when it speaks the article's language, or the page does not say it; else the engine's voice
+     * for that language. Never one that sends the text to a server.
      */
     private fun chooseVoice(lang: String): Boolean {
         val locale = Locale.forLanguageTag(lang)
-        if (locale.language.isEmpty()) voice.defaultVoice?.let { voice.voice = it }
+        val usual = voice.defaultVoice
+        fun code(of: Locale) = runCatching { of.isO3Language }.getOrNull() // engines write a language as "it" or "ita"
+        if (locale.language.isEmpty() || usual != null && code(usual.locale) == code(locale)) usual?.let { voice.voice = it }
         else if (voice.setLanguage(locale) < TextToSpeech.LANG_AVAILABLE) return false
         val chosen = voice.voice ?: return true
         if (!chosen.isNetworkConnectionRequired) return true
@@ -196,6 +198,7 @@ class ReadAloudService : Service() {
         speaking = false
         interrupted = false
         voice.stop()
+        audio.abandonAudioFocusRequest(focus) // another app may play as usual meanwhile
         if (wake.isHeld) wake.release()
         changed()
     }
