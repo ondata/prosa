@@ -41,6 +41,11 @@ class Prefs(context: Context) {
         get() = store.getBoolean("images", false)
         set(value) = store.edit().putBoolean("images", value).apply()
 
+    /** How fast "Read aloud" reads: one of [SPEEDS]. */
+    var voiceSpeed: Float
+        get() = store.getFloat("voiceSpeed", 1f)
+        set(value) = store.edit().putFloat("voiceSpeed", value).apply()
+
     /** Where "Save as Markdown" writes: the folder chosen with the system's picker (a document tree URI), or null. */
     var markdownFolder: String?
         get() = store.getString("markdownFolder", null)

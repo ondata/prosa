@@ -47,6 +47,9 @@ main a { color: var(--accent); text-underline-offset: 0.15em; }
 /* Inserted text as the rest: an underline here means a link (issue #440). */
 main ins { text-decoration: none; }
 main [tabindex="-1"]:focus { outline: none; } /* where a screen reader starts (#442), not something to press */
+/* The paragraph being read aloud (issue #358): the Linen of code blocks, with a line in the accent where it starts. */
+main .speaking { background: var(--code-bg); box-shadow: 0 0 0 0.5rem var(--code-bg), -0.15rem 0 0 0.5rem var(--accent); }
+main :is([dir="rtl"], [dir="rtl"] *).speaking { box-shadow: 0 0 0 0.5rem var(--code-bg), 0.15rem 0 0 0.5rem var(--accent); }
 /* Images, when shown (issue #189): never wider than the text, never stretched, a whole one on a printed page. */
 main figure { margin: 1.25rem 0; max-width: 100%; }
 main img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; border-radius: 6px; break-inside: avoid; }

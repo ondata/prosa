@@ -411,6 +411,7 @@ Replace the `PopupMenu` with a `BottomSheetDialog` (Material3 is already the bas
    - **History** (opens phase 5; enabled even with no page open);
    - **Find in page** (see [Browser features](#browser-features));
    - **Share**: the address;
+   - **Read aloud** (#358): the phone's voice reads the article, only in the reading view (see [Read aloud](#read-aloud-358));
    - **Share text**: the article as Markdown, only in the reading view;
    - **Save as Markdown** (#221): the article as a Markdown note, only in the reading view. A YAML frontmatter with `title`, `source`, `author`, `published`, `created`, `description`, `tags`, `site`, `lang` and `word_count`, each only when there is a value: `created` is the day of saving, `description` and `tags` only as the page declares them in its metadata (never Readability's excerpt, which falls back on the first paragraph). Then the title as a heading and the same text as Share text. The note is made in the reading view (`LetturaExtract.note`), so that a site's Trusted Types cannot stop it. The file, `YYYY-MM-DD_title.md` (snake_case, accents dropped from Latin letters, so that it works in a terminal, a script, an address or a sync tool), goes to one folder chosen with the system folder picker (`OpenDocumentTree`, persisted permission, no Android permission asked): the first save opens the picker, and so does a save after the folder is gone. A message gives the file, with the name the folder gave it (` (1)` when the name was taken), and the folder, with **Change folder**;
    - **Copy as Markdown**: the text of Share text (title as a heading, address, article) on the clipboard, without the frontmatter of Save as Markdown; only in the reading view. Android 13 and later show what was copied; before, a message says **Article copied**. A message says so when it fails;
@@ -418,7 +419,7 @@ Replace the `PopupMenu` with a `BottomSheetDialog` (Material3 is already the bas
    - **Open in another browser**: lists the other browsers;
    - **Print**: Android's print dialog, also to save as PDF.
 
-   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Share text, Save as Markdown and Copy as Markdown outside the reading view. The sheet opens in full, so that no action is hidden; dragged down, it closes. When the actions are taller than the sheet, as on a low screen, they scroll, with a scrollbar that stays visible: a 4dp `textMuted` bar with 2dp corners, 6dp from the edge.
+   They are disabled if `nav.url == null`, except History; Find in page and Print also while loading; Read aloud, Share text, Save as Markdown and Copy as Markdown outside the reading view. The sheet opens in full, so that no action is hidden; dragged down, it closes. When the actions are taller than the sheet, as on a low screen, they scroll, with a scrollbar that stays visible: a 4dp `textMuted` bar with 2dp corners, 6dp from the edge.
 3. Separator, then the **Reading appearance** row with the arrow on the right: it opens level 2.
 4. Last row, always present: **About Prosa** ("i" icon in a circle). It opens the About screen of phase 6. It is enabled even with no page open.
 
@@ -886,6 +887,19 @@ When a page asks to show a photo or a video full screen, it covers the whole win
 ### Find in page
 
 From the menu. A bar replaces the address field, with the count "N of M" and arrows; the keyboard's search key moves to the next result (#172).
+
+### Read aloud (#358)
+
+From the menu, in the reading view: **Read aloud** (*Leggi ad alta voce*). Android's `TextToSpeech`, with the engine and the voice set in the phone, reads the article from the paragraph at the top of the screen; at the top of the article, from the title.
+
+- **What is read** (`src/speech.ts`): the title and every paragraph, heading, list item and quotation, once. A table is the word "Table", a block of code the word "Code" (*Tabella*, *Codice*, in Italian articles). Not read: the metadata line, the marks of notes, the captions of images, the "(other site)" label of links.
+- **Player**: a row above the bar, in the bar's colour, with 48dp buttons: previous paragraph, pause or play, next paragraph; at the end the speed and ×. The speed goes round 0.8×, 1×, 1.2×, 1.5× and 2×, times the speed set in Android, and is remembered (`Prefs.voiceSpeed`). A pause, or a change of speed, goes on from the same word when the engine says where it is.
+- **Paragraph being read**: marked (DESIGN.md, *Paragraph being read*) and brought into view when it is not, unless the person scrolled away from the one before; the buttons for the previous and the next paragraph bring the page back to it.
+- **In the background**: `ReadAloudService`, a `mediaPlayback` foreground service, has the whole text from the start, so it goes on with the screen off and from another app. Android's media controls and the buttons of headphones work: for these Prosa plays a second of silence first, since the voice plays from the engine's app and Android gives the buttons only to an app that has played something. It is silent during another short sound, as a call or TalkBack's own voice, and goes on afterwards; unplugged headphones pause it.
+- **It ends** at the end of the article, with ×, when the page is left or shown as the original page, and when Prosa is closed from the recent apps.
+- **Language**: that of the article. The voice set in Android is used when it speaks that language, or when the page gives none; otherwise the engine's voice for the language. Only voices that work on the phone, never one that sends the text to a server. With no voice for the language: "This phone has no voice for the language of this article.", with **Settings**, which opens Android's text-to-speech settings.
+
+The desktop extension does not have it.
 
 ### Print
 

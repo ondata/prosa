@@ -2,6 +2,7 @@ import './styles.css';
 import type { Lead } from './images';
 import { placeIn } from './places';
 import { renderArticle } from './reader';
+import { spokenBlocks, type Spoken } from './speech';
 
 type Article = { title: string; content: string; url: string; allowedImages?: string[]; lead?: Lead | null; lang?: string; dir?: string; byline?: string; published?: string };
 type Prefs = { size: number; font: string; theme: string; images: boolean };
@@ -24,16 +25,30 @@ const send = (message: string) => typeof letturaNative !== 'undefined' && lettur
 
 let shown: { article: Article; prefs: Prefs } | null = null; // the article on screen
 let kept: { url: string; block: number; top: number } | null = null; // where the reader was, for the next show() of that article
+let marked: { element: Element; at: number } | null = null; // the paragraph being read aloud (issue #358)
+/** Whether the marked paragraph is on screen; so when there is none yet. */
+const markInView = () => {
+  const box = marked?.element.getBoundingClientRect();
+  return !box || (box.bottom > 0 && box.top < innerHeight);
+};
+/** What to read aloud; the words for a table and for code are said by the voice of the article's language. */
+const spoken = () => {
+  const inItalian = shown?.article.lang ? shown.article.lang.toLowerCase().startsWith('it') : italian;
+  return spokenBlocks(main, inItalian ? 'Tabella' : 'Table', inItalian ? 'Codice' : 'Code');
+};
 const blocks = () => [...main.querySelectorAll<HTMLElement>('h1, h2, h3, h4, p, li, pre, table')];
 
 /** Text size, typeface and forced theme, through CSSOM and a class on <html> (no style attribute in the HTML). */
 function style(prefs: Prefs) {
   // Images turned on or off: the article is drawn again, at the same paragraph (issue #189).
   if (shown && shown.prefs.images !== prefs.images) {
+    const reading = marked?.at ?? -1;
+    const followed = markInView();
     const place = kept; // from the original page's menu: still to be used, when the person comes back to reading
     lettura.keep();
     lettura.show(shown.article, prefs);
     kept = place;
+    if (reading >= 0) lettura.mark(reading, followed);
     return;
   }
   if (shown) shown.prefs = prefs;
@@ -99,6 +114,7 @@ export const lettura = {
   },
   show(article: Article, prefs: Prefs, scrollY = 0, focus = false) {
     shown = null;
+    marked = null;
     style(prefs);
     shown = { article, prefs };
     const title = document.createElement('h1');
@@ -149,8 +165,33 @@ export const lettura = {
       start.focus({ preventScroll: true });
     }
   },
+  /** The paragraphs to read aloud, and the first one on screen; null without an article. */
+  speech() {
+    if (!shown) return null;
+    const all = spoken();
+    const range = document.createRange();
+    const onScreen = ({ last }: Spoken) => {
+      range.selectNode(last);
+      return range.getBoundingClientRect().bottom > 0;
+    };
+    return { at: Math.max(0, all.findIndex(onScreen)), blocks: all.map(({ text }) => text) };
+  },
+  /** Marks the paragraph being read aloud, or none (-1), and keeps it in view, unless the reader scrolled away from the last one. */
+  mark(at: number, follow = markInView()) {
+    marked?.element.classList.remove('speaking');
+    const element = shown && spoken()[at]?.element;
+    marked = element ? { element, at } : null;
+    if (!element) return;
+    element.classList.add('speaking');
+    const { top, bottom } = element.getBoundingClientRect();
+    if (follow && (top < 0 || bottom > innerHeight)) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden;
+      scrollTo({ top: scrollY + top - innerHeight * 0.15, behavior: still ? 'instant' : 'smooth' });
+    }
+  },
   loading() {
     shown = null;
+    marked = null;
     const note = document.createElement('p');
     note.textContent = text.loading;
     main.classList.remove('start');

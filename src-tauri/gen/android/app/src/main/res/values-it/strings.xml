@@ -15,6 +15,15 @@
     <string name="reload">Ricarica</string>
     <string name="share">Condividi</string>
     <string name="share_text">Condividi il testo</string>
+    <string name="read_aloud">Leggi ad alta voce</string>
+    <string name="pause">Pausa</string>
+    <string name="play">Riprendi</string>
+    <string name="previous_paragraph">Paragrafo precedente</string>
+    <string name="next_paragraph">Paragrafo successivo</string>
+    <string name="voice_speed">Velocità %1$s×</string>
+    <string name="stop_reading">Chiudi la lettura ad alta voce</string>
+    <string name="no_voice">Questo telefono non ha una voce per la lingua dell’articolo.</string>
+    <string name="voice_settings">Impostazioni</string>
     <string name="save_markdown">Salva in Markdown</string>
     <string name="saved_markdown">%1$s salvato in %2$s</string>
     <string name="save_failed">Impossibile salvare %1$s</string>
