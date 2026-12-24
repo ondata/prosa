@@ -46,6 +46,7 @@ main p, main ul, main ol { margin: 0 0 1.1rem; }
 main a { color: var(--accent); text-underline-offset: 0.15em; }
 /* Inserted text as the rest: an underline here means a link (issue #440). */
 main ins { text-decoration: none; }
+main [tabindex="-1"]:focus { outline: none; } /* where a screen reader starts (#442), not something to press */
 /* Images, when shown (issue #189): never wider than the text, never stretched, a whole one on a printed page. */
 main figure { margin: 1.25rem 0; max-width: 100%; }
 main img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; border-radius: 6px; break-inside: avoid; }

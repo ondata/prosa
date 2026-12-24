@@ -272,6 +272,7 @@ class MainActivity : TauriActivity() {
     private var goingBack = false // the next page start comes from the Back key
     private var articleScroll = 0 // where the reader view opens the current article
     private var newHistory = false // a link from another app: Back goes through its pages only, then to that app
+    private var focusedUrl: String? = null // last article given the focus, for screen readers (#442)
     private var shownView: PageView? = null // last reader/original view announced to accessibility services
     private var scrollKey = "" // revision and view the back-to-top state belongs to
     private var scrollRun = 0 // px scrolled in the current direction: + down, - up
@@ -1918,12 +1919,24 @@ class MainActivity : TauriActivity() {
 
     private fun syncReader() {
         if (!readerReady || nav.url == null) return
+        var focus = false
         val script = when (nav.view) {
-            PageView.READER -> article?.let { "lettura.show($it, ${prefs.json()}, $articleScroll)" }
+            PageView.READER -> article?.let {
+                // A new article takes the focus. The same one, back with the book, leaves it on the book.
+                focus = nav.url != focusedUrl && !urlBar.hasFocus()
+                focusedUrl = nav.url
+                "lettura.show($it, ${prefs.json()}, $articleScroll, $focus)"
+            }
             PageView.LOADING -> "lettura.loading()"
             PageView.ORIGINAL -> null
         }
-        script?.let { reader?.evaluateJavascript(it, null) }
+        script?.let {
+            reader?.evaluateJavascript(it) {
+                // A WebView ignores the page's own focus() while TalkBack is outside it, unless the view gains the focus:
+                // given up first, or a view that has it already gains nothing.
+                if (focus) reader?.run { clearFocus(); requestFocus() }
+            }
+        }
     }
 
     /** Extracts from the page already loaded in the site view; it never reloads it. */

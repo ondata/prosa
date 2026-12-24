@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-24
+* **Update**: [SPEC](../design/SPEC.md): a new article takes the focus, so TalkBack reads from its title (#442).
 * **Update**: [SPEC](../design/SPEC.md): deleted text, quotations in a sentence and the numbers of lists keep their meaning in the reading view (#440).
 
 ## 2026-12-23
