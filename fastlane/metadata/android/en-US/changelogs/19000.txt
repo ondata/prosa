@@ -1,0 +1,2 @@
+New: Read aloud, in the menu of reading mode. Your phone's voice reads the article from where you are, and goes on with the screen off or in another app. You can pause, skip a paragraph and change the speed. It works without the Internet.
+Fix: with TalkBack on, a new article starts from its title.

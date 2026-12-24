@@ -1,0 +1,2 @@
+Novità: Leggi ad alta voce, nel menu della modalità lettura. La voce del telefono legge l'articolo da dove sei arrivato e continua a schermo spento o in un'altra app. Puoi mettere in pausa, saltare un paragrafo e cambiare velocità. Funziona senza Internet.
+Correzione: con TalkBack acceso, un articolo nuovo comincia dal titolo.
