@@ -4,7 +4,7 @@ title: Workflow
 description: From a report to a release - issue, branch, pull request, tag.
 resource: https://github.com/ondata/prosa
 tags: [github, release]
-timestamp: 2026-12-19
+timestamp: 2026-12-25
 ---
 
 # Steps
@@ -25,7 +25,7 @@ These steps are the app's. The desktop extension has its own, below.
    Write the F-Droid changelog for the new versionCode, in English and Italian, at most 500 characters each: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `fastlane/metadata/android/it/changelogs/<versionCode>.txt`. Same plain words as the release notes.
    Write the release notes in `release-notes/v<version>.md` (step 4), with their screenshots in `site/img/`.
 2. Commit as the bare version number (for example `0.1.5`), tag it `v0.1.5` and push both.
-3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes, with `release-notes/v<version>.md` as its notes: nothing is left to do while it runs. Without that file the release gets GitHub's generated notes, to be replaced with `gh release edit v<version> --notes-file ...`. If it fails while Gradle downloads plugins with "429 Too Many Requests" from Maven Central, run it again (`gh run rerun <id>`): it happened with 0.8.0, and the rerun passed.
+3. The [APK workflow](../.github/workflows/apk.yml) builds, signs and attaches `Prosa-<version>.apk` to a new GitHub release, in about six minutes, with `release-notes/v<version>.md` as its notes: nothing is left to do while it runs. After the release it also builds the app bundle for Google Play, kept as an artifact of the run. Without that file the release gets GitHub's generated notes, to be replaced with `gh release edit v<version> --notes-file ...`. If it fails while Gradle downloads plugins with "429 Too Many Requests" from Maven Central, run it again (`gh run rerun <id>`): it happened with 0.8.0, and the rerun passed.
    A version that ends in `.0` is also announced in [Announcements](https://github.com/ondata/prosa/discussions/categories/announcements), a discussion with the same notes, linked to the release. Versions with only fixes are not, nor is the desktop extension. If that step fails, the workflow still ends well, with an error among its annotations: `gh release edit v<version> --discussion-category Announcements`.
 4. The release notes are a text for the people who use Prosa, not for developers: plain words, what changes for them. Screenshots link to the tag, so they show once it is pushed: `https://raw.githubusercontent.com/ondata/prosa/v<version>/site/img/<file>`.
    - **What's new**: the new features, each in a short paragraph. Where the change can be seen, two screenshots side by side, before and after, on the same page at the same point: take the first one before installing the new version.
@@ -38,7 +38,7 @@ These steps are the app's. The desktop extension has its own, below.
    - `gh attestation verify Prosa-<version>.apk -R ondata/prosa` (APKs built before the move to onData, up to 0.12.1: `--owner aborruso`, as `-R aborruso/prosa` now finds nothing);
    - `apksigner verify --print-certs`: the fingerprint above;
    - install it over the previous version on a phone, and check that history and settings stay.
-6. **Google Play**: from the same tag, the app bundle goes to Play by hand: see [Publishing a release on Google Play, by hand](play-release.md).
+6. **Google Play**: the app bundle that the workflow built goes to Play by hand: see [Publishing a release on Google Play, by hand](play-release.md).
 
 # Release the desktop extension
 

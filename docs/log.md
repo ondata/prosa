@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-25
+* **Update**: [Google Play release](play-release.md), [Workflow](workflow.md): CI builds and signs the app bundle on every app tag; the build on the PC stays as a fallback (#448).
+
 ## 2026-12-24
 * **Update**: [Google Play release](play-release.md): how to record the video of Read aloud with a clear voice.
 * **Update**: [Google Play release](play-release.md): where the video of Read aloud for the declaration is.
