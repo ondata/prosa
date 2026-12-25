@@ -1,5 +1,5 @@
 # On every v* tag: builds the release APK for arm64 phones, signs it with the Prosa key, attests where it was built
-# (gh attestation verify) and attaches it to a GitHub release.
+# (gh attestation verify) and attaches it to a GitHub release. Then builds the app bundle for Google Play, as an artifact.
 name: APK
 
 on:
@@ -97,3 +97,41 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release edit "$GITHUB_REF_NAME" --discussion-category Announcements
+
+      # The app bundle for Google Play, which the maintainer uploads by hand (docs/play-release.md). It comes after the
+      # release, so the APK that F-Droid reproduces is already built, signed and out. If it fails, the workflow still succeeds.
+      - name: Bundle for Google Play
+        id: bundle
+        continue-on-error: true
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_SHA256: EA:8C:47:A7:AA:4C:35:5C:33:5F:32:0F:BA:35:7F:B5:6F:39:67:F1:39:2A:52:C8:79:51:5C:CF:F8:01:DE:CC
+        run: |
+          mkdir play
+          # The release notes to paste in Play Console: the F-Droid changelogs, each in its language tag.
+          code=$(jq -r .bundle.android.versionCode src-tauri/tauri.conf.json)
+          for lang in en-US:en-US it:it-IT; do
+            text=$(cat "fastlane/metadata/android/${lang%:*}/changelogs/$code.txt")
+            printf '<%s>\n%s\n</%s>\n' "${lang#*:}" "$text" "${lang#*:}"
+          done > play/play-notes.txt
+
+          npm run tauri -- android build --aab --target aarch64
+
+          aab="play/prosa-${GITHUB_REF_NAME#v}.aab"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass:env KEYSTORE_PASSWORD -signedjar "$aab" \
+            src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab upload
+          rm "$RUNNER_TEMP/upload.jks"
+          # Play refuses a bundle signed with another key.
+          keytool -printcert -jarfile "$aab" | grep -F "$UPLOAD_KEY_SHA256"
+
+      # Not a release asset: people could take the .aab for something to install.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.bundle.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: google-play
+          path: play/
+          retention-days: 90
+          if-no-files-found: error

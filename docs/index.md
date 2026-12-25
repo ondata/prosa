@@ -12,7 +12,7 @@
 * [Before and after](before-after.md) - Check that a change to the extraction helps one page and does not hurt the others.
 * [F-Droid](fdroid.md) - The reproducible build, the trial that proves it, and the submission checklist.
 * [Google Play developer account](play-console-account.md) - How onData's Play Console account was opened and verified, step by step, with what to check when something breaks.
-* [Publishing a release on Google Play, by hand](play-release.md) - After the GitHub release: build the app bundle, sign it with the upload key, internal testing, production, review.
+* [Publishing a release on Google Play, by hand](play-release.md) - After the GitHub release: the app bundle built and signed by CI, internal testing, production, review.
 * [Writing the guide](writing-the-guide.md) - The choices behind the user guide and the site: audience, two languages, facts, screenshots, accessibility.
 
 # Agent skills
