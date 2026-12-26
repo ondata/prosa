@@ -1,0 +1,1 @@
+New: in reading mode, the large handle on the right edge is always there when the article is longer than the screen, short articles included. Hold it and drag it to move through the text: you no longer have to scroll first to make it appear.

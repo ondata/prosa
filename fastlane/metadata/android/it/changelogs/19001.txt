@@ -1,0 +1,1 @@
+Novità: in modalità lettura la maniglia grande sul bordo destro è sempre lì quando l'articolo è più lungo dello schermo, anche negli articoli brevi. Tienila e trascinala per spostarti nel testo: non devi più scorrere prima per farla comparire.
