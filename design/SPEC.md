@@ -175,7 +175,7 @@ The line only shows progress: tapping it does nothing. Back to top is the button
 
 ### Fast scroll handle (#213, #450)
 
-In the reading view, on every article longer than the screen, a handle appears (on the start screen too, when it scrolls): a 40×64dp touch area on the right edge, drawn as an 8dp-wide `textMuted` bar with 4dp corners. It shows while scrolling and hides 1.5 s after it stops. Dragging it moves through the article in proportion. It takes the place of the WebView's own vertical scrollbar, which stays on the original page (#317). While it is visible, its area is excluded from the system back gesture.
+In the reading view, on every article longer than the screen, a handle is always on screen (on the start screen too, when it scrolls): a 40×64dp touch area on the right edge, drawn as an 8dp-wide `textMuted` bar with 4dp corners. It is there from the moment the article opens, at the place where it opens, and stays while the reader is still: to use it, nobody has to scroll first. It follows the article when its height changes without a scroll, as with images or another text size. It is not there while a page loads. Dragging it moves through the article in proportion. It takes the place of the WebView's own vertical scrollbar, which stays on the original page (#317). Its area is excluded from the system back gesture.
 
 ### Phase 1b acceptance criteria
 
