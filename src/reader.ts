@@ -284,6 +284,7 @@ function pairable(page: Document) {
  * not hidden text: neither hidden="until-found" nor a block right after its heading, which Wikipedia on phones
  * hides with its style until its scripts make it "until-found" (issue #97). A hidden heading is not a section's
  * content: a copy of the standfirst for large screens, right after the title, stays out (ilsole24ore.com, issue #146).
+ * A box fixed off the screen is hidden too: a message that slides in when needed, as "Link copied" (collider.com, issue #456).
  */
 function hiddenText(page: Document) {
   const view = page.defaultView;
@@ -293,10 +294,19 @@ function hiddenText(page: Document) {
     (!!element.querySelector(':scope > :is(h1, h2, h3, h4, h5, h6)') && (element.textContent?.trim().length ?? 0) < 200));
   return pairable(page).flatMap((element, index) => {
     if (element.matches('script, style, noscript, template') || !element.textContent?.trim()) return [];
-    if (!element.matches(heading) && isHeading(element.previousElementSibling)) return [];
     const style = view.getComputedStyle(element);
+    if (isFixedOffScreen(element, style, view)) return [index];
+    if (!element.matches(heading) && isHeading(element.previousElementSibling)) return [];
     return style.display === 'none' || style.visibility === 'hidden' ? [index] : [];
   });
+}
+
+/** Scrolling never brings it in, unless a box around it holds it (offsetParent): then it moves with the page. */
+function isFixedOffScreen(element: Element, style: CSSStyleDeclaration, view: Window) {
+  if (style.position !== 'fixed' || (element as HTMLElement).offsetParent || !view.innerWidth || !view.innerHeight) return false;
+  const box = element.getBoundingClientRect();
+  if (!box.width || !box.height) return false;
+  return box.bottom <= 0 || box.right <= 0 || box.top >= view.innerHeight || box.left >= view.innerWidth;
 }
 
 const PARAGRAPH_CHARS = 140;
