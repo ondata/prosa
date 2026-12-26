@@ -390,6 +390,19 @@ function isListOfArticles(page: Document) {
 }
 
 /**
+ * The results of a search: a text field that shows holds the same text as a parameter of the page's address, as ?q=
+ * (issue #452). With at least one letter: a number can be a page's, in the address and in the field to go to another.
+ */
+function isSearchResults(page: Document, url: URL) {
+  const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const asked: string[] = [];
+  // Not values(): a Firefox extension cannot go through its iterator.
+  url.searchParams.forEach((value) => { if (/\p{L}/u.test(value)) asked.push(plain(value)); });
+  return asked.length > 0 && [...page.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')].some((field) =>
+    ['search', 'text', 'textarea'].includes(field.type) && asked.includes(plain(field.value)) && field.getClientRects().length > 0);
+}
+
+/**
  * Whether to try the extraction at all. Readability's quick check counts long paragraphs; a page that declares
  * itself an article (og:type, or a schema.org Article type in JSON-LD) is tried even when its text is not in
  * paragraphs, as on eurosport.it. A list of articles is never tried, unless the page declares itself an article:
@@ -398,10 +411,12 @@ function isListOfArticles(page: Document) {
  * (WordPress's /?p=123). If Readability then finds nothing, the original page is shown.
  * Paragraphs in a closed dialog, as the help of a form, or in a closed <details>, as the sources of a map, do not count:
  * the page does not show them (issues #412 and #428).
+ * The results of a search are never tried, whatever the page declares (issue #452).
  */
 export function mayBeArticle(page: Document) {
   const url = new URL(page.URL);
   if (url.pathname === '/' && !url.search) return false;
+  if (isSearchResults(page, url)) return false;
   if (page.querySelector('meta[property="og:type"]')?.getAttribute('content')?.trim().toLowerCase() === 'article') return true;
   if ([...page.querySelectorAll('script[type="application/ld+json"]')].some((script) =>
     /"@type"\s*:\s*\[?[^\]]*"(\w*Article|BlogPosting)"/.test(script.textContent ?? ''))) return true;
