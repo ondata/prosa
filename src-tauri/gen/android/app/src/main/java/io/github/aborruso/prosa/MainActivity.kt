@@ -287,7 +287,6 @@ class MainActivity : TauriActivity() {
     private lateinit var thumb: View // fast scroll handle in reading, on the right edge
     private var thumbShown = false
     private var thumbGrab = -1f // where the finger holds the handle while dragging; -1 when not dragging
-    private val hideThumb = Runnable { showThumb(false) }
 
     override val handleBackNavigation = false
 
@@ -534,6 +533,7 @@ class MainActivity : TauriActivity() {
     // Tauri creates its WebView (the reader view) before loading the local page.
     override fun onWebViewCreate(webView: WebView) {
         reader = webView
+        webView.isVerticalScrollBarEnabled = false // the handle takes its place
         allowZoom(webView)
         webView.setOnScrollChangeListener { v, _, y, _, oldY -> onScroll(v, y, oldY) }
         webView.setOnLongClickListener { linkMenu(webView) }
@@ -651,6 +651,9 @@ class MainActivity : TauriActivity() {
             addView(toTop, FrameLayout.LayoutParams(control, control, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(16).toInt(), dp(16).toInt()) })
             addView(progress, FrameLayout.LayoutParams(MATCH_PARENT, dp(2).toInt(), Gravity.BOTTOM))
             addView(thumb, FrameLayout.LayoutParams(dp(40).toInt(), dp(64).toInt(), Gravity.TOP or Gravity.END))
+            // The article changes height without a scroll too: a new one, images, text size, rotation. The WebView does
+            // not say so, but it draws; its height is right after the draw.
+            viewTreeObserver.addOnDrawListener { handler.post(::showReadingPlace) }
         }
         line = View(this)
         val root = LinearLayout(this).apply {
@@ -1850,27 +1853,25 @@ class MainActivity : TauriActivity() {
             scrollRun >= dp(24) -> showToTop(false)
             scrollRun <= -dp(24) && y > height * 3 / 2 -> showToTop(true)
         }
-        // Only in reading: on original pages the user can zoom, and contentHeight no longer matches.
-        if (view == reader) {
-            val range = readingRange(view as WebView)
-            val fraction = (y / maxOf(1f, range)).coerceIn(0f, 1f)
-            progress.scaleX = fraction
-            // The fast scroll handle, only on long articles: four screens or more. There it replaces the WebView's scrollbar.
-            val long = range >= height * 3
-            view.isVerticalScrollBarEnabled = !long
-            if (long) {
-                thumb.translationY = fraction * (height - thumb.layoutParams.height)
-                showThumb(true)
-            }
-        }
+        showReadingPlace()
+    }
+
+    /**
+     * The progress line and the fast scroll handle, which stays on screen whenever there is something to scroll.
+     * Only in reading: on original pages the user can zoom, and contentHeight no longer matches.
+     */
+    private fun showReadingPlace() {
+        val view = reader ?: return
+        if (view != visibleView() || nav.view == PageView.LOADING) return
+        val fraction = (view.scrollY / maxOf(1f, readingRange(view))).coerceIn(0f, 1f)
+        progress.scaleX = fraction
+        thumb.translationY = fraction * (view.height - thumb.layoutParams.height)
+        showThumb(view.canScrollVertically(1) || view.canScrollVertically(-1))
     }
 
     private fun readingRange(web: WebView) = web.contentHeight * resources.displayMetrics.density - web.height
 
-    /** The handle shows while scrolling and while held, and goes away 1.5 seconds after. */
     private fun showThumb(show: Boolean) {
-        handler.removeCallbacks(hideThumb)
-        if (show && thumbGrab < 0) handler.postDelayed(hideThumb, 1500)
         if (show == thumbShown) return
         thumbShown = show
         thumb.animate().cancel()
@@ -1890,19 +1891,13 @@ class MainActivity : TauriActivity() {
     private fun dragThumb(event: MotionEvent): Boolean {
         val web = reader ?: return false
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                thumbGrab = event.y
-                showThumb(true)
-            }
+            MotionEvent.ACTION_DOWN -> thumbGrab = event.y
             MotionEvent.ACTION_MOVE -> {
                 val track = web.height - thumb.height
                 val top = thumb.translationY + event.y - thumbGrab
                 web.scrollTo(0, ((top / maxOf(1, track)).coerceIn(0f, 1f) * readingRange(web)).toInt())
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                thumbGrab = -1f
-                showThumb(true)
-            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> thumbGrab = -1f
         }
         return true
     }
