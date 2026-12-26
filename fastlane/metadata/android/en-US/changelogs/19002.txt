@@ -1,0 +1,1 @@
+Fixed: on some search engines, such as Brave Search, the page with the results could open in reading mode, as if it were an article. Now you see the original page.

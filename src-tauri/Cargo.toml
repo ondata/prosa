@@ -1,6 +1,6 @@
 [package]
 name = "lettura-browser"
-version = "0.19.1"
+version = "0.19.2"
 description = "The web, for reading."
 edition = "2024"
 license = "MIT"

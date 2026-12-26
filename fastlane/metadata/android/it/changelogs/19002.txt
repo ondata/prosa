@@ -1,0 +1,1 @@
+Corretto: su alcuni motori di ricerca, come Brave Search, la pagina dei risultati poteva aprirsi in modalità lettura, come se fosse un articolo. Ora vedi la pagina originale.
