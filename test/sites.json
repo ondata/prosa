@@ -148,5 +148,15 @@
     "url": "https://www.dovevannoinostrisoldi.com/comuni/mappa?vista=3d",
     "expect": "not-article",
     "why": "A map that fills the window: its only long paragraphs are its sources and limits, in a closed <details> (issue #428)."
+  },
+  {
+    "url": "https://duckduckgo.com/?q=firefox+niglty+suggest",
+    "expect": "not-article",
+    "why": "The results of a search engine, which read as one long article (issue #452). In the app, addresses of duckduckgo.com with a search are never tried; the desktop extension needs the rule."
+  },
+  {
+    "url": "https://search.brave.com/search?q=firefox+niglty+suggest",
+    "expect": "not-article",
+    "why": "The results of a search engine, without headings: Readability took the discussions among them (issue #452)."
   }
 ]

@@ -230,13 +230,15 @@ try {
   await visit('/framed');
   await share(await reading(), '/framed', { evaluate, click, waitFor });
   console.log('OK an article in a frame of the same site is read, with the address of the page that shows it');
-  for (const path of ['/', '/consent', '/paywall']) {
+  await visit('/story?q=il+fiume');
+  await reading();
+  for (const path of ['/', '/consent', '/paywall', '/search?q=il+fiume']) {
     await visit(path);
     await sleep(1200);
     assert.ok(!(await reader()), path);
     await toolbar(false);
   }
-  console.log('OK home, subscription preview and consent wall stay original');
+  console.log('OK home, subscription preview, consent wall and search results stay original');
   await visit('/delayed-consent');
   await reading();
   await evaluate(tab, 'document.body.insertAdjacentHTML("afterbegin", "<div id=didomi-host><button>Abbonati</button></div>")');

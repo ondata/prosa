@@ -16,6 +16,8 @@ const links = '<p>Continua con <a href="/article">un altro articolo</a>, <a href
   '<a href="tel:+390236020068">chiama</a>, <a href="whatsapp://send?text=ciao">condividi</a> o <a href="chrome-extension://abc/popup.html">apri</a>.</p>';
 export const server = createServer(({ url }, res) => {
   const consent = url === '/consent' ? '<div id="didomi-host"><button>Abbonati</button></div>' : '';
+  // The results of a search: the field holds what the address asks.
+  const search = url.startsWith('/search?') ? '<input type="search" value="il fiume">' : '';
   const meta = url === '/paywall' ? '<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false}</script>' : '';
   const body = url === '/paywall' ? story().split('</p>').slice(0, 3).join('</p>') + '</p>' : url === '/late' ? '<script>setTimeout(() => document.querySelector("article").innerHTML = ' + JSON.stringify(story()) + ', 400)</script>' : story(url === '/article' ? 60 : 12) + (url === '/links' ? links : '') + (url === '/pictures' ? pictures : '');
   // A page that only frames its article, as Open Journal Systems does.
@@ -27,7 +29,7 @@ export const server = createServer(({ url }, res) => {
   const csp = url === '/no-frames' ? { 'Content-Security-Policy': "frame-src 'none'" } : {};
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...csp });
   res.end('<!doctype html><html lang="it"><title>Leggere il paesaggio</title><meta property="og:type" content="article">' +
-    meta + '<body>' + consent + '<article>' + body + '</article></body></html>');
+    meta + '<body>' + consent + search + '<article>' + body + '</article></body></html>');
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 export const origin = 'http://127.0.0.1:' + server.address().port;

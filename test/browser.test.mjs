@@ -787,6 +787,23 @@ test('text in a closed <details> does not make a page an article (dovevannoinost
   assert.equal(tried(`${p(600)}${p(400)}<details>${sources}</details>`), true, 'an article with a closed panel');
 });
 
+test('the results of a search are not an article: a field holds what the address asks (issue #452)', () => {
+  const tried = (field, query, { shown = true } = {}) => {
+    const { window } = new JSDOM(`<html><head><meta property="og:type" content="article"></head><body><form>${field}</form>${ARTICLE}</body></html>`, { url: 'https://example.test/search' + query });
+    window.Element.prototype.getClientRects = () => (shown ? [{}] : []);
+    return mayBeArticle(window.document);
+  };
+  assert.equal(tried('<input type="search" name="q" value="reader  mode">', '?client=x&q=reader+mode'), false, 'a search field');
+  assert.equal(tried('<input name="q" value="caffè &amp; città">', '?q=caff%C3%A8%20%26%20citt%C3%A0'), false, 'a field without a type');
+  assert.equal(tried('<textarea name="q">reader mode</textarea>', '?q=reader+mode'), false, 'a text area');
+  assert.equal(tried('<input type="search" name="q">', '?q=reader+mode'), true, 'an empty field, as on an article');
+  assert.equal(tried('<input type="search" name="q" value="reader mode">', ''), true, 'nothing asked in the address');
+  assert.equal(tried('<input type="search" name="q" value="reader">', '?q=reader+mode'), true, 'another text');
+  assert.equal(tried('<input type="text" name="page" value="2">', '?page=2'), true, 'the number of a page');
+  assert.equal(tried('<input type="hidden" name="lang" value="it">', '?lang=it'), true, 'a hidden field');
+  assert.equal(tried('<input type="search" name="q" value="reader mode">', '?q=reader+mode', { shown: false }), true, 'a field that does not show');
+});
+
 test('a list of news, or an app, is not an article though one item can be extracted (geodati.gov.it, issue #404)', () => {
   const text = 'La Regione ha lanciato la nuova infrastruttura per i dati geografici, che consente di condividerli e di usarli in tutto il territorio. ';
   const item = (n) => `<div class="item"><h2><a href="/notizie/${n}">Notizia ${n}</a></h2><p>${text.repeat(2)}</p><a href="/notizie/${n}">Leggi tutto</a></div>`;

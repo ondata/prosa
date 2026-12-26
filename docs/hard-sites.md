@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-23
+timestamp: 2026-12-26
 ---
 
 # What it is
@@ -67,6 +67,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | …but the page declares itself an article (`og:type`, or an Article or BlogPosting type in JSON-LD): the headings are related stories around it | Tried as an article (neowin.net, 43 such headings) | #235 |
 | Fewer linked headings, but what Readability takes shows that the page is a collection (geodati.gov.it, ten news items, one shown). Any of: JSON-LD gives the page itself the type CollectionPage and no Article or BlogPosting; the headings in the text lead to other pages, as many as a third of the headings, with under 2,000 characters of text for each page (a box's heading and the title in it that lead to the same story count once: tg24.sky.it, #421), and JSON-LD does not say it is an article (a short article with one "read also" card: palermotoday.it, #418); the text is under 900 characters and a quarter of what the page shows, consent banners and menus aside, and JSON-LD does not say it is an article | The original page. A list whose headings Readability drops, leaving long summaries, still opens in the reading view: a known limit | #404 |
 | Five or more blocks one after the other, each with a link to a page of its own on this site and none with a heading that leads nowhere, that hold at least half of what Readability takes (search results on geodati.gov.it, whose titles are not headings) | Search results or a catalogue: the original page | #407 |
+| A visible text field holds the same text, with at least one letter, as a parameter of the page's address (`?q=`), as on the results pages of search engines (duckduckgo.com, search.brave.com), even when the page declares itself an article | Search results: not tried, the original page. An article that keeps the search that led to it both in its address and in its search field stays the original page too: a known limit | #452 |
 | The page itself does not scroll, only its panes, and it shows a `toolbar` or a `tree` (ARIA roles), as a webmail does | A web application: the original page | #407 |
 | A customizable `<select>`: the browser fills its `<selectedcontent>` with the chosen option, and a copy of the page has it empty (nd.edu) | What is inside it is left out when the page and its copy are matched element by element: before, hidden text and names were looked up at the wrong place, and the extraction could stop | #413 |
 | Long paragraphs in a closed `<dialog>`, as the help of a form (macchinazero.com's page to submit a story) | Not counted when deciding whether to try the page: the original page, unless the text it shows is enough | #412 |
