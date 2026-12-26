@@ -162,8 +162,9 @@ window.addEventListener('message', async (event) => {
   byId('auto').checked = auto;
   port.onmessage = ({ data }) => {
     if (typeof data?.auto === 'boolean') byId('auto').checked = data.auto;
-    // A reader still hidden cannot scroll: go back to the place once it shows, and its fonts have loaded.
-    if (data?.shown === true && start) void document.fonts.ready.then(() => scrollTo(0, start));
+    // A reader still hidden cannot scroll, nor one just shown that has no size yet (issue #454): go back to the place
+    // at its first frame, once its fonts have loaded.
+    if (data?.shown === true && start) requestAnimationFrame(() => document.fonts.ready.then(() => scrollTo(0, start)));
   };
   byId('auto').onchange = (e) => port.postMessage(e.target.checked ? 'auto' : 'manual');
   byId('options').onclick = () => {
