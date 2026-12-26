@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-24
+timestamp: 2026-12-26
 ---
 
 # Prosa — interface design specification
@@ -171,11 +171,11 @@ progress = scrollY / max(1, contentHeight × density − viewHeight)
 
 The `contentHeight` of a `WebView` is in CSS pixels. The formula holds at zoom 1. Both views can be zoomed by pinching: there the value is approximate. Update it in the same scroll listener.
 
-The line only shows progress: tapping it does nothing. Back to top is the button, and in long articles the fast scroll handle; a touch area above the bar would catch taps meant for the page (#249).
+The line only shows progress: tapping it does nothing. Back to top is the button, and the fast scroll handle; a touch area above the bar would catch taps meant for the page (#249).
 
-### Fast scroll handle (#213)
+### Fast scroll handle (#213, #450)
 
-In the reading view, on articles four screens long or more, a handle appears: a 40×64dp touch area on the right edge, drawn as an 8dp-wide `textMuted` bar with 4dp corners. It shows while scrolling and hides 1.5 s after it stops. Dragging it moves through the article in proportion. It takes the place of the WebView's own vertical scrollbar, which stays on shorter articles and on the original page (#317). While it is visible, its area is excluded from the system back gesture.
+In the reading view, on every article longer than the screen, a handle appears: a 40×64dp touch area on the right edge, drawn as an 8dp-wide `textMuted` bar with 4dp corners. It shows while scrolling and hides 1.5 s after it stops. Dragging it moves through the article in proportion. It takes the place of the WebView's own vertical scrollbar, which stays on the original page (#317). While it is visible, its area is excluded from the system back gesture.
 
 ### Phase 1b acceptance criteria
 

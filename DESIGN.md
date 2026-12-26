@@ -249,7 +249,7 @@ The main building blocks of the interface. Sizes and states are detailed in [des
 - **Find in page:** a bar that takes the address field's place, with the count "N of M" and arrows.
 - **Reading aloud player:** a row of 48dp icon buttons in ink above the bottom bar, on the same surface: previous paragraph, pause or play, next paragraph, then at the end the speed as text in weight 600 and ×.
 - **Paragraph being read:** Linen behind the paragraph, 0.5rem beyond it, with a thin line in the accent on the side where the text starts.
-- **Fast scroll handle:** in long articles, an 8dp Stone bar with 4dp corners on the right edge, in a 40×64dp touch area.
+- **Fast scroll handle:** in the reading view, an 8dp Stone bar with 4dp corners on the right edge, in a 40×64dp touch area.
 - **Tables:** in Atkinson Hyperlegible Next at 0.9em, tabular figures, no hyphenation. Header in weight 650 over a 2px Stone rule, rows separated by Sand hairlines and striped in Linen, cells aligned to the top, columns of numbers aligned to the end, never wrapping. A table inside a cell, lines of that cell, has no padding, rules or stripes of its own. A table wider than the column scrolls sideways: its first column stays in place; at most 35% of the screen wide, whether the table scrolls or not, with a Sand rule once content passes under it. Under it, a bar to drag: a 6px Sand track with 3px corners and a Stone thumb at least 48px wide, in a 40px touch area.
 - **Menu header:** a grab handle, then the current page (initial, title, site, what was blocked) and the switch that lets ads through on the site.
 - **Snackbars:** Android's standard snackbars, anchored above the bar.

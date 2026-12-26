@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-26
+* **Update**: [SPEC](../design/SPEC.md), [DESIGN](../DESIGN.md): the fast scroll handle shows on every article longer than the screen, no longer only from four screens (#450).
+
 ## 2026-12-25
 * **Update**: [Google Play release](play-release.md), [Workflow](workflow.md): CI builds and signs the app bundle on every app tag; the build on the PC stays as a fallback (#448).
 

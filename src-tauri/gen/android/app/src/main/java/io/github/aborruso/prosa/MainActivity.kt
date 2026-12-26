@@ -1855,10 +1855,10 @@ class MainActivity : TauriActivity() {
             val range = readingRange(view as WebView)
             val fraction = (y / maxOf(1f, range)).coerceIn(0f, 1f)
             progress.scaleX = fraction
-            // The fast scroll handle, only on long articles: four screens or more. There it replaces the WebView's scrollbar.
-            val long = range >= height * 3
-            view.isVerticalScrollBarEnabled = !long
-            if (long) {
+            // The fast scroll handle, whenever there is something to scroll: it replaces the WebView's scrollbar.
+            val scrolls = range > 0
+            view.isVerticalScrollBarEnabled = !scrolls
+            if (scrolls) {
                 thumb.translationY = fraction * (height - thumb.layoutParams.height)
                 showThumb(true)
             }
