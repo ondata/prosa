@@ -1,6 +1,7 @@
 # Docs Update Log
 
 ## 2026-12-26
+* **Update**: [Hard sites](hard-sites.md): a message the page keeps fixed off the screen until it is needed ("Link copied to clipboard") stays out of the text (collider.com, #456).
 * **Update**: [Hard sites](hard-sites.md): the results of a search, recognised by a text field that holds what the address asks, stay the original page (#452).
 * **Update**: [SPEC](../design/SPEC.md), [DESIGN](../DESIGN.md): the fast scroll handle is always on screen, on every article longer than the screen; before, only from four screens and while scrolling (#450).
 

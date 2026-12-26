@@ -43,6 +43,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | …but the hidden block comes right after its heading (Wikipedia's collapsed sections on phones) | Read | #97 |
 | …and a hidden heading right after the title (a copy of the standfirst for large screens) | Left out | #146 |
 | …and a class with `hidden` in its name, on a block the page shows (Tailwind's `overflow-hidden` on a note box, claude.com) | Read: the name is removed before Readability, which drops such blocks as hidden; it stays on text the page clips to a pixel or moves off screen, for screen readers only | #326 |
+| …and a box fixed off the screen, which scrolling never brings in: a message that slides in when needed ("Link copied to clipboard", collider.com) | Left out, also right after a heading | #456 |
 | Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
 | …and the MathML of a formula, hidden next to the drawn one (MathJax, KaTeX, Wikipedia) | Read, in place of the drawn one: `formulas.ts` takes it out of its box | #320 |
 | …and a note, hidden in a paragraph right after its marker (a short number, or the label of a toggle): what-if.xkcd.com, Tufte CSS side notes | Read, at the end of the text, each after its marker; not added if the article already shows its text | #322 |
