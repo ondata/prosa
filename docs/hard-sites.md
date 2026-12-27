@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-26
+timestamp: 2026-12-27
 ---
 
 # What it is
@@ -44,6 +44,8 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | …and a hidden heading right after the title (a copy of the standfirst for large screens) | Left out | #146 |
 | …and a class with `hidden` in its name, on a block the page shows (Tailwind's `overflow-hidden` on a note box, claude.com) | Read: the name is removed before Readability, which drops such blocks as hidden; it stays on text the page clips to a pixel or moves off screen, for screen readers only | #326 |
 | …and a box fixed off the screen, which scrolling never brings in: a message that slides in when needed ("Link copied to clipboard", collider.com) | Left out, also right after a heading | #456 |
+| A line before the text that is only a `time` with the instant of the publication date, already under the title (cbr.com) | Left out; another date, such as an update, stays | #458 |
+| A block of up to 30 characters before the text whose `title` repeats it: the label of a control that is not a button ("Follow", cbr.com) | Left out | #458 |
 | Collapsed sections (`hidden="until-found"`) | Read: find in page opens them | #77 |
 | …and the MathML of a formula, hidden next to the drawn one (MathJax, KaTeX, Wikipedia) | Read, in place of the drawn one: `formulas.ts` takes it out of its box | #320 |
 | …and a note, hidden in a paragraph right after its marker (a short number, or the label of a toggle): what-if.xkcd.com, Tufte CSS side notes | Read, at the end of the text, each after its marker; not added if the article already shows its text | #322 |

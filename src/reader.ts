@@ -269,6 +269,32 @@ function dropTitleTaglines(copy: Document) {
 }
 
 /**
+ * What Readability keeps of the article's header before the text starts (cbr.com, howtogeek.com, issue #458): a line
+ * that is only the publication date, which the reading view shows under the title, and the label of a control that is
+ * not a button, a very short block whose title repeats it ("Follow"). Another date, such as an update, stays.
+ */
+const LABEL_CHARS = 30;
+
+function dropHeaderLines(content: Element, published?: string | null) {
+  const text = (element: Element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const start = [...content.querySelectorAll('p, h1, h2, h3, h4, h5, h6, ul, ol, table, figure, blockquote, pre')]
+    .find((element) => element.tagName !== 'P' || text(element).length >= PARAGRAPH_CHARS);
+  if (!start) return;
+  const lines = [...content.querySelectorAll('time[datetime], div[title], p[title]')]
+    .filter((element) => element.compareDocumentPosition(start) === 4 /* it comes after, not inside */);
+  for (const line of lines) {
+    if (line.tagName !== 'TIME') {
+      const label = text(line);
+      if (label && label.length <= LABEL_CHARS && label === line.getAttribute('title')?.trim() && !line.querySelector('img')) line.remove();
+      continue;
+    }
+    if (Date.parse(line.getAttribute('datetime')!) !== Date.parse(published ?? '')) continue;
+    const block = line.closest('p, div');
+    if (block && block !== content && text(block) === text(line) && !block.querySelector('img')) block.remove();
+  }
+}
+
+/**
  * The elements of the page and those of its copy, in the same order, to find one from the other by its place. Not what
  * is inside <selectedcontent>: the browser fills it with the chosen option of a <select>, and a copy of the page has it
  * empty, so every place after it would be another element's (nd.edu, issue #413).
@@ -753,7 +779,10 @@ export function extractArticle(page: Document) {
   const lines = shortLines(copy);
   dropTitleHeadings(copy);
   spaceAuthorLines(copy);
-  const article = new Readability(copy, { maxElemsToParse: 30_000 }).parse();
+  // The elements, not their HTML: a page that allows only Trusted Types would refuse to parse it again.
+  const parsed = new Readability(copy, { maxElemsToParse: 30_000, serializer: (node) => node as Element }).parse();
+  if (parsed?.content) dropHeaderLines(parsed.content, parsed.publishedTime);
+  const article = parsed && { ...parsed, content: parsed.content?.innerHTML, textContent: parsed.content?.textContent };
   for (const text of [standfirst, article?.title ? titleTagline(lines, article.title) : '']) {
     if (!article?.content || !text || article.textContent?.replace(/\s+/g, ' ').includes(text)) continue;
     const lead = copy.createElement('p');
