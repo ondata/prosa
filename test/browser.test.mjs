@@ -606,6 +606,34 @@ test('a message kept off the screen until it is needed stays out of the text; fi
   assert.match(read(933, { innerWidth: 0, innerHeight: 0 }), /copied to clipboard/, 'a view without a size says nothing');
 });
 
+// The header of cbr.com and howtogeek.com, whose lines Readability keeps with the text (issue #458).
+const withHeaderLines = (lines, { published = '<meta property="article:published_time" content="2026-12-26T14:00:12Z">', after = '' } = {}) => {
+  const prose = (n) => `<p>Paragraph ${n} of the story tells what the council decided on Monday, and why the families of the district were not asked first, as many of them had expected.</p>`;
+  const page = new JSDOM(`<html><head><title>Council</title>${published}</head><body><article><h1>Council</h1>${lines}${prose(1)}${after}${[2, 3, 4, 5].map(prose).join('')}</article></body></html>`, { url: 'https://example.test/council' }).window.document;
+  const article = extractArticle(page);
+  assert.match(article.textContent, /Paragraph 1 of the story/);
+  assert.equal(article.textContent, new JSDOM(article.content).window.document.body.textContent, 'the text is that of the content');
+  return article.textContent;
+};
+
+test('a line before the text that is only the publication date, already under the title, is left out (cbr.com, issue #458)', () => {
+  const line = (datetime) => `<div><div><time datetime="${datetime}">Dec 26, 9:00 AM EST</time></div></div>`;
+  assert.doesNotMatch(withHeaderLines(line('2026-12-26T14:00:12Z')), /9:00 AM/);
+  assert.doesNotMatch(withHeaderLines(line('2026-12-26T09:00:12-05:00')), /9:00 AM/, 'the same instant, written otherwise');
+  assert.match(withHeaderLines(line('2026-12-26T18:30:00Z')), /9:00 AM/, 'another date, as an update');
+  assert.match(withHeaderLines(line('2026-12-26T14:00:12Z'), { published: '' }), /9:00 AM/, 'no date under the title');
+  assert.match(withHeaderLines('<p>The council met on <time datetime="2026-12-26T14:00:12Z">26 December</time> in the old town hall.</p>'), /met on 26 December in/, 'in a sentence');
+  assert.match(withHeaderLines('', { after: line('2026-12-26T14:00:12Z') }), /9:00 AM/, 'after the text has started');
+});
+
+test('the label of a control that is not a button, whose title repeats it, is left out before the text (cbr.com, issue #458)', () => {
+  const follow = '<div title="Follow"><div></div><div>\n Follow \n</div></div>';
+  assert.doesNotMatch(withHeaderLines(follow), /Follow/);
+  assert.match(withHeaderLines('<div title="Follow the story">Follow</div>'), /Follow/, 'a title that says something else');
+  assert.match(withHeaderLines('<p>By the <a title="Follow" href="/desk">Follow</a> desk</p>'), /Follow/, 'a link in a line');
+  assert.match(withHeaderLines('', { after: follow }), /Follow/, 'after the text has started');
+});
+
 test('a heading that repeats the title is left out of the text (ansa.it, issue #85)', () => {
   const prose = '<p>The parish priest said the village would not take the money, and the families agreed with him at the meeting held on Sunday evening.</p>'.repeat(4);
   const page = new JSDOM(`<html><head><title>The priest refuses the money - Latest news - Ansa.it</title><meta property="og:title" content="The priest refuses the money - Latest news - Ansa.it"></head><body><header><h1>ANSA.it</h1></header><article><h1>The priest refuses the money</h1><h2>The church was burnt in the summer</h2>${prose}</article></body></html>`, { url: 'https://example.test/priest' }).window.document;

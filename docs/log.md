@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-27
+* **Update**: [Hard sites](hard-sites.md): before the text, a line that is only the publication date and the label of a control ("Follow") stay out (cbr.com, howtogeek.com, #458).
+
 ## 2026-12-26
 * **Update**: [Hard sites](hard-sites.md): a message the page keeps fixed off the screen until it is needed ("Link copied to clipboard") stays out of the text (collider.com, #456).
 * **Update**: [Hard sites](hard-sites.md): the results of a search, recognised by a text field that holds what the address asks, stay the original page (#452).
