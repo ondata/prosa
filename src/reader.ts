@@ -272,6 +272,10 @@ function dropTitleTaglines(copy: Document) {
  * What Readability keeps of the article's header before the text starts (cbr.com, howtogeek.com, issue #458): a line
  * that is only the publication date, which the reading view shows under the title, and the label of a control that is
  * not a button, a very short block whose title repeats it ("Follow"). Another date, such as an update, stays.
+ * Measured on 27 December 2026 on the 2,008 pages of WCXB (#224), where 33 have such blocks, anywhere on the page: the
+ * labels of controls and the counters have 1 to 28 characters ("Follow" 6, "Login or register to search." 28), titles
+ * of posts and sentences 32 or more. Shorter text that is no control is there too (a colour, a city): hence only before
+ * the text starts, where the rule took nothing from the pages of the "dev" split.
  */
 const LABEL_CHARS = 30;
 
