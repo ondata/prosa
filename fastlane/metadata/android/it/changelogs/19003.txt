@@ -1,0 +1,1 @@
+Corretto: su molti siti la modalità lettura si apriva con righe che non fanno parte dell'articolo, come "Follow", "Link copied to clipboard" e la data, già scritta sotto il titolo. Ora l'articolo comincia subito.

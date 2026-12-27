@@ -1,0 +1,1 @@
+Fixed: on many sites, reading mode opened with lines that are not part of the article, such as "Follow", "Link copied to clipboard" and the date, already written under the title. Now the article starts right away.
