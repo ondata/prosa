@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-29
+* **Update**: [SPEC](../design/SPEC.md): Back from the reading view skips a site's animation between pages, which held it for 4 seconds (#460).
+
 ## 2026-12-27
 * **Update**: [Hard sites](hard-sites.md): before the text, a line that is only the publication date and the label of a control ("Follow") stay out (cbr.com, howtogeek.com, #458).
 
