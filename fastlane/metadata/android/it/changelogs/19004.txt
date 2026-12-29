@@ -1,0 +1,1 @@
+Corretto: su alcuni siti, in modalità lettura, tornare indietro da un articolo all'altro richiedeva circa 4 secondi, come se non fosse successo nulla. Ora l'articolo precedente torna subito.

@@ -1,0 +1,1 @@
+Fixed: on some sites, going back from one article to another in reading mode took about 4 seconds, as if nothing had happened. Now the previous article comes back right away.
