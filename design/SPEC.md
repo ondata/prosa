@@ -4,7 +4,7 @@ title: Prosa interface design specification
 description: What the interface does and looks like, phase by phase - bar, reading/original button, menu, history, search, typography of the reading view, quote card, browser features.
 resource: https://claude.ai/artifact/1PXRxj6Y1AePeYYUT3j7GP
 tags: [design, interface, typography]
-timestamp: 2026-12-26
+timestamp: 2026-12-29
 ---
 
 # Prosa — interface design specification
@@ -962,7 +962,7 @@ With no autofill service set in Android, a snackbar points to the setting: "To g
 
 ### Addresses and history
 
-`http` addresses open as `https` (#10). Coming back with Back, the reading view returns to where the person was in the article.
+`http` addresses open as `https` (#10). Coming back with Back, the reading view returns to where the person was in the article. If the site animates the passage between its pages (`@view-transition`), Back from the reading view skips the animation, which nobody would see and which would hold the page for 4 seconds; in the original page it stays (#460).
 
 ## Desktop extension (local Chrome experiment)
 

@@ -116,6 +116,9 @@ private const val WALL_CHECKS = 10 // one a second after the article is shown
 private const val ANSWER_CHECKS = 120 // one a second while a consent wall waits for an answer
 private const val EXPLAIN_MS = 5_750 // why reading is unavailable: a long Snackbar (2.75s) plus 3s, time to read two sentences
 private const val EMPTY_PAGE_DELAY_MS = 3_000L // pages that build themselves with scripts need a moment
+// A page that animates the passage to the next one (@view-transition) is hidden behind the reading view: nobody would
+// see it, and the WebView waits 4 seconds for a picture of the page that never comes (issue #460).
+private const val SKIP_TRANSITION_SCRIPT = "addEventListener('pageswap', (e) => e.viewTransition?.skipTransition(), { once: true })"
 // Nothing to read or look at: no text, no picture, video, drawing or frame.
 private const val EMPTY_PAGE_SCRIPT =
     "(function(){var b=document.body;return !b||(!b.innerText.trim()&&!b.querySelector('img,picture,svg,video,canvas,iframe,embed,object'));})()"
@@ -441,6 +444,7 @@ class MainActivity : TauriActivity() {
                 else if (finding != null) closeFind()
                 else if (site.canGoBack()) {
                     goingBack = true
+                    if (site.visibility != View.VISIBLE) site.evaluateJavascript(SKIP_TRANSITION_SCRIPT, null)
                     site.goBack()
                 } else {
                     // Finishing would destroy the activity in a live process, which crashes Tauri.
