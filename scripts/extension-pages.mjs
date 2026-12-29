@@ -38,7 +38,7 @@ export const origin = 'http://127.0.0.1:' + server.address().port;
 export async function share(view, path, { evaluate, click, waitFor }) {
   await evaluate(view, 'addEventListener("copy", (event) => { window.sharedLink = event.clipboardData.getData("text/plain"); }); ' +
     'window.answer = null; Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => { window.asked = data; if (window.answer) throw new DOMException("", window.answer); } }); true');
-  const said = () => evaluate(view, 'document.querySelector("#shared").textContent');
+  const said = () => evaluate(view, 'document.querySelector("#said").textContent');
   await click(view, '#share');
   assert.deepEqual(JSON.parse(await evaluate(view, 'JSON.stringify(window.asked)')), { title: 'Leggere il paesaggio', url: origin + path });
   await evaluate(view, 'window.answer = "AbortError"; true');
@@ -47,7 +47,7 @@ export async function share(view, path, { evaluate, click, waitFor }) {
   assert.equal(await evaluate(view, 'window.sharedLink ?? ""'), '', 'closing the window copies nothing');
   assert.equal(await said(), '');
   for (const none of ['window.answer = "NotAllowedError"', 'Object.defineProperty(navigator, "share", { value: undefined })']) {
-    await evaluate(view, 'window.sharedLink = ""; document.querySelector("#shared").textContent = ""; ' + none + '; true');
+    await evaluate(view, 'window.sharedLink = ""; document.querySelector("#said").textContent = ""; ' + none + '; true');
     await click(view, '#share');
     await waitFor(async () => await said() !== '');
     assert.equal(await evaluate(view, 'window.sharedLink'), origin + path, none);
@@ -58,8 +58,16 @@ export async function share(view, path, { evaluate, click, waitFor }) {
 // "Copy as Markdown" and "Save as Markdown" on /links. The save window cannot open here: check that it is asked for,
 // then let the browser write the file. `background` is the expression that reaches the background's globals.
 export async function markdown(view, { evaluate, click, waitFor, background, outside, downloads }) {
-  await evaluate(view, 'addEventListener("copy", (event) => { window.copied = event.clipboardData.getData("text/plain"); }); document.querySelector("#options").click(); true');
-  await click(view, '#copy');
+  await evaluate(view, 'addEventListener("copy", (event) => { window.copied = event.clipboardData.getData("text/plain"); }); true');
+  // A click from a script reaches a button in a closed menu too: check that the menu opens, and closes with the choice.
+  const open = () => evaluate(view, 'document.querySelector("#actions").matches(":popover-open")');
+  const choose = async (button) => {
+    await click(view, '#more');
+    assert.equal(await open(), true);
+    await click(view, button);
+    assert.equal(await open(), false);
+  };
+  await choose('#copy');
   const copied = await evaluate(view, 'window.copied');
   assert.ok(copied.startsWith('# Leggere il paesaggio\n\n' + origin + '/links\n\nLa prima cosa'), copied.slice(0, 200));
   assert.ok(copied.includes('[un altro articolo](' + origin + '/article)'));
@@ -67,7 +75,7 @@ export async function markdown(view, { evaluate, click, waitFor, background, out
   await evaluate(outside, '(() => { const { downloads } = ' + background + '.chrome; const real = downloads.download.bind(downloads); ' +
     'downloads.download = (options) => { ' + background + '.asked = { name: options.filename, saveAs: options.saveAs }; return real({ ...options, saveAs: false }); }; ' +
     'const { URL } = ' + background + '; const revoke = URL.revokeObjectURL; if (revoke) URL.revokeObjectURL = (url) => { ' + background + '.released = url; revoke.call(URL, url); }; return true; })()');
-  await click(view, '#save');
+  await choose('#save');
   const asked = JSON.parse(await waitFor(() => evaluate(outside, 'JSON.stringify(' + background + '.asked)')));
   assert.equal(asked.saveAs, true);
   assert.match(asked.name, /^\d{4}-\d{2}-\d{2}_leggere_il_paesaggio\.md$/);
@@ -82,7 +90,7 @@ export async function markdown(view, { evaluate, click, waitFor, background, out
   await waitFor(() => evaluate(outside, '!' + background + '.URL.revokeObjectURL || ' + background + '.released?.startsWith("blob:") === true'));
   // After a refused copy, the next one is the person's own.
   await evaluate(view, 'document.execCommand = () => false; true');
-  await click(view, '#copy');
+  await choose('#copy');
   assert.equal(await evaluate(view, 'document.dispatchEvent(new ClipboardEvent("copy", { cancelable: true, clipboardData: new DataTransfer() }))'), true);
   console.log('OK the article is copied as Markdown, and saved with its frontmatter through the save window');
 }

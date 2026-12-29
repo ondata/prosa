@@ -3,7 +3,7 @@ type: Specification
 title: Prosa desktop extension specification
 description: What the Chrome and Firefox extension does - automatic reading in the same tab, toolbar badge and menu, Aa, progress line, Back to top - and where it differs from the Android app and between the two browsers.
 tags: [design, extension, chrome, firefox]
-timestamp: 2026-12-23
+timestamp: 2026-12-29
 ---
 
 # Prosa desktop extension — specification
@@ -16,15 +16,15 @@ The extension brings Prosa's reading view to Chrome and Firefox on a computer. I
 | --- | --- | --- |
 | What it is | A browser, with its own site view | A reader on top of the browser's own tab |
 | Reading view | Replaces the site view in the app | Covers the same tab with a separate local document; the original keeps running underneath |
-| Controls | Bottom bar, menu as a bottom sheet | Sticky header in the reader (**Share**, **Images**, **Aa**, **Original**) and a menu from the toolbar icon |
+| Controls | Bottom bar, menu as a bottom sheet | Sticky header in the reader (**Share**, **Images**, **Aa**, **Original**, **⋮**) and a menu from the toolbar icon |
 | Back to the original | Reading/original button | **Original**, **Esc**, or the menu |
 | Preferred view per site | Touch and hold the button, or the menu; listed in History › Choices per site | **Always read…** / **Always show the original…** in the menu, and the **Automatic reading on this site** checkbox in **Aa**; no list |
 | Images | Off by default, a button in the bar and a choice in Reading appearance (phase 8); every address checked against Prosa's filter lists | Off by default, a button in the reader's header and a choice in **Aa**; every https image of the article, with no lists of Prosa's own: the browser blocks what it blocks |
 | Links in the article | Open in the site view; links to other apps go to Android | Web, email and phone links open as in any tab; links to other programs are left as text; notes scroll in the reader |
 | Blocking trackers and ads | Yes | No: the browser does it, or doesn't |
 | Share | In the menu: the address, to Android's share sheet | A button in the reader's header: title and address, to the system's share window; where there is none, as in Firefox 156, it copies the address |
-| Copy as Markdown | In the menu, and on selected text | In **Aa**, the whole article only |
-| Save as Markdown | In the folder chosen the first time | In **Aa**; the browser's **Save as** window asks for folder and name each time |
+| Copy as Markdown | In the menu, and on selected text | In the reader's **⋮** menu, the whole article only |
+| Save as Markdown | In the folder chosen the first time | In the reader's **⋮** menu; the browser's **Save as** window asks for folder and name each time |
 | History, search, quote card, Share text, find in page, downloads | Yes | No: the browser's own, where it has them |
 | Reading-mode indicator | The button's state | An **ON** badge on the toolbar icon, for each tab |
 | AMP pages | Loads the regular page named by `rel="canonical"` and reads that | Reads the AMP page itself; never follows an address the site gives |
@@ -73,4 +73,4 @@ The **Images** button, left of **Aa**, shows or hides the article's images for e
 
 **Aa** shows text size (16–24 px, initially 19), typeface (initially Literata), theme (initially system), images (**Images hidden** / **Images shown**, the same choice as the button) and **Automatic reading on this site** (initially on). Turning it off restores the original. The checkbox follows the saved site choice. Store appearance and site choices (host without www.) locally. No request blocking, no separate history.
 
-On a row of their own in **Aa**, **Copy as Markdown** and **Save as Markdown** use the app's conversion (`src/markdown.ts`, `src/note.ts`). The copy is plain Markdown: the title as a heading, the address, the text. It goes through the `copy` event, which needs no permission and which a site's own policy cannot turn off in the reader's frame. A message next to the buttons, announced by screen readers, says **Article copied** or that it failed. The saved note has the app's YAML frontmatter and file name (`2026-12-18_title.md`). The background asks `downloads.download` with `saveAs`, so the browser opens its own **Save as** window; closing it is not a failure and shows nothing. This is what the `downloads` permission is for: Prosa reads no other download. Chrome gets the note as a `data:` address, since its service worker cannot make `blob:` ones; Firefox as a `blob:` one, since it refuses to download `data:`.
+The **⋮** button (**More options**), last in the header, opens a small menu with the actions on the article, as the app keeps them in its menu and not among the reading preferences: **Copy as Markdown** and **Save as Markdown**. It is a native popover: a choice, a click outside or **Esc** closes it, and **Esc** then leaves the reader open. The two actions use the app's conversion (`src/markdown.ts`, `src/note.ts`). The copy is plain Markdown: the title as a heading, the address, the text. It goes through the `copy` event, which needs no permission and which a site's own policy cannot turn off in the reader's frame. A message under the header, the same as for **Share**, says for four seconds **Article copied** or that it failed. The saved note has the app's YAML frontmatter and file name (`2026-12-18_title.md`). The background asks `downloads.download` with `saveAs`, so the browser opens its own **Save as** window; closing it is not a failure and shows nothing. This is what the `downloads` permission is for: Prosa reads no other download. Chrome gets the note as a `data:` address, since its service worker cannot make `blob:` ones; Firefox as a `blob:` one, since it refuses to download `data:`.

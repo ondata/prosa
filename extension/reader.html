@@ -24,7 +24,16 @@
       </button>
       <button id="options" aria-expanded="false" aria-controls="settings">Aa</button>
       <button id="original"></button>
-      <span id="shared" role="status"></span>
+      <button id="more" popovertarget="actions">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor">
+          <path d="M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/>
+        </svg>
+      </button>
+      <div id="actions" popover>
+        <button id="copy"></button>
+        <button id="save"></button>
+      </div>
+      <span id="said" role="status"></span>
     </div>
     <div id="settings" hidden>
       <button id="smaller">A−</button>
@@ -33,11 +42,6 @@
       <select id="theme"></select>
       <select id="pictures"></select>
       <label><input id="auto" type="checkbox"><span></span></label>
-      <div class="actions">
-        <button id="copy"></button>
-        <button id="save"></button>
-        <span id="said" role="status"></span>
-      </div>
     </div>
   </header>
   <main></main>

@@ -146,6 +146,21 @@ try {
   assert.equal(await evaluate(tab, 'getComputedStyle(document.querySelector("prosa-reader")).display'), 'none');
   await send('Emulation.setEmulatedMedia', { media: '' }, tab);
   console.log('OK Ctrl+P prints the article, and printing the tab leaves the reader out');
+  // Esc closes the open menu alone, not the reader, and the focus goes back to its button.
+  await waitFor(() => inReader('document.querySelector("#more").offsetHeight > 0')); // the header is back after the print check
+  await evaluate(first, 'document.querySelector("#more").focus(); document.querySelector("#more").click(); true');
+  const opened = JSON.parse(await waitFor(() => inReader('(() => { const menu = document.querySelector("#actions"); if (!menu.matches(":popover-open")) return ""; ' +
+    'const box = menu.getBoundingClientRect(), button = document.querySelector("#more").getBoundingClientRect(); ' +
+    'return JSON.stringify({ gap: box.top - button.bottom, side: box.right - button.right }); })()')));
+  assert.ok(Math.abs(opened.gap - 8) < 1 && Math.abs(opened.side) < 1, JSON.stringify(opened));
+  if (process.env.PROSA_SCREENSHOT) writeFileSync(process.env.PROSA_SCREENSHOT + '-menu.png',
+    Buffer.from((await send('Page.captureScreenshot', {}, tab)).data, 'base64'));
+  for (const type of ['rawKeyDown', 'keyUp']) {
+    await send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }, tab);
+  }
+  await waitFor(() => inReader('!document.querySelector("#actions").matches(":popover-open")'));
+  assert.equal(await inReader('document.activeElement.id'), 'more');
+  assert.ok(await reader());
   await evaluate(first, 'document.querySelector("#options").click(); document.querySelector("#larger").click()');
   await waitFor(async () => Math.abs(await fraction() - await inReader('scrollY / (document.documentElement.scrollHeight - innerHeight)')) < 0.001);
   // Removing the focused frame can beat Chrome's acknowledgement of the Escape key.
