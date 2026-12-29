@@ -18,6 +18,7 @@ label('larger', it ? 'Ingrandisci il testo' : 'Larger text');
 label('font', it ? 'Carattere' : 'Typeface');
 label('theme', it ? 'Tema' : 'Theme');
 label('share', it ? 'Condividi' : 'Share');
+label('more', it ? 'Altre opzioni' : 'More options');
 label('images', it ? 'Immagini' : 'Images');
 label('pictures', it ? 'Immagini nell’articolo' : 'Images in the article');
 byId('original').textContent = it ? 'Originale' : 'Original';
@@ -172,28 +173,35 @@ window.addEventListener('message', async (event) => {
     settings.hidden = !settings.hidden;
     byId('options').setAttribute('aria-expanded', String(!settings.hidden));
   };
+  let notice;
+  function say(text) {
+    byId('said').textContent = text;
+    clearTimeout(notice);
+    notice = setTimeout(() => { byId('said').textContent = ''; }, 4000);
+  }
   // As on Android: the copy is title, address and text; the saved note has the frontmatter too.
   byId('copy').onclick = () => {
+    byId('actions').hidePopover();
     let copied = false;
     try {
       copied = copy('# ' + article.title + '\n\n' + article.url + '\n\n' + toMarkdown(article.content, article.url));
     } catch (error) {
       console.error(error);
     }
-    byId('said').textContent = copied ? (it ? 'Articolo copiato' : 'Article copied')
-      : (it ? 'Non è stato possibile copiare l’articolo' : 'The article could not be copied');
+    say(copied ? (it ? 'Articolo copiato' : 'Article copied')
+      : (it ? 'Non è stato possibile copiare l’articolo' : 'The article could not be copied'));
   };
   byId('save').onclick = async () => {
-    byId('said').textContent = '';
+    byId('actions').hidePopover();
+    say('');
     const created = isoDate(String(new Date()));
     const saved = await chrome.runtime.sendMessage({
       save: { text: note({ ...article, created }), name: noteFileName(article.title, created) },
     }).catch(() => false);
-    if (!saved) byId('said').textContent = it ? 'Non è stato possibile salvare l’articolo' : 'The article could not be saved';
+    if (!saved) say(it ? 'Non è stato possibile salvare l’articolo' : 'The article could not be saved');
   };
   // The system's share window, with the title and the address as in the app. Some browsers have none (Firefox 156 on a
   // computer), and a site's own policy can turn it off in this frame: then the address is copied.
-  let notice;
   byId('share').onclick = async () => {
     if (navigator.share) {
       try {
@@ -202,14 +210,13 @@ window.addEventListener('message', async (event) => {
         if (error.name !== 'NotAllowedError') return; // closed without choosing
       }
     }
-    byId('shared').textContent = copy(article.url) ? (it ? 'Link copiato' : 'Link copied')
-      : (it ? 'Non è stato possibile copiare il link' : 'The link could not be copied');
-    clearTimeout(notice);
-    notice = setTimeout(() => { byId('shared').textContent = ''; }, 4000);
+    say(copy(article.url) ? (it ? 'Link copiato' : 'Link copied')
+      : (it ? 'Non è stato possibile copiare il link' : 'The link could not be copied'));
   };
   byId('original').onclick = () => port.postMessage('close');
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
+    // With the menu open, Esc is the browser's: it closes the menu alone.
+    if (event.key === 'Escape' && !byId('actions').matches(':popover-open')) {
       event.preventDefault();
       port.postMessage('close');
     }

@@ -151,6 +151,16 @@ try {
   await waitFor(() => inReader('window.printed === 1'));
   assert.equal(await evaluate(tab, 'window.printed'), 0);
   console.log('OK Ctrl+P prints the article');
+  // Esc closes the open menu alone, not the reader, and the focus goes back to its button.
+  await evaluate(first, 'document.querySelector("#more").focus(); document.querySelector("#more").click(); true');
+  const opened = JSON.parse(await waitFor(() => inReader('(() => { const menu = document.querySelector("#actions"); if (!menu.matches(":popover-open")) return ""; ' +
+    'const box = menu.getBoundingClientRect(), button = document.querySelector("#more").getBoundingClientRect(); ' +
+    'return JSON.stringify({ gap: box.top - button.bottom, side: box.right - button.right }); })()')));
+  assert.ok(Math.abs(opened.gap - 8) < 1 && Math.abs(opened.side) < 1, JSON.stringify(opened));
+  await escape();
+  await waitFor(() => inReader('!document.querySelector("#actions").matches(":popover-open")'));
+  assert.equal(await inReader('document.activeElement.id'), 'more');
+  assert.ok(await reader());
   await inReader('document.querySelector("#options").click(); document.querySelector("#larger").click()');
   await escape();
   await waitFor(async () => !(await reader()));
