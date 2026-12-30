@@ -7,6 +7,7 @@
     <string name="reader_unavailable">Lettura non disponibile per questa pagina. Tocca per sapere perché</string>
     <string name="original_page">Pagina originale. Tocca per la modalità lettura</string>
     <string name="reader_paywalled">Articolo riservato agli abbonati: la pagina non è leggibile da tutti. Prosa non aggira i paywall, quindi mostra la pagina originale.</string>
+    <string name="reader_free_start">La pagina mostra solo l\'inizio dell\'articolo. Se c\'è un pulsante per leggere il resto, toccalo, poi tocca di nuovo il libro.</string>
     <string name="reader_consent_wall">Questa pagina chiede una risposta sui cookie prima di lasciarti leggere. Rispondi qui: poi Prosa passa da sola alla lettura.</string>
     <string name="reader_not_article">Questa pagina non sembra un articolo: Prosa la mostra com\'è.</string>
     <string name="announce_reader">Modalità lettura</string>

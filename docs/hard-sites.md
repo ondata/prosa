@@ -4,7 +4,7 @@ title: Hard sites
 description: Pages that once fooled the reading view, checked live in headless Chrome.
 resource: ../test/sites.json
 tags: [testing, extraction, consent, paywall]
-timestamp: 2026-12-27
+timestamp: 2026-12-30
 ---
 
 # What it is
@@ -37,6 +37,7 @@ Each rule below works on Prosa's copy of the page, before Readability, or on the
 | The page declares itself for subscribers, names the subscribers' part with a `cssSelector`, and that part is missing, empty or hidden | A preview, however many words (lemonde.fr, 439): the original page, with a message | #237 |
 | …but the text has at least 400 words and covers 90% of the `articleBody` declared with that part (not another article's) | A whole article: the reading view (gazzetta.it, 1,081 words for 1,017 declared) | #315 |
 | The page does not declare itself for subscribers, but shows fewer than 400 words, less than half of its declared `articleBody`, which begins the same way and whose end is nowhere on the page | A preview (finainews.com, 61 words for 606 declared): the original page, with a message. The declared text is never shown | |
+| …but the article with that `articleBody` declares itself free (`isAccessibleForFree: true`): the site adds the rest when a button is pressed (inc.com) | Still the original page, but the message says that only the start is shown, and to tap the book again after pressing the button. Prosa does not press it. Not in `test/sites.json`: the site answers headless Chrome with a bot check | #465 |
 | A consent wall, accept or subscribe, made by the publisher itself (`.privacy-cp-wall`, gazzetta.it) | A consent wall like the others: the original page until the person answers, then the reading view | #315 |
 | HubSpot's cookie banner (`#hs-eu-cookie-confirmation`), longer than the text on the page (finainews.com) | Left out, like the other consent managers' | |
 | Text the page hides (`display: none`, `visibility: hidden`) | Left out: offers withdrawn after consent, the later steps of a quiz | #75 |

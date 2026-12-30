@@ -183,11 +183,11 @@ function plain(page: Document, html: string) {
   try { return new page.defaultView!.DOMParser().parseFromString(text, 'text/html').documentElement.textContent ?? text; } catch { return text; }
 }
 
-function isCutShort(page: Document, text: string) {
+function isCutShort(page: Document, text: string, articles = declared(page, 'articleBody')) {
   const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
   const key = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '');
   const shown = key(text);
-  const longer = declared(page, 'articleBody').map((article) => article.articleBody)
+  const longer = articles.map((article) => article.articleBody)
     .filter((body): body is string => typeof body === 'string').map((body) => plain(page, body))
     .filter((body) => words(text) < CUT_SHARE * words(body) && shown.includes(key(body).slice(0, EDGE_CHARS)));
   if (!longer.length) return false;
@@ -195,6 +195,15 @@ function isCutShort(page: Document, text: string) {
   copy.querySelectorAll('script, style').forEach((code) => code.remove());
   const all = key(copy.body.textContent ?? '');
   return longer.some((body) => !all.includes(key(body).slice(-EDGE_CHARS)));
+}
+
+/**
+ * A page cut short whose article declares itself free: the site shows only its start until the person presses a button
+ * (inc.com, issue #465). The original page stays, as for a preview; only the reason Prosa gives is another.
+ */
+export function isFreeStart(page: Document, text: string) {
+  return !isPaywalled(page) && isSubscriberPreview(page, text)
+    && isCutShort(page, text, declared(page, 'articleBody').filter((article) => /^true$/i.test(String(article.isAccessibleForFree))));
 }
 
 /** The objects of the page's structured data that declare the given key. */
