@@ -136,6 +136,7 @@ const PREVIEW_WORDS = 400;
  * The other way round, a page that names its subscribers' part with a cssSelector and does not show it sends a
  * preview, however long (lemonde.fr, 439 words, issue #237), unless the text is past the preview's length and covers
  * the declared text: then nothing is missing (gazzetta.it, 1,081 words for 1,017 declared, issue #315).
+ * A page that names no such part is a preview, however long, when it shows its own paywall box (showsPaywall).
  */
 const WHOLE_SHARE = 0.9;
 
@@ -152,7 +153,7 @@ export function isSubscriberPreview(page: Document, text: string) {
   const gated = declared(page, 'hasPart').filter((object) => gatedParts(object).length);
   const missing = gated.length > 0 && !showsGatedPart(page, gated.flatMap(gatedParts));
   // The text declared with the subscribers' part itself: another article on the page may declare a shorter one.
-  if (words(text) >= PREVIEW_WORDS) return missing && !gated.every(covers);
+  if (words(text) >= PREVIEW_WORDS) return gated.length ? missing && !gated.every(covers) : showsPaywall(page, text);
   // A short text covers it too when the page declares only that part and has nothing of it, not even hidden or empty
   // (gazzetta.it, issue #350), and the declared text does not say it is cut (repubblica.it ends it with "…").
   const cut = (article: Record<string, unknown>) =>
@@ -211,6 +212,28 @@ function declared(page: Document, key: string): Record<string, unknown>[] {
     try { visit(JSON.parse(script.textContent ?? '')); } catch { /* not valid JSON: nothing declared */ }
   }
   return found;
+}
+
+/**
+ * Whether the page shows a box it calls "paywall" itself, whatever its language: the offer to subscribe in place of
+ * the rest of the text (Substack, previews up to 3,303 words, issue #466). A box that holds the end of the text is not
+ * the offer but the part for subscribers, shown, unless it is as short as an offer: Readability can keep the offer as
+ * the end of the text. Measured on 31 December 2026: offers of 11 to 46 words (Substack, ilfoglio.it); no page with
+ * the part for subscribers shown in such a box was found to measure.
+ */
+const OFFER_WORDS = 100;
+
+function showsPaywall(page: Document, text: string) {
+  const key = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '');
+  const end = key(text).slice(-EDGE_CHARS);
+  return [...page.querySelectorAll('.paywall')].some((box) => {
+    for (let up: Element | null = box; up; up = up.parentElement) if (page.defaultView!.getComputedStyle(up).display === 'none') return false;
+    if (page.defaultView!.getComputedStyle(box).visibility === 'hidden') return false;
+    const copy = box.cloneNode(true) as Element;
+    copy.querySelectorAll('script, style').forEach((code) => code.remove());
+    const held = copy.textContent ?? '';
+    return held.split(/\s+/).filter(Boolean).length < OFFER_WORDS || !key(held).includes(end);
+  });
 }
 
 /** Whether the part the page declares for subscribers is on the page, with text, and not hidden. */

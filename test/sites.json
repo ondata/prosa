@@ -158,5 +158,10 @@
     "url": "https://search.brave.com/search?q=firefox+niglty+suggest",
     "expect": "not-article",
     "why": "The results of a search engine, without headings: Readability took the discussions among them (issue #452)."
+  },
+  {
+    "url": "https://www.lennysnewsletter.com/p/be-brief-be-brilliant-be-gone",
+    "expect": "paywall",
+    "why": "A Substack post for paid subscribers, declared but without naming the part that is missing: a preview of 3,303 words, taken for a whole article (issue #466)."
   }
 ]
