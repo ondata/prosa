@@ -2,7 +2,7 @@ import { imageUrls, openGraphImage } from './images.ts';
 import { toMarkdown } from './markdown.ts';
 import { declared, note as noteOf, noteFileName, type NoteInput } from './note.ts';
 import { selectedMarkdown } from './selection.ts';
-import { ampCanonical, extractArticle, framedArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
+import { ampCanonical, extractArticle, framedArticle, fullTitle, isApplication, isCollection, isConsentWall, isFreeStart, isPaywalled, isStillLoading, isSubscriberPreview, mayBeArticle, plainTitle } from './reader.ts';
 
 // Runs inside the remote page through evaluateJavascript; the native side reads the returned object.
 // null means: show the original page (not an article, a consent wall to answer there, or a subscribers' preview).
@@ -63,6 +63,9 @@ export function note(input: NoteInput) {
 }
 
 // Asked when reading is unavailable and the person taps the book: why, in one line.
+// 'start': the article is free, but the page shows only its start until the person presses a button (issue #465).
 export function paywall() {
-  return isPaywalled(document) || isSubscriberPreview(document, extractArticle(document)?.textContent ?? '');
+  if (isPaywalled(document)) return true;
+  const text = extractArticle(document)?.textContent ?? '';
+  return isFreeStart(document, text) ? 'start' : isSubscriberPreview(document, text);
 }

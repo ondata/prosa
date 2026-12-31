@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, framedArticle, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
+import { ampCanonical, extractArticle, fullTitle, isApplication, isCollection, isConsentWall, isPaywalled, isStillLoading, framedArticle, isFreeStart, isSubscriberPreview, mayBeArticle, plainTitle, renderArticle } from '../src/reader.ts';
 import { imageUrls, openGraphImage } from '../src/images.ts';
 import { toMarkdown } from '../src/markdown.ts';
 import { placeIn } from '../src/places.ts';
@@ -485,6 +485,21 @@ test('the start of an article whose whole text is only in the structured data is
   const strict = declared(encoded, `<p>${opening}</p>`);
   strict.defaultView.DOMParser.prototype.parseFromString = () => { throw new TypeError("This document requires 'TrustedHTML' assignment."); };
   assert.equal(isSubscriberPreview(strict, opening), false, 'no error, and the article is read');
+});
+
+test('a free article that shows only its start until a button is pressed is told from a subscribers\' preview (inc.com, issue #465)', () => {
+  const sentences = (from, to) => Array.from({ length: to - from }, (_, i) => `Sentence number ${from + i} of this story.`).join(' ');
+  const start = sentences(0, 8);
+  const page = (articles, rest = '') => new JSDOM(`<html><head></head><body><p>${start}</p>${rest}<button>Expand</button><script type="application/ld+json">${JSON.stringify({ '@graph': articles })}</script></body></html>`).window.document;
+  const article = { '@type': 'Article', articleBody: sentences(0, 100) };
+  const free = page([{ ...article, isAccessibleForFree: true }]);
+  assert.equal(isSubscriberPreview(free, start), true, 'the reading view still does not open with the start alone');
+  assert.equal(isFreeStart(free, start), true);
+  assert.equal(isFreeStart(page([{ ...article, isAccessibleForFree: 'True' }]), start), true, 'as text');
+  assert.equal(isFreeStart(page([article]), start), false, 'it does not say it is free (finainews.com)');
+  assert.equal(isFreeStart(page([{ ...article, isAccessibleForFree: false }]), start), false, 'for subscribers');
+  assert.equal(isFreeStart(page([article, { '@type': 'Article', isAccessibleForFree: true, articleBody: 'Another story.' }]), start), false, 'another article is the free one');
+  assert.equal(isFreeStart(page([{ ...article, isAccessibleForFree: true }], `<p>${sentences(8, 100)}</p>`), start), false, 'the rest is on the page');
 });
 
 test('a short text stays a preview when only the free part it declares is on the page (issue #315)', () => {

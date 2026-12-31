@@ -1784,12 +1784,16 @@ class MainActivity : TauriActivity() {
         }
     }
 
-    /** Why this page has no reading view: a consent wall to answer, an article for subscribers only, or a page that is not an article. */
+    /** Why this page has no reading view: a consent wall to answer, an article for subscribers only, a free one that shows only its start, or a page that is not an article. */
     private fun explainUnavailable() {
         site.evaluateJavascript(wallScript) { wall ->
             if (wall == "true") return@evaluateJavascript explain(R.string.reader_consent_wall)
             site.evaluateJavascript(paywallScript) { result ->
-                explain(if (result == "true") R.string.reader_paywalled else R.string.reader_not_article)
+                explain(when (result) {
+                    "true" -> R.string.reader_paywalled
+                    "\"start\"" -> R.string.reader_free_start
+                    else -> R.string.reader_not_article
+                })
             }
         }
     }

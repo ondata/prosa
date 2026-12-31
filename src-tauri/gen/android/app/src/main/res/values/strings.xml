@@ -9,6 +9,7 @@
     <string name="reader_unavailable">Reading is not available for this page. Tap to find out why</string>
     <string name="original_page">Original page. Tap for reading mode</string>
     <string name="reader_paywalled">Subscriber-only article: the page cannot be read by everyone. Prosa does not get around paywalls, so it shows the original page.</string>
+    <string name="reader_free_start">The page shows only the start of the article. If it has a button for the rest, tap it, then tap the book again.</string>
     <string name="reader_consent_wall">This page asks for an answer about cookies before it lets you read. Answer here: then Prosa switches to reading by itself.</string>
     <string name="reader_not_article">This page does not look like an article: Prosa shows it as it is.</string>
     <string name="announce_reader">Reading mode</string>
