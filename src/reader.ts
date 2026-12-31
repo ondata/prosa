@@ -217,14 +217,22 @@ function declared(page: Document, key: string): Record<string, unknown>[] {
 /**
  * Whether the page shows a box it calls "paywall" itself, whatever its language: the offer to subscribe in place of
  * the rest of the text (Substack, previews up to 3,303 words, issue #466). A box that holds the end of the text is not
- * the offer but the part for subscribers, shown.
+ * the offer but the part for subscribers, shown, unless it is as short as an offer: Readability can keep the offer as
+ * the end of the text. Measured on 31 December 2026: offers of 11 to 46 words (Substack, ilfoglio.it); no page with
+ * the part for subscribers shown in such a box was found to measure.
  */
+const OFFER_WORDS = 100;
+
 function showsPaywall(page: Document, text: string) {
   const key = (value: string) => value.replace(/[^\p{L}\p{N}]+/gu, '');
   const end = key(text).slice(-EDGE_CHARS);
   return [...page.querySelectorAll('.paywall')].some((box) => {
     for (let up: Element | null = box; up; up = up.parentElement) if (page.defaultView!.getComputedStyle(up).display === 'none') return false;
-    return page.defaultView!.getComputedStyle(box).visibility !== 'hidden' && !key(box.textContent ?? '').includes(end);
+    if (page.defaultView!.getComputedStyle(box).visibility === 'hidden') return false;
+    const copy = box.cloneNode(true) as Element;
+    copy.querySelectorAll('script, style').forEach((code) => code.remove());
+    const held = copy.textContent ?? '';
+    return held.split(/\s+/).filter(Boolean).length < OFFER_WORDS || !key(held).includes(end);
   });
 }
 

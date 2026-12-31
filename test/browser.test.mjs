@@ -422,6 +422,11 @@ test('a declared page that shows its own paywall box is a preview, however long 
   assert.equal(isSubscriberPreview(declared(`<article>${text}</article>`), text), false, 'no box: a whole article');
   assert.equal(isSubscriberPreview(declared(`<article>${text}</article><div style="display: none">${box}</div>`), text), false, 'the box is there, but not shown');
   assert.equal(isSubscriberPreview(declared(`<article>${words(0, 200)}<div class="paywall">${words(200, 2700)}</div></article>`), text), false, 'the name is on the part for subscribers, and it is shown');
+  const offer = 'Subscribe to keep reading this post and get access to the full archive of everything we have published so far, every week.';
+  const inline = declared(`<article><h1>Un titolo</h1><p>${text}</p><div class="paywall"><style>${'.offer { color: red } '.repeat(100)}</style><p>${offer}</p></div></article>`);
+  const extracted = extractArticle(inline).textContent;
+  assert.ok(extracted.trim().endsWith(offer), 'Readability keeps the offer as the end of the text');
+  assert.equal(isSubscriberPreview(inline, extracted), true, 'the box is only the offer, kept at the end of the text');
   const gated = { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.paywall-content' } };
   assert.equal(isSubscriberPreview(declared(`<article class="paywall-content">${text}</article>${box}`, gated), text), false, 'the declared part is shown: the box says the article is unlocked (foreignaffairs.com)');
   const free = new JSDOM(`<body><article>${text}</article>${box}</body>`).window.document;
