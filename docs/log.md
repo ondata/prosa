@@ -1,5 +1,8 @@
 # Docs Update Log
 
+## 2026-12-31
+* **Update**: [Hard sites](hard-sites.md): a page declared for subscribers that shows its own paywall box is a preview, however long (Substack, ilfoglio.it, #466).
+
 ## 2026-12-30
 * **Update**: [Hard sites](hard-sites.md), [SPEC](../design/SPEC.md): a free article that shows only its start until a button is pressed is no longer called subscriber-only (inc.com, #465).
 
