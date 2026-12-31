@@ -413,6 +413,21 @@ test('a preview longer than the word limit is a preview when the part declared f
   assert.equal(isSubscriberPreview(declared(`<article>${words(200)}<div class="article__reserved-content">${words(1200)}</div></article>`), words(1400)), false, 'the declared part is on the page: the article is whole');
 });
 
+test('a declared page that shows its own paywall box is a preview, however long (Substack, issue #466)', () => {
+  const words = (from, to) => Array.from({ length: to - from }, (_, i) => `parola${from + i}`).join(' ');
+  const declared = (body, data = {}) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: false, ...data })}</script></head><body>${body}</body></html>`).window.document;
+  const text = words(0, 2700);
+  const box = '<div class="paywall"><h2>This post is for paid subscribers</h2><a href="/subscribe">Subscribe</a></div>';
+  assert.equal(isSubscriberPreview(declared(`<article>${text}</article>${box}`), text), true, 'the box follows the text');
+  assert.equal(isSubscriberPreview(declared(`<article>${text}</article>`), text), false, 'no box: a whole article');
+  assert.equal(isSubscriberPreview(declared(`<article>${text}</article><div style="display: none">${box}</div>`), text), false, 'the box is there, but not shown');
+  assert.equal(isSubscriberPreview(declared(`<article>${words(0, 200)}<div class="paywall">${words(200, 2700)}</div></article>`), text), false, 'the name is on the part for subscribers, and it is shown');
+  const gated = { hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.paywall-content' } };
+  assert.equal(isSubscriberPreview(declared(`<article class="paywall-content">${text}</article>${box}`, gated), text), false, 'the declared part is shown: the box says the article is unlocked (foreignaffairs.com)');
+  const free = new JSDOM(`<body><article>${text}</article>${box}</body>`).window.document;
+  assert.equal(isSubscriberPreview(free, text), false, 'the page does not declare itself for subscribers');
+});
+
 test('a long text that covers the declared text is whole, even without the part declared for subscribers (gazzetta.it, issue #315)', () => {
   const words = (n) => 'parola '.repeat(n).trim();
   const declared = (articleBody) => new JSDOM(`<html><head><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', isAccessibleForFree: false, articleBody, hasPart: { '@type': 'WebPageElement', isAccessibleForFree: 'False', cssSelector: '.bck-freemium__wall' } })}</script></head><body></body></html>`).window.document;
